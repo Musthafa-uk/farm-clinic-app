@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Clinic</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f6fc}
+header{background:linear-gradient(135deg,#0b4f8a,#2196f3);color:#fff;padding:20px;border-radius:0 0 22px 22px}
+.wrap{padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0001}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:11px;font-size:16px}
+button{background:#0b6bcb;color:#fff;border:0;font-weight:bold}.red{background:#e74c3c;width:auto;padding:6px 10px}
+.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
+.badge{background:#e3f0fd;color:#0b6bcb;padding:4px 9px;border-radius:20px;font-weight:bold;font-size:13px}
+.low{background:#fde8e8;color:#c0392b}a{color:#fff}</style></head><body>
+<header><a href="index.html">← Back</a><h2>🏥 Clinic Platform</h2>Good day, Admin</header>
+<div class="wrap">
+<div class="card" id="login"><h3>Login</h3><input id="user" value="admin">
+<input id="pass" type="password" placeholder="Password 1234"><button onclick="doLogin()">Login</button></div>
+<div id="app" style="display:none">
+<div class="card"><h3>Add Patient / Medicine</h3>
+<input id="name" placeholder="Patient name / Medicine name">
+<select id="type"><option>Patient</option><option>Appointment</option><option>Medicine</option></select>
+<input id="qty" placeholder="Age / Quantity">
+<select id="status"><option>Under Treatment</option><option>Recovering</option><option>Healthy</option><option>In Stock</option></select>
+<button onclick="add()">+ Save</button></div>
+<div class="card"><input placeholder="Search clinic..." oninput="render(this.value)"><div id="list"></div></div>
+</div></div>
+<script>
+let db=JSON.parse(localStorage.clinicDB||'[{"id":1,"name":"Ahmed Ali","type":"Patient","qty":"34 years","status":"Under Treatment"},{"id":2,"name":"Fatima Noor","type":"Patient","qty":"28 years","status":"Recovering"},{"id":3,"name":"Paracetamol","type":"Medicine","qty":3,"status":"In Stock"}]');
+function save(){localStorage.clinicDB=JSON.stringify(db);render()}
+function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.style.display='none';app.style.display='block';render()}else alert('Wrong password')}
+function add(){if(!name.value)return alert('Enter name');db.unshift({id:Date.now(),name:name.value,type:type.value,qty:qty.value,status:status.value});save()}
+function del(id){if(confirm('Delete?')){db=db.filter(x=>x.id!=id);save()}}
+function render(q=''){list.innerHTML=db.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).map(x=>{
+let low=x.type=='Medicine'&&Number(x.qty)<=5;
+return `<div class="item"><div><b>${x.name}</b><br>${x.type} | ${x.qty}</div>
+<div><span class="badge ${low?'low':''}">${low?'Low Stock':x.status}</span><br>
+<button class="red" onclick="del(${x.id})">Delete</button></div></div>`}).join('')||'No records'}
+</script></body></html>
