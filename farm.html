@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Farm Business</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Layer</title>
 <style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f6f8f6;color:#17351f}
 .wrap{padding:16px 16px 110px;max-width:900px;margin:auto}h2{margin:4px 0}.small{color:#718073;font-size:14px}
 .card,.stat{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #145c2e14}
@@ -14,22 +14,30 @@ button{background:#1d9d4e;color:#fff;border:0;font-weight:bold}.dark{background:
 .badge{background:#e7f5eb;color:#178544;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:bold}
 .low{background:#fde8e8;color:#c0392b}.red{background:#e74c3c;width:auto;padding:7px 11px}
 .mini{width:auto;padding:8px 12px;font-size:14px}.hidden{display:none}
+.logo{width:64px;height:64px;object-fit:contain;border-radius:16px}
+.logoSm{width:44px;height:44px;object-fit:contain}
+.brand{display:flex;align-items:center;gap:12px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;box-shadow:0 -3px 18px #0002;z-index:5}
 nav button{background:none;color:#667;margin:0;font-size:13px;padding:9px 2px}nav button.active{background:#e7f5eb;color:#145c2e}
 #fab{position:fixed;right:20px;bottom:92px;width:62px;height:62px;border-radius:50%;font-size:34px;box-shadow:0 8px 20px #145c2e55;z-index:6}
 .more{display:grid;grid-template-columns:1fr 1fr;gap:12px}.more button{background:#fff;color:#17351f;padding:22px 8px;box-shadow:0 4px 18px #145c2e14}
 #invoice{background:#fff;border-radius:20px;padding:24px;margin:12px 0;box-shadow:0 4px 18px #145c2e14}
-.invHead{display:flex;justify-content:space-between;border-bottom:3px solid #1d9d4e;padding-bottom:14px}
+.invHead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #1d9d4e;padding-bottom:14px}
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}
 .stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:bold;transform:rotate(-4deg)}
 @media print{body>*{display:none!important}#printArea{display:block!important}}#printArea{display:none}
 </style></head><body><div class="wrap">
-<div id="login" class="card"><h2>🌱 Farm Business</h2><p class="small">Welcome back, Admin</p>
+<div id="login" class="card">
+<div class="brand"><img class="logo" src="logo.png"><div><h2>Green Layer</h2>
+<div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
+<p class="small">Welcome back, Admin</p>
 <input id="user" value="admin"><input id="pass" type="password" placeholder="Password 1234">
 <button class="dark" onclick="doLogin()">Login</button></div>
 
 <div id="app" class="hidden">
-<section id="home"><p class="small">Good day 👋 <a href="index.html">← Platforms</a></p><h2>Farm Business</h2>
+<section id="home"><p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
+<div class="brand"><img class="logoSm" src="logo.png"><div><h2>Green Layer</h2>
+<div class="small">Musthafa | 7820784 | R. Kinolhas</div></div></div>
 <input placeholder="🔍 Search inventory..." oninput="if(this.value.length>1){show('stock');renderStock(this.value)}">
 <div class="grid"><div class="stat">💰 Total Sales<div class="num" id="dSales"></div></div>
 <div class="stat">📈 Profit<div class="num" id="dProfit"></div></div>
@@ -123,6 +131,7 @@ db.stock.forEach(x=>{if(x.type=='Crops')x.type='Crop';if(x.type=='Fertilizer')x.
 let cat='All',sFilter='All',bFilter='All',M=n=>'MVR '+Number(n||0).toLocaleString();
 let icons={Crop:'🌱',Seeds:'🌰',Fertilizers:'🧪',Tools:'🛠',Livestock:'🐔',Feed:'🌾'};
 let thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
+let invNo=x=>'#GL'+String((x.inv>1000?x.inv-1000:x.inv)||1).padStart(3,'0');
 function save(){localStorage.farmFull=JSON.stringify(db);renderAll()}
 function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.classList.add('hidden');app.classList.remove('hidden');
 nav.classList.remove('hidden');fab.classList.remove('hidden');renderAll()}else alert('Wrong password')}
@@ -138,7 +147,7 @@ saleCust.onchange=()=>{let c=db.customers.find(x=>x.name==saleCust.value);salePh
 function addSale(){if(!saleName.value)return alert('Add inventory first');
 let st=db.stock.find(x=>x.name==saleName.value);
 if(st&&saleQty.value>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
-let s={id:Date.now(),inv:1000+db.sales.length+1,cust:saleCust.value,phone:salePhone.value,name:saleName.value,
+let s={id:Date.now(),inv:db.sales.length+1,cust:saleCust.value,phone:salePhone.value,name:saleName.value,
 qty:+saleQty.value,price:+salePrice.value,del:+saleDel.value,paid:salePaid.value,date:today(),month:thisMonth(),
 paidDate:salePaid.value=='Paid'?today():''};
 db.sales.unshift(s);if(st)st.qty-=s.qty;
@@ -146,8 +155,9 @@ db.orders.unshift({id:Date.now()+2,name:s.cust+' - '+s.name,phone:s.phone,amt:to
 save();show('billing');showInvoice(s.id)}
 function markPaid(id){let s=db.sales.find(x=>x.id==id);s.paid='Paid';s.paidDate=today();save();showInvoice(id);alert('Paid ✅ Invoice ready')}
 function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
-<div><h2>🌱 Farm Business</h2><div class="small">Kulhudhuffushi, Maldives</div></div>
-<div style="text-align:right"><b>INVOICE</b><br>#${x.inv}<br><span class="small">${x.date}</span></div></div>
+<div class="brand"><img class="logo" src="logo.png"><div><h2>Green Layer</h2>
+<div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
+<div style="text-align:right"><b>INVOICE</b><br>${invNo(x)}<br><span class="small">${x.date}</span></div></div>
 <p><b>Bill To:</b> ${x.cust}<br><span class="small">${x.phone||''}</span></p>
 <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
 <tr><td>${x.name}</td><td>${x.qty}</td><td>${M(x.price)}</td><td>${M(x.qty*x.price)}</td></tr>
@@ -171,7 +181,7 @@ function nextOrder(id){let o=db.orders.find(x=>x.id==id),s=['Pending','Processin
 o.status=s[Math.min(3,s.indexOf(o.status)+1)];save()}
 function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
-function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>#${x.inv} ${x.cust}</b><br>
+function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>${invNo(x)} ${x.cust}</b><br>
 <span class="small">${x.name} | ${x.date}</span></div><div style="text-align:right"><b>${M(totalSale(x))}</b><br>
 <span class="badge ${x.paid=='Unpaid'?'low':''}">${x.paid}</span><br>
 <button class="mini blue" onclick="show('billing');showInvoice(${x.id})">Invoice</button>
@@ -207,7 +217,10 @@ report.innerHTML=`<h3>💰 Sales by Product</h3>${top}
 <h3>👥 Others</h3><p>Bills <b>${ms.length}</b> | Paid <b>${ms.filter(x=>x.paid=='Paid').length}</b> | Unpaid <b>${ms.filter(x=>x.paid=='Unpaid').length}</b></p>
 <p>Customers <b>${db.customers.length}</b> | Orders <b>${db.orders.length}</b> | Pending <b>${db.orders.filter(x=>x.status!='Delivered').length}</b></p>
 <p>Staff <b>${db.staff.length}</b> | Salary <b>${M(db.staff.reduce((a,x)=>a+ +x.amt,0))}</b></p>`}
-function printReport(){printArea.innerHTML=`<div id="invoice"><h2>🌱 Farm Business</h2><h3>Monthly Report: ${repMonth.value}</h3>
+function printReport(){printArea.innerHTML=`<div id="invoice">
+<div class="brand"><img class="logo" src="logo.png"><div><h2>Green Layer</h2>
+<div class="small">Musthafa | 7820784 | R. Kinolhas</div></div></div>
+<h3>Monthly Report: ${repMonth.value}</h3>
 <p>Sales <b>${rSales.textContent}</b> | Expenses <b>${rExp.textContent}</b> | Profit <b>${rProfit.textContent}</b> | Unpaid <b>${rUnpaid.textContent}</b></p>${report.innerHTML}</div>`;
 setTimeout(()=>window.print(),100)}
 function renderAll(){renderSales();renderBills();renderStock();renderReports();
@@ -236,7 +249,7 @@ listOrders.innerHTML=db.orders.map(x=>row('orders',x,(x.phone||'')+' | '+M(x.amt
 listExp.innerHTML=db.exp.map(x=>row('exp',x,(x.type||'')+' | '+x.date,'<b>'+M(x.amt)+'</b>')).join('')||'No expenses';
 listStaff.innerHTML=db.staff.map(x=>row('staff',x,x.phone+' | Salary '+M(x.amt),'<span class="badge">'+x.status+'</span>')).join('')||'No staff'}
 function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
-function exportCSV(){download('farm-sales.csv','Invoice,Customer,Product,Qty,Price,Total,Paid,Month\n'+
-db.sales.map(x=>[x.inv,x.cust,x.name,x.qty,x.price,totalSale(x),x.paid,x.month||''].join(',')).join('\n'))}
-function backup(){download('farm-backup.json',JSON.stringify(db,null,2))}
+function exportCSV(){download('green-layer-sales.csv','Invoice,Customer,Product,Qty,Price,Total,Paid,Month\n'+
+db.sales.map(x=>[invNo(x),x.cust,x.name,x.qty,x.price,totalSale(x),x.paid,x.month||''].join(',')).join('\n'))}
+function backup(){download('green-layer-backup.json',JSON.stringify(db,null,2))}
 </script></body></html>
