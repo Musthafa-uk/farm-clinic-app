@@ -1,443 +1,308 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Farm + Clinic</title>
-<!--
-  NOTES
-  - Data is stored only in this browser on this device. Download a Backup often.
-  - The page needs internet to load from GitHub Pages. Once open, it works offline.
-  - The login keeps casual users out. It does not encrypt the stored data.
-  - Default login: owner / owner123 (change it in Settings).
--->
 <style>
-:root{--c:#1b5e20;--bg:#fff;--tx:#111;--line:#767676;--red:#b00020}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font:17px/1.45 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(150px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-body[data-m=clinic]{--c:#0d47a1}
-.wrap{max-width:720px;margin:auto;padding:14px}
-header{position:sticky;top:0;background:var(--c);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:5}
-header small{display:block}
-button,input,select,textarea{font:inherit;min-height:48px;border-radius:10px}
-button{border:2px solid var(--c);background:var(--c);color:#fff;padding:8px 14px;font-weight:600;cursor:pointer}
-button.alt{background:#fff;color:var(--c)}
-button.red{background:var(--red);border-color:var(--red);color:#fff}
-header button{border-color:#fff}
-:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
-input,select,textarea{width:100%;border:2px solid var(--line);padding:8px 10px;background:#fff;color:var(--tx);-webkit-appearance:none}
-select{-webkit-appearance:menulist}
-label{display:block;font-weight:700;margin:12px 0 4px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>input,.row>select{flex:1;width:auto;min-width:0}
-.err{color:var(--red);font-weight:600}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
-.tabs button{white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.card{border:2px solid var(--c);border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
-.stat b{display:block;font-size:1.25rem;color:var(--c)}
-button.big{display:block;width:100%;text-align:left;padding:22px;margin-bottom:14px;font-size:1.25rem}
-.green{background:#1b5e20;border-color:#1b5e20}
-.blue{background:#0d47a1;border-color:#0d47a1}
-.card .row{margin-top:8px}
-.warn{border-color:var(--red);background:#fdecee;color:var(--red)}
-.empty{text-align:center;padding:36px 10px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--c);display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;padding:6px 2px}
-.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;font-size:2rem;z-index:4}
-#modal{position:fixed;inset:0;background:#0008;overflow:auto;z-index:10;padding:calc(12px + env(safe-area-inset-top)) 10px 40px}
-#modal form{background:#fff;max-width:560px;margin:auto;padding:16px;border-radius:14px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#111;color:#fff;padding:12px 18px;border-radius:10px;z-index:20;width:max-content;max-width:90%}
-[hidden]{display:none!important}
+#quick{position:fixed;inset:0;background:#0009;overflow:auto;z-index:15;padding:calc(12px + env(safe-area-inset-top)) 10px 40px}
+#quick form{background:#fff;max-width:560px;margin:auto;padding:16px;border-radius:14px}
 </style>
-</head>
-<body>
-<div id="app"></div>
-<div id="modal" role="dialog" aria-modal="true" hidden></div>
-<div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
-/* ---------- Helpers ---------- */
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = n => 'MVR ' + (Number(n) || 0).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-const pad = n => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const sum = (a, k) => a.reduce((t, r) => t + (Number(r[k]) || 0), 0);
-const uniq = a => [...new Set(a.filter(Boolean))];
-const btn = (act, text, cls = '', extra = '') => `<button type="button" class="${cls}" data-act="${act}" ${extra}>${text}</button>`;
-const COLS = ['batches','sales','expenses','patients','appts','visits','stock','log'];
-const KEY = 'fc_data', AUTH = 'fc_auth', SES = 'fc_session';
+/* ===== INVENTORY ADD-ON ===== */
+const NEW = ['crops','seeds','ferts','customers','ftools','ctools'];
+const SECTIONS = {farm:[['crops','Crops'],['seeds','Seeds'],['ferts','Fertilizers'],['customers','Customers'],['ftools','Tools']],
+  clinic:[['patients','Patients'],['stock','Medicines'],['ctools','Equipment']]};
+const QTY = {crops:'stock', seeds:'qty', ferts:'qty', ftools:'qty', stock:'qty', ctools:'qty'};
 
-/* ---------- Storage ---------- */
-function blank() {
-  const d = {name:'My Farm + Clinic', lists:{crop:[], buyer:['Shop','Resort','Household'], cat:['Seeds','Fertilizer','Labour','Transport','Other'], reason:['Check-up','Fever','Follow-up'], doctor:[], medicine:[]}};
-  COLS.forEach(c => d[c] = []);
-  return d;
-}
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-function write(k, v) {
-  try { localStorage.setItem(k, JSON.stringify(v)); return true; }
-  catch { alert('Could not save. Storage is full or blocked. Turn off Private Browsing.'); return false; }
-}
-let db = read(KEY) || blank();
-let page = 'home', tab = 'dash';
-const save = () => write(KEY, db);
-function log(action, user) {
-  db.log.unshift({id:uid(), time:new Date().toLocaleString('en-GB'), user:user || read(SES)?.u || '-', action});
-  db.log.length = Math.min(db.log.length, 3000);
-  return save();
-}
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.hidden = true, 2500);
-}
+/* ---------- Storage: new data in separate keys ---------- */
+const baseWrite = write, baseBlank = blank;
+write = function (k, v) {
+  if (k !== KEY) return baseWrite(k, v);
+  const main = {...v};
+  for (const c of NEW) { if (!baseWrite('fc_inv_' + c, v[c] || [])) return false; delete main[c]; }
+  return baseWrite(KEY, main);
+};
+blank = function () { const d = baseBlank(); NEW.forEach(c => d[c] = []); return d; };
+const loadInv = () => NEW.forEach(c => db[c] = read('fc_inv_' + c) || []);
+loadInv();
+addEventListener('storage', loadInv);
 
-/* ---------- Form and list definitions ---------- */
-const F = (k, l, t = 'text', x = {}) => ({k, l, t, ...x});
-const names = () => uniq(db.patients.map(p => p.name));
-const listOpts = n => uniq([...db.lists[n], ...(n === 'crop' ? db.batches.map(b => b.crop) : n === 'medicine' ? db.stock.map(s => s.name) : [])]);
-const low = s => Number(s.qty) < 10 || s.expiry < today();
-const DATE = F('date','Date','date'), PHONE = F('phone','Phone (7 digits)','tel',{p:'e.g. 7771234'});
-const CROP = F('crop','Crop','list',{o:'crop'});
-const DEF = {
-  batches: {title:'Crop Batch', sort:'planted', filter:'status', f:[
-    F('crop','Crop Name','list',{o:'crop'}), F('planted','Planted Date','date'), F('harvest','Expected Harvest Date','date'),
-    F('cost','Total Cost (MVR)','num',{p:'e.g. 1500'}), F('kg','Expected Kg','num',{p:'e.g. 200', pos:true}),
-    F('perKg','Cost per Kg','calc',{fn:v => money(v.kg > 0 ? v.cost / v.kg : 0)}), F('status','Status','sel',{o:['Growing','Harvested']})],
-    row:r => [r.crop + ' · ' + r.status, `Planted ${r.planted} · Harvest ${r.harvest}`, `Cost ${money(r.cost)} · ${r.kg} kg · ${money(r.cost / r.kg)}/kg`]},
-  sales: {title:'Sale', sort:'date', filter:'buyer', f:[
-    DATE, CROP, F('kg','Kg Sold','num',{p:'e.g. 12.5', pos:true}), F('price','Price per Kg (MVR)','num',{p:'e.g. 45'}),
-    F('buyer','Buyer Type','list',{o:'buyer'}), F('customer','Customer Name','text',{p:'e.g. Ali Ahmed'}), PHONE,
-    F('total','Total Amount','calc',{fn:v => money(v.kg * v.price)})],
-    row:r => [`${r.customer} · ${money(r.total)}`, `${r.date} · ${r.crop} · ${r.kg} kg × ${money(r.price)}`, `${r.buyer} · ${r.phone}`]},
-  expenses: {title:'Expense', sort:'date', filter:'cat', f:[
-    DATE, CROP, F('item','Item','text',{p:'e.g. Tomato seeds'}), F('cat','Category','list',{o:'cat'}), F('amount','Amount (MVR)','num',{p:'e.g. 250', pos:true})],
-    row:r => [`${r.item} · ${money(r.amount)}`, `${r.date} · ${r.crop}`, r.cat]},
-  patients: {title:'Patient', sort:'created', filter:'gender', f:[
-    F('name','Name','text',{p:'e.g. Aisha Ibrahim'}), PHONE, F('age','Age','num',{p:'e.g. 34'}), F('gender','Gender','sel',{o:['Female','Male','Other']}),
-    F('blood','Blood Group','sel',{o:['Unknown','A+','A-','B+','B-','AB+','AB-','O+','O-']}),
-    F('address','Address','text',{p:'e.g. H. Sunrise, Male'}), F('notes','Notes','area',{p:'e.g. Allergic to penicillin', opt:true})],
-    row:r => [r.name, `${r.phone} · ${r.gender}, ${r.age} · ${r.blood}`, [r.address, r.notes].filter(Boolean).join(' · ')]},
-  appts: {title:'Appointment', sort:'date', filter:'status', f:[
-    DATE, F('time','Time','time'), F('patient','Patient Name','patient',{p:'Type or pick a name'}), PHONE,
-    F('reason','Reason','list',{o:'reason'}), F('doctor','Doctor','list',{o:'doctor'}), F('status','Status','sel',{o:['Booked','Done','Cancelled']})],
-    row:r => [`${r.patient} · ${r.status}`, `${r.date} ${r.time} · ${r.doctor}`, `${r.reason} · ${r.phone}`]},
-  visits: {title:'Visit / Bill', sort:'date', filter:'pay', f:[
-    DATE, F('patient','Patient','patient',{p:'Type or pick a name'}), F('diagnosis','Diagnosis','text',{p:'e.g. Viral fever'}),
-    F('treatment','Treatment','area',{p:'e.g. Rest and fluids'}), F('medicine','Medicine Given','meds',{p:'e.g. Paracetamol x10', opt:true}),
-    F('fee','Fee (MVR)','num',{p:'e.g. 300'}), F('pay','Payment Method','sel',{o:['Cash','Bank','Card']})],
-    row:r => [`${r.patient} · ${money(r.fee)}`, `${r.date} · ${r.pay}`, [r.diagnosis, r.treatment, r.medicine].filter(Boolean).join(' · ')]},
-  stock: {title:'Medicine', sort:'created', filter:'alert', f:[
-    F('name','Medicine Name','list',{o:'medicine'}), F('price','Price (MVR)','num',{p:'e.g. 15'}),
-    F('qty','Quantity','num',{p:'e.g. 100', int:true}), F('expiry','Expiry Date','date')],
-    row:r => [r.name + (low(r) ? (r.expiry < today() ? ' · EXPIRED' : ' · LOW STOCK') : ''), `${money(r.price)} · Qty ${r.qty}`, `Expires ${r.expiry}`]}
+/* ---------- Form definitions ---------- */
+const INV = (k, l, src, x = {}) => F(k, l, 'inv', {src:[].concat(src), ...x});
+const NUM = (k, l, x) => F(k, l, 'num', {p:'e.g. 10', ...x});
+const TXT = (k, l, p, x) => F(k, l, 'text', {p, ...x});
+const SEL = (k, l, o) => F(k, l, 'sel', {o});
+const OPT = {opt:true};
+const nameOf = r => r.name || r.crop || r.item;
+const def = (title, filter, f, row) => ({title, sort:'created', filter, f, row});
+const stockRow = r => [r.name, `Stock: ${r.qty} ${r.unit} · Cost ${money(r.cost)}`, [r.supplier, r.expiry && 'Expires ' + r.expiry].filter(Boolean).join(' · ')];
+const supply = (title, first, filter, units) => def(title, filter, [TXT('name','Name','e.g. Urea'), first, TXT('supplier','Supplier','e.g. Agro Mart'),
+  NUM('qty','Quantity'), SEL('unit','Unit', units), NUM('cost','Cost per Unit (MVR)'), F('expiry','Expiry Date','date',OPT), NUM('reorder','Reorder Level')], stockRow);
+const tool = service => def('Tool', 'cond', [TXT('name','Tool Name','e.g. Sprayer'), TXT('category','Category','e.g. Equipment'), NUM('qty','Quantity',{int:true}),
+  SEL('cond','Condition',['Good','Repair','Damaged']), F('bought','Purchase Date','date'), NUM('cost','Cost per Unit (MVR)'), TXT('location','Location','e.g. Store room'),
+  ...(service ? [F('service','Next Service Date','date',OPT)] : [])],
+  r => [r.name, `Qty: ${r.qty} · ${r.cond} · ${money(r.cost)}`, [r.category, r.location, r.service && 'Service ' + r.service].filter(Boolean).join(' · ')]);
+
+Object.assign(DEF, {
+  crops: def('Crop', 'unit', [TXT('name','Crop Name','e.g. Tomato'), TXT('variety','Variety','e.g. Cherry',OPT), SEL('unit','Unit',['kg','piece','bunch']),
+    NUM('price','Selling Price per Unit (MVR)'), NUM('stock','Current Stock (kg or units)'), NUM('reorder','Reorder Level')],
+    r => [r.name + (r.variety ? ' · ' + r.variety : ''), `Stock: ${r.stock} ${r.unit}`, `Price ${money(r.price)} per ${r.unit}`]),
+  seeds: supply('Seed', INV('crop','Crop Link','crops'), 'unit', ['packet','g']),
+  ferts: supply('Fertilizer', TXT('type','Type','e.g. Organic'), 'type', ['kg','L']),
+  customers: def('Customer', 'type', [TXT('name','Customer Name','e.g. Ali Ahmed'), F('type','Type','list',{o:'buyer'}), PHONE,
+    TXT('address','Island / Address','e.g. Male'), NUM('limitamount','Credit Limit (MVR)'), F('notes','Notes','area',OPT)],
+    r => [r.name, `${r.type} · ${r.phone}`, `${r.address} · Credit ${money(r.limitamount)}`]),
+  ftools: tool(false), ctools: tool(true)
+});
+DEF.patients.f.splice(-1, 0, TXT('allergy','Allergy','e.g. Penicillin',OPT));
+DEF.stock.f = [TXT('name','Medicine Name','e.g. Paracetamol'), TXT('generic','Generic Name','e.g. Acetaminophen',OPT), TXT('category','Category','e.g. Painkiller'),
+  TXT('supplier','Supplier','e.g. STO'), NUM('qty','Quantity',{int:true}), SEL('unit','Unit',['tablet','bottle']), NUM('price','Selling Price (MVR)'),
+  NUM('cost','Cost Price (MVR)'), F('expiry','Expiry Date','date'), NUM('reorder','Reorder Level')];
+const oldMedRow = DEF.stock.row;
+DEF.stock.row = r => { const [a, , c] = oldMedRow(r); return [a, `Stock: ${r.qty} ${r.unit || ''} · ${money(r.price)}`, c]; };
+
+const set = (col, k, field) => { DEF[col].f[DEF[col].f.findIndex(f => f.k === k)] = field; };
+set('batches','crop', INV('crop','Crop','crops'));
+set('sales','crop', INV('crop','Crop','crops'));
+set('sales','customer', INV('customer','Customer','customers'));
+set('sales','kg', NUM('kg','Quantity Sold (kg or units)',{pos:true}));
+set('sales','price', NUM('price','Price per Unit (MVR)'));
+set('expenses','crop', INV('crop','Crop','crops'));
+set('expenses','item', INV('item','Item',['seeds','ferts','ftools']));
+DEF.expenses.f.splice(3, 0, NUM('qty','Quantity Used',{pos:true}));
+set('appts','patient', INV('patient','Patient','patients'));
+set('visits','patient', INV('patient','Patient','patients'));
+set('visits','medicine', INV('medicine','Medicine','stock',OPT));
+set('visits','fee', F('fee','Total Fee','calc',{fn:v => money((+v.consultfee || 0) + (+v.qty || 0) * (+v.price || 0))}));
+DEF.visits.f.splice(-2, 0, NUM('qty','Quantity Given',{int:true, ...OPT}), NUM('price','Price per Unit (MVR)',OPT), NUM('consultfee','Consultation Fee (MVR)'));
+
+/* ---------- Dropdowns from inventory ---------- */
+const findItem = (src, id) => { for (const c of src) { const r = db[c].find(x => x.id === id); if (r) return {c, r}; } };
+const invOptions = (src, val) => '<option value="">Choose…</option>' + src.flatMap(c => db[c].map(r =>
+  `<option value="${esc(r.id)}" ${r.id === val ? 'selected' : ''}>${esc(nameOf(r))}${r.phone ? ' · ' + esc(r.phone) : ''}${QTY[c] ? ' (' + esc(r[QTY[c]]) + ')' : ''}</option>`)).join('');
+const baseField = field;
+field = function (f, v = '') {
+  if (f.t !== 'inv') return baseField(f, v);
+  return `<label for="f_${f.k}">${f.l}${f.opt ? ' (optional)' : ''}</label><select id="f_${f.k}" name="${f.k}">${invOptions(f.src, v)}</select>
+    <div class="row quickadd" style="margin-top:6px">${f.src.map(c => btn('quick', '+ Add New' + (f.src.length > 1 ? ' ' + DEF[c].title : ''), 'alt', `data-v="${c}" data-for="${f.k}"`)).join('')}</div>
+    <div class="err" id="e_${f.k}" role="alert"></div>`;
 };
 
-/* ---------- Views ---------- */
-const stat = (label, value) => `<div class="card stat">${label}<b>${value}</b></div>`;
-function totals() {
-  const t = today(), m = t.slice(0, 7);
-  const day = a => a.filter(r => r.date === t), month = a => a.filter(r => String(r.date).startsWith(m));
-  return {
-    sales:sum(day(db.sales),'total'), exp:sum(day(db.expenses),'amount'),
-    monthProfit:sum(month(db.sales),'total') - sum(month(db.expenses),'amount'),
-    monthSales:month(db.sales), appts:day(db.appts).filter(a => a.status !== 'Cancelled').length,
-    income:sum(day(db.visits),'fee'), monthIncome:sum(month(db.visits),'fee')
-  };
+/* ---------- Save ---------- */
+/* Reads and validates a form. Returns null if there is an error. */
+function collect(form, d, old) {
+  const rec = {...old, id:old?.id || uid(), created:old?.created || Date.now()}, raw = {};
+  let bad;
+  d.f.forEach(f => raw[f.k] = form.elements[f.k].value.trim());
+  d.f.filter(f => f.t !== 'calc').forEach(f => {
+    const v = raw[f.k], keep = f.t === 'inv' && !v && old?.[f.k] && !old[f.k + 'Id'];
+    const msg = keep ? '' : validate(f, v, raw);
+    form.querySelector('#e_' + f.k).textContent = msg;
+    if (msg) bad = bad || form.elements[f.k];
+    if (keep) return;
+    if (f.t === 'inv') { const hit = findItem(f.src, v); rec[f.k] = hit ? nameOf(hit.r) : ''; rec[f.k + 'Id'] = v; }
+    else rec[f.k] = f.t === 'num' ? Number(v.replace(/,/g, '')) : v;
+  });
+  if (bad) { bad.focus(); return null; }
+  return rec;
 }
-function view() {
-  const x = totals();
-  if (page === 'home') return `<button class="big green" data-act="go" data-v="farm">🌱 FARM BUSINESS<br>Today Sales: ${money(x.sales)}<br>Today Profit: ${money(x.sales - x.exp)}</button>
-    <button class="big blue" data-act="go" data-v="clinic">🏥 CLINIC BUSINESS<br>Today Appointments: ${x.appts}<br>Today Income: ${money(x.income)}</button>`;
-  if (page === 'settings') return `<h2>Settings</h2>` + [
-    ['password','Change Password'], ['rename','Change Business Name'], ['logs','View Audit Log'], ['backup','Download Backup (JSON)'],
-    ['restore','Restore From Backup'], ['csvSales','Export Sales (CSV)'], ['csvIncome','Export Clinic Income (CSV)']
-  ].map(([a, t]) => `<p style="margin:10px 0">${btn(a, t, 'alt', 'style="width:100%"')}</p>`).join('') + btn('clear','Clear All Data','red','style="width:100%"') + '<input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file">';
-  if (page === 'logs') return `<h2>Audit Log</h2><input id="q" type="search" placeholder="Search log" aria-label="Search log"><div id="list"></div>`;
-  const tabs = page === 'farm' ? [['dash','Dashboard'],['sales','Sales'],['expenses','Expenses'],['batches','Crops']]
-    : [['dash','Dashboard'],['patients','Patients'],['appts','Appointments'],['visits','Billing'],['stock','Medicine']];
-  let h = `<div class="tabs">${tabs.map(([k, t]) => btn('tab', t, k === tab ? '' : 'alt', `data-v="${k}" aria-pressed="${k === tab}"`)).join('')}</div>`;
-  if (tab === 'dash' && page === 'farm') {
-    const types = uniq([...db.lists.buyer, ...x.monthSales.map(s => s.buyer)]);
-    return h + `<div class="grid">${stat('Today Sales', money(x.sales))}${stat('Today Expense', money(x.exp))}${stat('Today Profit', money(x.sales - x.exp))}${stat('This Month Profit', money(x.monthProfit))}</div>
-      <h3>Sales by buyer (this month)</h3><div class="grid">${types.map(b => stat(esc(b), money(sum(x.monthSales.filter(s => s.buyer === b), 'total')))).join('')}</div>`;
-  }
-  if (tab === 'dash') {
-    const al = db.stock.filter(low);
-    return h + `<div class="grid">${stat('Today Appointments', x.appts)}${stat('Today Income', money(x.income))}${stat('This Month Income', money(x.monthIncome))}${stat('Total Patients', db.patients.length)}</div>
-      <h3>Low Stock Alerts (${al.length})</h3>${al.map(s => `<div class="card warn"><b>${esc(s.name)}</b><br>Qty ${esc(s.qty)} · ${s.expiry < today() ? 'EXPIRED' : 'Expires'} ${esc(s.expiry)}</div>`).join('') || '<p>No alerts.</p>'}`;
-  }
-  const d = DEF[tab];
-  const opts = tab === 'stock' ? ['Alerts only'] : uniq(db[tab].map(r => r[d.filter]));
-  return h + `<h2>${d.title} List</h2><div class="row"><input id="q" type="search" placeholder="Search name, phone, item…" aria-label="Search">
-    <select id="flt" aria-label="Filter"><option value="">All</option>${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select></div>
-    <div id="list" style="margin-top:10px"></div>${btn('add','+','fab',`aria-label="Add ${d.title}"`)}`;
+/* Which stock a record uses */
+function usage(col, r) {
+  const m = {sales:['crop',['crops'],'kg'], expenses:['item',['seeds','ferts','ftools'],'qty'], visits:['medicine',['stock'],'qty']}[col];
+  const hit = m && r && findItem(m[1], r[m[0] + 'Id']);
+  return hit && {item:hit.r, key:QTY[hit.c], n:Number(r[m[2]]) || 0, field:m[2]};
 }
-function renderList() {
-  const box = $('#list'); if (!box) return;
-  const q = $('#q').value.trim().toLowerCase();
-  if (page === 'logs') {
-    box.innerHTML = db.log.filter(l => `${l.time} ${l.user} ${l.action}`.toLowerCase().includes(q))
-      .map(l => `<div class="card"><b>${esc(l.action)}</b><br>${esc(l.time)} · ${esc(l.user)}</div>`).join('') || '<p class="empty">No matching records.</p>';
-    return;
-  }
-  const d = DEF[tab], flt = $('#flt').value;
-  const key = r => d.sort === 'created' ? '' : String(r[d.sort]) + (r.time || '');
-  const rows = db[tab].filter(r => Object.values(r).join(' ').toLowerCase().includes(q) && (!flt || (tab === 'stock' ? low(r) : r[d.filter] === flt)))
-    .sort((a, b) => key(b).localeCompare(key(a)) || b.created - a.created);
-  box.innerHTML = rows.map(r => {
-    const [a, b, c] = d.row(r).map(esc), id = `data-id="${esc(r.id)}"`;
-    const wa = tab === 'sales' ? btn('invoice','WhatsApp Invoice','',id) + btn('preorder','WhatsApp Pre-order','alt',id)
-      : tab === 'appts' && r.status === 'Booked' ? btn('remind','WhatsApp Reminder','',id) : '';
-    return `<div class="card ${tab === 'stock' && low(r) ? 'warn' : ''}"><b>${a}</b><br>${b}<br>${c}
-      <div class="row">${btn('view','View','alt',id)}${btn('edit','Edit','alt',id)}${btn('del','Delete','red',id)}${wa}</div></div>`;
-  }).join('') || `<p class="empty">${db[tab].length ? 'No matching records.' : 'No data yet. Tap + to add'}</p>`;
-}
-function render() {
-  if (!session()) return loginView();
-  document.body.dataset.m = page;
-  $('#app').innerHTML = `<header><div><b>${esc(db.name)}</b><small>User: ${esc(read(SES).u)}</small></div>${btn('logout','Logout')}</header>
-    <main class="wrap">${view()}</main><nav aria-label="Main">${[['home','🏠 Home'],['farm','🌱 Farm'],['clinic','🏥 Clinic'],['settings','⚙️ Settings']]
-    .map(([k, t]) => btn('go', t, k === page ? '' : 'alt', `data-v="${k}"`)).join('')}</nav>`;
-  renderList();
-}
+const move = (u, sign) => { if (u) u.item[u.key] = Math.round((Number(u.item[u.key]) + sign * u.n) * 1000) / 1000; };
 
-/* ---------- Forms ---------- */
-const options = (a, v) => '<option value="">Choose…</option>' + uniq([...a, v]).map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
-const pwInput = (id, auto) => `<div class="row"><input id="${id}" name="${id}" type="password" autocomplete="${auto}" autocapitalize="off">${btn('eye','👁','alt',`data-v="${id}" aria-label="Show or hide password"`)}</div>`;
-function field(f, v = '') {
-  const id = 'f_' + f.k, a = `id="${id}" name="${f.k}" placeholder="${esc(f.p || '')}"`;
-  const addNew = list => btn('newopt','+ New','alt',`data-v="${list}" data-for="${f.k}" aria-label="Add new ${list}"`);
-  let h;
-  if (f.t === 'sel') h = `<select ${a}>${options(f.o, v || f.o[0])}</select>`;
-  else if (f.t === 'list') h = `<div class="row"><select ${a}>${options(listOpts(f.o), v)}</select>${addNew(f.o)}</div>`;
-  else if (f.t === 'area') h = `<textarea ${a} rows="2">${esc(v)}</textarea>`;
-  else if (f.t === 'meds') h = `<input ${a} value="${esc(v)}"><div class="row" style="margin-top:6px"><select class="pick" data-for="${f.k}" aria-label="Pick medicine">${options(listOpts('medicine'))}</select>${addNew('medicine')}</div>`;
-  else if (f.t === 'calc') h = `<input ${a} readonly>`;
-  else if (f.t === 'patient') h = `<input ${a} value="${esc(v)}" list="pts" autocomplete="off"><datalist id="pts">${names().map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
-  else h = `<input ${a} value="${esc(v)}" type="${['date','time','tel'].includes(f.t) ? f.t : 'text'}" ${f.t === 'num' ? 'inputmode="decimal"' : ''} ${f.t === 'tel' ? 'maxlength="7"' : ''}>`;
-  return `<label for="${id}">${f.l}${f.opt ? ' (optional)' : ''}</label>${h}<div class="err" id="e_${f.k}" role="alert"></div>`;
-}
-function openModal(title, body, onSave) {
-  const m = $('#modal');
-  m.innerHTML = `<form novalidate aria-label="${esc(title)}"><h2>${esc(title)}</h2>${body}<div class="row" style="margin-top:16px">${onSave ? '<button>Save</button>' : ''}${btn('close', onSave ? 'Cancel' : 'Close','alt')}</div></form>`;
-  m.hidden = false;
-  m.querySelector('form').onsubmit = e => { e.preventDefault(); if (session() && onSave) onSave(e.target.elements); else render(); };
-}
-const closeModal = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
-function calc(form, d) {
-  const v = {}; d.f.forEach(f => v[f.k] = String(form.elements[f.k].value).replace(/,/g, ''));
-  d.f.filter(f => f.t === 'calc').forEach(f => form.elements[f.k].value = f.fn(v));
-}
-function validate(f, v, all) {
-  if (!v) return f.opt ? '' : 'Please fill in: ' + f.l;
-  if (f.t === 'tel' && !/^\d{7}$/.test(v)) return 'Phone must be 7 digits, e.g. 7771234';
-  if (f.t === 'num') {
-    const n = v.replace(/,/g, '');
-    if (!/^\d+(\.\d+)?$/.test(n)) return 'Enter a number, 0 or more (no minus sign)';
-    if (f.pos && Number(n) <= 0) return 'Must be more than 0';
-    if (f.int && !Number.isInteger(Number(n))) return 'Enter a whole number';
-    if (f.k === 'age' && Number(n) > 130) return 'Enter a real age';
-  }
-  if (f.k === 'harvest' && v < all.planted) return 'Harvest date must be after planted date';
-  return '';
-}
-function editRecord(col, id) {
+editRecord = function (col, id) {
   const d = DEF[col], old = db[col].find(r => r.id === id);
-  const init = f => old ? old[f.k] : f.k === 'date' || f.k === 'planted' ? today() : '';
+  const init = f => {
+    if (f.t === 'inv') return old?.[f.k + 'Id'] || '';
+    if (f.k === 'consultfee' && old && old.consultfee === undefined) return old.fee;
+    return old ? old[f.k] ?? '' : ['date','planted','bought'].includes(f.k) ? today() : '';
+  };
   openModal((old ? 'Edit ' : 'Add ') + d.title, d.f.map(f => field(f, init(f))).join(''), el => {
-    const rec = {id:old?.id || uid(), created:old?.created || Date.now()};
-    const raw = {}; d.f.forEach(f => raw[f.k] = el[f.k].value.trim());
-    let bad = null;
-    d.f.filter(f => f.t !== 'calc').forEach(f => {
-      const msg = validate(f, raw[f.k], raw);
-      $('#e_' + f.k).textContent = msg;
-      if (msg && !bad) bad = el[f.k];
-      rec[f.k] = f.t === 'num' ? Number(raw[f.k].replace(/,/g, '')) : raw[f.k];
-    });
-    if (bad) return bad.focus();
+    const form = el[0].form, rec = collect(form, d, old);
+    if (!rec) return;
     if (col === 'sales') rec.total = Math.round(rec.kg * rec.price * 100) / 100;
-    const before = db[col];
-    db[col] = old ? before.map(r => r.id === id ? rec : r) : [...before, rec];
-    if (!log(`${old ? 'Edit' : 'Add'} ${d.title}: ${d.row(rec)[0]}`)) { db[col] = before; return; }
-    closeModal(); render(); toast('Saved ✓');
+    if (col === 'visits') rec.fee = Math.round((rec.consultfee + rec.qty * rec.price) * 100) / 100;
+    const snapshot = JSON.stringify(db), prev = usage(col, old), next = usage(col, rec);
+    const fail = (k, m) => { db = JSON.parse(snapshot); form.querySelector('#e_' + k).textContent = m; };
+    move(prev, 1);
+    if (next) {
+      if (next.n > next.item[next.key]) return fail(next.field, `Not enough stock. Only ${next.item[next.key]} available.`);
+      if (col === 'visits' && next.n <= 0) return fail('qty', 'Enter the quantity given');
+      if (col === 'visits' && next.item.expiry < today() && !confirm('WARNING: this medicine is EXPIRED. Save anyway?')) { db = JSON.parse(snapshot); return; }
+      move(next, -1);
+    }
+    db[col] = old ? db[col].map(r => r.id === id ? rec : r) : [...db[col], rec];
+    if (old && NEW.concat('patients','stock').includes(col)) /* keep names in step after rename */
+      COLS.concat(NEW).forEach(c => db[c].forEach(r => ['crop','customer','item','patient','medicine'].forEach(k => { if (r[k + 'Id'] === id) r[k] = rec.name; })));
+    if (!log(`${old ? 'Edit' : 'Add'} ${d.title}: ${d.row(rec)[0]}`)) { db = JSON.parse(snapshot); return; }
+    closeModal(); render();
+    toast(next && next.item[next.key] <= (next.item.reorder ?? 10) ? 'Saved ✓ Warning: low stock' : 'Saved ✓');
   });
   calc($('#modal form'), d);
-}
+};
 
-/* ---------- Login and security ---------- */
-async function hash(pw, salt) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt:enc.encode(salt), iterations:100000, hash:'SHA-256'}, key, 256);
-  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-async function makeAuth(user, pw) {
-  const salt = [...crypto.getRandomValues(new Uint8Array(16))].join('.');
-  write(AUTH, {user, salt, hash:await hash(pw, salt), fails:0, until:0});
-}
-const session = () => { const s = read(SES); return s && s.exp > Date.now() ? s : null; };
-function logout(reason) {
-  if (read(SES)) log(reason);
-  localStorage.removeItem(SES); closeModal(); loginView();
-}
-function loginView() {
-  document.body.dataset.m = 'home';
-  $('#app').innerHTML = `<main class="wrap"><h1>${esc(db.name)}</h1><form id="login" novalidate>
-    <label for="user">Username</label><input id="user" placeholder="e.g. owner" autocomplete="username" autocapitalize="off">
-    <label for="pass">Password</label>${pwInput('pass','current-password')}
-    <p class="err" id="lerr" role="alert"></p><button style="width:100%">Login</button></form></main>`;
-  $('#login').onsubmit = async e => {
+/* ---------- Quick add (keeps the main form open) ---------- */
+const closeQuick = () => $('#quick')?.remove();
+const baseClose = closeModal;
+ACT.close = () => { closeQuick(); baseClose(); };
+ACT.qclose = closeQuick;
+ACT.quick = b => {
+  const col = b.dataset.v, d = DEF[col], target = b.dataset.for;
+  closeQuick();
+  document.body.insertAdjacentHTML('beforeend', `<div id="quick" role="dialog" aria-modal="true"><form novalidate><h2>New ${d.title}</h2>${
+    d.f.map(f => field(f, f.k === 'bought' ? today() : '')).join('').replaceAll('id="f_','id="q_').replaceAll('for="f_','for="q_')
+  }<div class="row" style="margin-top:16px"><button>Save</button>${btn('qclose','Cancel','alt')}</div></form></div>`);
+  const form = $('#quick form');
+  form.querySelectorAll('[data-act=quick],[data-act=newopt]').forEach(x => x.remove());
+  form.onsubmit = e => {
     e.preventDefault();
-    const a = read(AUTH), u = $('#user').value.trim(), p = $('#pass').value, err = m => $('#lerr').textContent = m;
-    if (a.until > Date.now()) return err(`Locked. Try again in ${Math.ceil((a.until - Date.now()) / 60000)} minutes.`);
-    if (!u || !p) return err('Enter your username and password.');
-    if (u === a.user && await hash(p, a.salt) === a.hash) {
-      write(AUTH, {...a, fails:0, until:0});
-      write(SES, {u, exp:Date.now() + 8 * 3600000});
-      log('Login'); page = 'home'; return render();
-    }
-    a.fails++;
-    const locked = a.fails >= 5;
-    if (locked) { a.until = Date.now() + 600000; a.fails = 0; }
-    write(AUTH, a); log(locked ? 'Account locked (5 wrong tries)' : 'Failed login', u.slice(0, 30));
-    err(locked ? 'Too many wrong tries. Locked for 10 minutes.' : `Wrong username or password. ${5 - a.fails} tries left.`);
+    if (!session()) return logout('Auto logout (8 hours)');
+    const rec = collect(form, d);
+    if (!rec) return;
+    db[col].push(rec);
+    if (!log(`Add ${d.title}: ${rec.name}`)) return db[col].pop();
+    const sel = $('#f_' + target), main = DEF[tab].f.find(f => f.k === target);
+    sel.innerHTML = invOptions(main.src, rec.id);
+    closeQuick(); sel.dispatchEvent(new Event('change', {bubbles:true})); toast('Saved ✓');
   };
-}
-function changePassword() {
-  openModal('Change Password', [['cur','Current Password'],['nw','New Password (8 or more)'],['cf','Confirm New Password']]
-    .map(([k, l]) => `<label for="${k}">${l}</label>${pwInput(k, k === 'cur' ? 'current-password' : 'new-password')}`).join('') + '<p class="err" id="perr" role="alert"></p>',
-  async el => {
-    const a = read(AUTH), err = m => $('#perr').textContent = m;
-    if (await hash(el.cur.value, a.salt) !== a.hash) return err('Current password is wrong.');
-    if (el.nw.value.length < 8) return err('New password needs 8 or more characters.');
-    if (el.nw.value !== el.cf.value) return err('New passwords do not match.');
-    await makeAuth(a.user, el.nw.value); log('Change password'); closeModal(); toast('Password changed ✓');
-  });
-}
+};
 
-/* ---------- Files ---------- */
-function download(name, text, type) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+/* ---------- Auto-fill ---------- */
+document.addEventListener('change', e => {
+  const form = e.target.closest('#modal form'), f = DEF[tab]?.f.find(x => x.k === e.target.name);
+  if (!form || f?.t !== 'inv') return;
+  const hit = findItem(f.src, e.target.value);
+  if (!hit) return;
+  const put = (k, v) => { if (form.elements[k] && v !== undefined) form.elements[k].value = v; };
+  if (f.k === 'customer') { put('phone', hit.r.phone); put('buyer', hit.r.type); }
+  if (f.k === 'patient') put('phone', hit.r.phone);
+  if (f.k === 'crop' && tab === 'sales') put('price', hit.r.price);
+  if (f.k === 'medicine') {
+    put('price', hit.r.price);
+    if (hit.r.expiry < today()) alert('WARNING: this medicine is EXPIRED.');
+    else if (hit.r.qty <= (hit.r.reorder ?? 10)) alert('Warning: low stock. Only ' + hit.r.qty + ' left.');
+  }
+  if (f.k === 'item') { put('cat', {seeds:'Seeds', ferts:'Fertilizer', ftools:'Other'}[hit.c]); form.dataset.cost = hit.r.cost; }
+  calc(form, DEF[tab]);
+});
+document.addEventListener('input', e => {
+  const form = e.target.closest('#modal form');
+  if (tab === 'expenses' && form?.dataset.cost && ['qty','item'].includes(e.target.name))
+    form.elements.amount.value = (form.elements.qty.value * form.dataset.cost || 0).toFixed(2);
+});
+
+/* ---------- Alerts, lists and screens ---------- */
+const soon = (date, days) => date && (new Date(date) - new Date(today())) / 864e5 <= days;
+function warning(col, r) {
+  const w = [];
+  if (QTY[col] && col !== 'ctools' && col !== 'ftools' && Number(r[QTY[col]]) <= (r.reorder ?? 10)) w.push('LOW STOCK');
+  if (soon(r.expiry, 30)) w.push(r.expiry < today() ? 'EXPIRED' : 'Expires soon');
+  if (col === 'ctools' && soon(r.service, 14)) w.push('Service due');
+  if (r.cond && r.cond !== 'Good') w.push('Needs ' + (r.cond === 'Repair' ? 'repair' : 'attention'));
+  return w.join(', ');
 }
-function csv(col, file) {
-  if (!db[col].length) return toast('No data to export');
-  const keys = DEF[col].f.map(f => f.k).concat(col === 'sales' ? [] : []);
+const baseView = view, baseList = renderList;
+view = function () {
+  let h = baseView();
+  const sec = SECTIONS[page];
+  if (!sec) return h;
+  const own = NEW.includes(tab), inInv = own || tab === 'inv';
+  if (tab === 'inv') h = h.slice(0, h.indexOf('</div>') + 6);
+  h = h.replace('</div>', btn('tab','📦 Inventory', inInv ? '' : 'alt', 'data-v="inv"') + '</div>');
+  if (tab === 'dash') {
+    const cols = page === 'farm' ? ['crops','seeds','ferts','ftools'] : ['stock','ctools'];
+    const cards = cols.flatMap(c => db[c].filter(r => warning(c, r)).map(r => `<div class="card warn"><b>${esc(r.name)}</b><br>${esc(warning(c, r))}</div>`)).join('') || '<p>No alerts.</p>';
+    const cut = h.indexOf('<h3>Low Stock');
+    return (cut > 0 ? h.slice(0, cut) : h) + '<h3>Stock and Service Alerts</h3>' + cards;
+  }
+  if (inInv || sec.some(s => s[0] === tab)) {
+    const value = sec.reduce((t, [c]) => t + (QTY[c] ? db[c].reduce((n, r) => n + (Number(r[QTY[c]]) || 0) * (Number(c === 'crops' ? r.price : r.cost) || 0), 0) : 0), 0);
+    const bar = `<div class="tabs">${sec.map(([c, t]) => btn('tab', t, c === tab ? '' : 'alt', `data-v="${c}"`)).join('')}</div>
+      ${stat('Total Inventory Value' + (page === 'farm' ? ' (crops at selling price)' : ''), money(value))}${tab !== 'inv' ? btn('invCsv','Export This List (CSV)','alt') : ''}`;
+    h = h.replace('</div>', '</div>' + bar);
+  }
+  return h;
+};
+renderList = function () {
+  baseList();
+  if (!$('#list') || page === 'logs') return;
+  $('#list').querySelectorAll('[data-act=edit]').forEach(b => {
+    const r = db[tab].find(x => x.id === b.dataset.id), w = warning(tab, r), card = b.closest('.card');
+    if (w) { card.classList.add('warn'); card.insertAdjacentHTML('afterbegin', `<b>⚠️ ${esc(w)}</b><br>`); }
+    if (QTY[tab]) b.parentNode.insertAdjacentHTML('beforeend', btn('adjust','Stock In / Out','alt',`data-id="${esc(r.id)}"`));
+  });
+};
+
+/* ---------- Actions ---------- */
+ACT.adjust = b => {
+  const r = db[tab].find(x => x.id === b.dataset.id), k = QTY[tab];
+  const fields = [SEL('dir','Type',['Stock In','Stock Out']), NUM('n','Quantity',{pos:true}), TXT('why','Reason','e.g. New delivery')];
+  openModal(`${r.name} (stock ${r[k]})`, fields.map(f => field(f)).join(''), el => {
+    const x = collect(el[0].form, {f:fields});
+    if (!x) return;
+    const next = Number(r[k]) + (x.dir === 'Stock In' ? x.n : -x.n), before = r[k];
+    if (next < 0) return $('#e_n').textContent = 'Not enough stock';
+    r[k] = Math.round(next * 1000) / 1000;
+    if (!log(`${x.dir} ${x.n} of ${r.name}: ${x.why}`)) { r[k] = before; return; }
+    closeModal(); render(); toast('Saved ✓');
+  });
+};
+const baseDel = ACT.del;
+ACT.del = b => {
+  const id = b.dataset.id, before = db[tab].find(r => r.id === id);
+  if (COLS.concat(NEW).some(c => db[c].some(r => Object.entries(r).some(([k, v]) => k !== 'id' && k.endsWith('Id') && v === id))))
+    return alert('Cannot delete. This item is used in a sale, expense, appointment, visit or other record.');
+  const u = usage(tab, before);
+  move(u, 1); /* return stock */
+  baseDel(b);
+  if (db[tab].includes(before)) move(u, -1); /* delete was cancelled */
+};
+ACT.invCsv = () => {
+  if (!db[tab].length) return toast('No data to export');
+  const keys = DEF[tab].f.map(f => f.k);
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const rows = [...db[col]].sort((a, b) => b.date.localeCompare(a.date)).map(r => keys.map(k => cell(r[k])).join(','));
-  download(`${file}-${today()}.csv`, '\ufeff' + [keys.join(','), ...rows].join('\r\n'), 'text/csv');
-  log('Export CSV: ' + file);
+  download(`${tab}-${today()}.csv`, '\ufeff' + [keys.join(','), ...db[tab].map(r => keys.map(k => cell(r[k])).join(','))].join('\r\n'), 'text/csv');
+  log('Export CSV: ' + tab);
+};
+
+/* ---------- Move old data into inventory (runs once) ---------- */
+function migrate() {
+  if (db.v2) return;
+  let i = 0;
+  const link = (r, k, col, extra) => {
+    const name = String(r[k] || '').trim();
+    if (!name || r[k + 'Id']) return;
+    let item = db[col].find(x => x.name.toLowerCase() === name.toLowerCase() && (!x.phone || !r.phone || x.phone === r.phone));
+    if (!item) db[col].push(item = {id:uid() + i++, created:Date.now(), name, ...extra});
+    r[k + 'Id'] = item.id;
+  };
+  const crop = {variety:'', unit:'kg', price:0, stock:0, reorder:0};
+  db.lists.crop.forEach(name => link({name}, 'name', 'crops', crop));
+  [...db.batches, ...db.sales, ...db.expenses].forEach(r => link(r, 'crop', 'crops', crop));
+  db.sales.forEach(r => link(r, 'customer', 'customers', {type:r.buyer, phone:r.phone, address:'', limitamount:0, notes:''}));
+  [...db.appts, ...db.visits].forEach(r => link(r, 'patient', 'patients', {phone:r.phone || '', age:'', gender:'Other', blood:'Unknown', address:'', notes:''}));
+  const med = {generic:'', category:'', supplier:'', unit:'tablet', price:0, cost:0, qty:0, expiry:'', reorder:10};
+  db.lists.medicine.forEach(name => link({name}, 'name', 'stock', med));
+  db.stock.forEach(r => Object.entries(med).forEach(([k, v]) => r[k] ??= v));
+  db.v2 = 1; save();
 }
-function restore(file) {
+restore = function (file) {
   const rd = new FileReader();
   rd.onload = () => {
     try {
       const d = JSON.parse(rd.result), base = blank();
-      const isRec = r => r && typeof r === 'object' && Object.values(r).every(v => ['string','number'].includes(typeof v));
-      if (!COLS.every(c => Array.isArray(d[c]) && d[c].every(isRec))) throw 0;
+      const all = COLS.concat(NEW);
+      NEW.forEach(c => d[c] ??= []);
+      const ok = r => r && typeof r === 'object' && Object.values(r).every(v => ['string','number'].includes(typeof v));
+      if (!all.every(c => Array.isArray(d[c]) && d[c].every(ok))) throw 0;
       if (!Object.keys(base.lists).every(k => Array.isArray(d.lists?.[k]) && d.lists[k].every(v => typeof v === 'string'))) throw 0;
       if (!confirm('Restore will REPLACE all current data. Continue?')) return;
-      const prev = db;
       db = {...base, ...d, name:String(d.name || base.name)};
-      if (!log('Restore backup')) { db = prev; return; }
-      render(); toast('Data restored ✓');
+      migrate(); log('Restore backup'); render(); toast('Data restored ✓');
     } catch { alert('This is not a valid backup file.'); }
   };
   rd.readAsText(file);
-}
-const whatsapp = (phone, text) => window.open(`https://wa.me/960${encodeURIComponent(phone)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-
-/* ---------- Actions ---------- */
-const ACT = {
-  go:b => { page = b.dataset.v; tab = 'dash'; render(); scrollTo(0, 0); },
-  tab:b => { tab = b.dataset.v; render(); },
-  add:() => editRecord(tab),
-  edit:b => editRecord(tab, b.dataset.id),
-  view:b => {
-    const r = db[tab].find(x => x.id === b.dataset.id), d = DEF[tab];
-    openModal(d.title + ' Details', d.f.map(f => `<p><b>${f.l}:</b> ${esc(f.t === 'calc' ? f.fn(r) : f.t === 'num' && /price|cost|fee|amount/.test(f.k) ? money(r[f.k]) : r[f.k] || '-')}</p>`).join(''));
-  },
-  del:b => {
-    const r = db[tab].find(x => x.id === b.dataset.id), label = DEF[tab].row(r)[0];
-    if (!confirm(`Delete "${label}"? This cannot be undone.`)) return;
-    db[tab] = db[tab].filter(x => x !== r);
-    log(`Delete ${DEF[tab].title}: ${label}`); render(); toast('Deleted');
-  },
-  invoice:b => { const r = db.sales.find(x => x.id === b.dataset.id); whatsapp(r.phone, `${db.name}\nINVOICE ${r.date}\nCustomer: ${r.customer}\n${r.crop}: ${r.kg} kg x ${money(r.price)}\nTotal: ${money(r.total)}\nThank you!`); },
-  preorder:b => { const r = db.sales.find(x => x.id === b.dataset.id); whatsapp(r.phone, `Hello ${r.customer}, ${db.name} is taking pre-orders for ${r.crop} at ${money(r.price)} per kg. How many kg would you like?`); },
-  remind:b => { const r = db.appts.find(x => x.id === b.dataset.id); whatsapp(r.phone, `Hello ${r.patient}, this is a reminder of your appointment at ${db.name} on ${r.date} at ${r.time} with ${r.doctor}.`); },
-  newopt:b => {
-    const list = b.dataset.v, val = (prompt('New name:') || '').trim().slice(0, 60);
-    if (!val) return;
-    const found = listOpts(list).find(o => o.toLowerCase() === val.toLowerCase());
-    if (!found) { db.lists[list].push(val); log(`Add ${list}: ${val}`); toast('Saved ✓'); }
-    const name = b.dataset.for, sel = name === 'medicine' ? $('.pick') : $('#f_' + name);
-    sel.innerHTML = options(listOpts(list), found || val);
-    sel.dispatchEvent(new Event('change', {bubbles:true}));
-  },
-  eye:b => { const i = $('#' + b.dataset.v); i.type = i.type === 'password' ? 'text' : 'password'; },
-  close:closeModal,
-  logout:() => logout('Logout'),
-  password:changePassword,
-  rename:() => {
-    const n = (prompt('Business name:', db.name) || '').trim().slice(0, 40);
-    if (n) { db.name = n; log('Edit business name'); render(); toast('Saved ✓'); }
-  },
-  logs:() => { page = 'logs'; render(); },
-  backup:() => { log('Download backup'); download(`backup-${today()}.json`, JSON.stringify(db, null, 2), 'application/json'); },
-  restore:() => $('#file').click(),
-  csvSales:() => csv('sales','farm-sales'),
-  csvIncome:() => csv('visits','clinic-income'),
-  clear:() => {
-    if (!confirm('Delete ALL business data on this device?')) return;
-    if (prompt('This cannot be undone. Type DELETE to confirm.') !== 'DELETE') return toast('Cancelled');
-    db = blank(); log('Clear all data'); render(); toast('All data cleared');
-  }
 };
-
-/* ---------- Events ---------- */
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act !== 'eye' && !session()) return logout('Auto logout (8 hours)');
-  ACT[b.dataset.act](b);
-});
-function onEdit(e) {
-  const t = e.target;
-  if (t.id === 'q' || t.id === 'flt') return renderList();
-  if (t.id === 'file') { if (t.files[0]) restore(t.files[0]); t.value = ''; return; }
-  if (t.classList.contains('pick')) {
-    const i = $('#f_' + t.dataset.for);
-    if (e.type === 'change' && t.value) { i.value = uniq([i.value.trim(), t.value]).join(', '); t.value = ''; }
-    return;
-  }
-  const form = t.closest('#modal form'), d = DEF[tab];
-  if (!form || !d || !d.f.every(f => form.elements[f.k])) return;
-  if (t.name === 'patient' && form.elements.phone) {
-    const p = db.patients.find(x => x.name === t.value);
-    if (p) form.elements.phone.value = p.phone;
-  }
-  calc(form, d);
-}
-document.addEventListener('input', onEdit);
-document.addEventListener('change', onEdit);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-addEventListener('storage', e => { if (e.key === KEY) db = read(KEY) || blank(); });
-const checkSession = () => { if (read(SES) && !session()) logout('Auto logout (8 hours)'); };
-setInterval(checkSession, 30000);
-document.addEventListener('visibilitychange', checkSession);
-
-/* ---------- Start ---------- */
-(async function start() {
-  if (!window.crypto?.subtle) { $('#app').textContent = 'Please open this app using its https:// GitHub Pages link.'; return; }
-  if (!read(AUTH)) await makeAuth('owner', 'owner123');
-  checkSession(); render();
-})();
+migrate();
+if (session()) render();
 </script>
-</body>
-</html>
