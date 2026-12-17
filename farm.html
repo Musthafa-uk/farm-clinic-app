@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Farm</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f3f7f3}
+header{background:linear-gradient(135deg,#145c2e,#22a04a);color:#fff;padding:20px;border-radius:0 0 22px 22px}
+.wrap{padding:14px}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0001}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:11px;font-size:16px}
+button{background:#176b35;color:#fff;border:0;font-weight:bold}.red{background:#e74c3c;width:auto;padding:6px 10px}
+.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
+.badge{background:#e5f4e8;color:#176b35;padding:4px 9px;border-radius:20px;font-weight:bold;font-size:13px}
+a{color:#fff}</style></head><body>
+<header><a href="index.html">← Back</a><h2>🌱 Farm Platform</h2>Good day, Admin</header>
+<div class="wrap">
+<div class="card" id="login"><h3>Login</h3><input id="user" value="admin">
+<input id="pass" type="password" placeholder="Password 1234"><button onclick="doLogin()">Login</button></div>
+<div id="app" style="display:none">
+<div class="card"><h3>Add Farm Record</h3>
+<input id="name" placeholder="Tomatoes / Chickens / Fertilizer">
+<select id="type"><option>Crops</option><option>Livestock</option><option>Stock</option></select>
+<input id="qty" type="number" placeholder="Quantity">
+<select id="status"><option>Growing</option><option>Ready</option><option>Healthy</option><option>In Stock</option></select>
+<button onclick="add()">+ Save</button></div>
+<div class="card"><input placeholder="Search farm..." oninput="render(this.value)"><div id="list"></div></div>
+</div></div>
+<script>
+let db=JSON.parse(localStorage.farmDB||'[{"id":1,"name":"🍅 Tomatoes","type":"Crops","qty":120,"status":"Growing"},{"id":2,"name":"🐔 Chickens","type":"Livestock","qty":45,"status":"Healthy"},{"id":3,"name":"Fertilizer","type":"Stock","qty":25,"status":"In Stock"}]');
+function save(){localStorage.farmDB=JSON.stringify(db);render()}
+function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.style.display='none';app.style.display='block';render()}else alert('Wrong password')}
+function add(){if(!name.value)return alert('Enter name');db.unshift({id:Date.now(),name:name.value,type:type.value,qty:qty.value,status:status.value});save()}
+function del(id){if(confirm('Delete?')){db=db.filter(x=>x.id!=id);save()}}
+function render(q=''){list.innerHTML=db.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).map(x=>
+`<div class="item"><div><b>${x.name}</b><br>${x.type} | Qty: ${x.qty}</div>
+<div><span class="badge">${x.status}</span><br><button class="red" onclick="del(${x.id})">Delete</button></div></div>`).join('')||'No records'}
+</script></body></html>
