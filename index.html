@@ -1,96 +1,11 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Farm + Clinic</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f3f7f3;color:#17351f}
-header{background:linear-gradient(135deg,#145c2e,#22a04a);color:#fff;padding:20px 16px;border-radius:0 0 22px 22px}
-.wrap{max-width:900px;margin:auto;padding:14px 14px 90px}
-.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0001}
-input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd6cc;border-radius:11px;font-size:16px}
-button{background:#176b35;color:#fff;border:0;font-weight:bold}
-.red{background:#e74c3c;width:auto;padding:7px 12px}.grey{background:#666}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px #0001}
-.num{font-size:30px;font-weight:bold}.small{color:#68756a;font-size:14px}
-.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
-.badge{background:#e5f4e8;color:#176b35;padding:4px 9px;border-radius:20px;font-size:13px;font-weight:bold}
-.warn{background:#fff3cd}.hidden{display:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 -2px 12px #0002;padding:8px}
-nav button{background:none;color:#555;margin:0;padding:9px 2px;font-size:14px}
-nav button.active{background:#e5f4e8;color:#176b35}
-</style></head><body>
-<header><h2 style="margin:0">🌱 Farm + Clinic 🏥</h2><div>Good day, Admin</div></header>
-<div class="wrap">
-<div id="login" class="card"><h3>Login</h3>
-<input id="user" value="admin"><input id="pass" type="password" placeholder="Password 1234">
-<button onclick="doLogin()">Login</button></div>
-
-<div id="app" class="hidden">
-<section id="dash">
-<div class="grid">
-<div class="stat">🌾<div class="num" id="cFarm">0</div>Farm Records</div>
-<div class="stat">👥<div class="num" id="cClinic">0</div>Patients</div>
-<div class="stat">📦<div class="num" id="cStock">0</div>Inventory</div>
-<div class="stat">⚠️<div class="num" id="cLow">0</div>Low Stock</div>
-</div>
-<div class="card warn"><h3>⚠️ Low Stock Warning</h3><div id="lowList"></div></div>
-<div class="card"><h3>Recent Inventory</h3><div id="recent"></div></div>
-<button class="grey" onclick="location.reload()">Logout</button>
-</section>
-
-<section id="farm" class="hidden">
-<div class="card"><h3>🌾 Add Farm Record</h3>
-<input id="fName" placeholder="Crop / Animal"><input id="fQty" type="number" placeholder="Quantity">
-<input id="fNote" placeholder="Status / Note"><button onclick="addItem('farm')">+ Save</button></div>
-<div class="card"><input placeholder="Search farm..." oninput="render('farm',this.value)"><div id="list-farm"></div></div>
-</section>
-
-<section id="clinic" class="hidden">
-<div class="card"><h3>🏥 Add Patient</h3>
-<input id="pName" placeholder="Patient name"><input id="pAge" type="number" placeholder="Age">
-<input id="pNote" placeholder="Problem / Treatment"><button onclick="addItem('clinic')">+ Save Patient</button></div>
-<div class="card"><input placeholder="Search patient..." oninput="render('clinic',this.value)"><div id="list-clinic"></div></div>
-</section>
-
-<section id="stock" class="hidden">
-<div class="card"><h3>📦 Add Inventory</h3>
-<input id="sName" placeholder="Item name">
-<select id="sType"><option>Clinic</option><option>Farm</option><option>Other</option></select>
-<input id="sQty" type="number" placeholder="Quantity"><input id="sUnit" placeholder="Unit: pcs, kg, bottle">
-<button onclick="addItem('stock')">+ Save Inventory</button></div>
-<div class="card"><input placeholder="Search inventory..." oninput="render('stock',this.value)"><div id="list-stock"></div></div>
-</section>
-</div></div>
-
-<nav id="nav" class="hidden">
-<button id="t-dash" class="active" onclick="show('dash')">🏠<br>Home</button>
-<button id="t-farm" onclick="show('farm')">🌾<br>Farm</button>
-<button id="t-clinic" onclick="show('clinic')">🏥<br>Clinic</button>
-<button id="t-stock" onclick="show('stock')">📦<br>Inventory</button>
-</nav>
-
-<script>
-let def={farm:[{id:1,name:'Tomatoes',qty:120,note:'Growing',date:'Today'}],
-clinic:[{id:2,name:'Ahmed Ali',qty:'34 years',note:'Checkup',date:'Today'}],
-stock:[{id:3,name:'Paracetamol',qty:3,note:'Clinic - pcs',date:'Today'},
-{id:4,name:'Fertilizer',qty:25,note:'Farm - kg',date:'Today'}]};
-let db=JSON.parse(localStorage.getItem('farmClinic2')||JSON.stringify(def));
-function save(){localStorage.setItem('farmClinic2',JSON.stringify(db));renderAll()}
-function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.classList.add('hidden');app.classList.remove('hidden');nav.classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){['dash','farm','clinic','stock'].forEach(x=>{document.getElementById(x).classList.toggle('hidden',x!=id);document.getElementById('t-'+x).classList.toggle('active',x==id)});renderAll()}
-function addItem(t){let i={id:Date.now(),date:new Date().toLocaleDateString()};
-if(t=='farm'){i.name=fName.value;i.qty=fQty.value;i.note=fNote.value}
-if(t=='clinic'){i.name=pName.value;i.qty=pAge.value+' years';i.note=pNote.value}
-if(t=='stock'){i.name=sName.value;i.qty=sQty.value;i.note=sType.value+' - '+sUnit.value}
-if(!i.name)return alert('Enter name');db[t].unshift(i);save();alert('Saved')}
-function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!=id);save()}}
-function row(t,x){return `<div class="item"><div><b>${x.name}</b><br><span class="small">${x.note||''} | ${x.date}</span></div><div><span class="badge">${x.qty||''}</span><br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
-function render(t,q=''){let r=db[t].filter(x=>x.name.toLowerCase().includes(q.toLowerCase()));
-document.getElementById('list-'+t).innerHTML=r.length?r.map(x=>row(t,x)).join(''):'<p class="small">No records</p>'}
-function renderAll(){render('farm');render('clinic');render('stock');
-cFarm.textContent=db.farm.length;cClinic.textContent=db.clinic.length;cStock.textContent=db.stock.length;
-let low=db.stock.filter(x=>Number(x.qty)<=5);cLow.textContent=low.length;
-lowList.innerHTML=low.length?low.map(x=>row('stock',x)).join(''):'No low stock';
-recent.innerHTML=db.stock.slice(0,5).map(x=>row('stock',x)).join('')||'No inventory'}
-</script></body></html>
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Choose Platform</title>
+<style>body{font-family:Arial;background:#f3f6f8;margin:0;padding:20px}
+a{display:block;text-decoration:none;color:#fff;padding:28px;border-radius:20px;margin:16px 0;font-size:24px;font-weight:bold}
+.farm{background:linear-gradient(135deg,#145c2e,#22a04a)}
+.clinic{background:linear-gradient(135deg,#0b4f8a,#2196f3)}
+small{display:block;font-size:15px;font-weight:normal;margin-top:6px}</style></head>
+<body><h2>Select Platform</h2>
+<a class="farm" href="farm.html">🌱 Farm Platform<small>Crops, Livestock, Fertilizer, Stock</small></a>
+<a class="clinic" href="clinic.html">🏥 Clinic Platform<small>Patients, Appointments, Medicine</small></a>
+</body></html>
