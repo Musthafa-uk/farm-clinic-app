@@ -1,106 +1,140 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Farm Business</title>
 <style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f3f7f3;color:#17351f}
-header{background:linear-gradient(135deg,#145c2e,#22a04a);color:#fff;padding:20px;border-radius:0 0 22px 22px}
-header a{color:#fff}.wrap{padding:14px 14px 95px;max-width:900px;margin:auto}
+header{background:linear-gradient(135deg,#145c2e,#22a04a);color:#fff;padding:18px;border-radius:0 0 22px 22px}
+header a{color:#fff}.wrap{padding:14px;max-width:950px;margin:auto}
 .card,.stat{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #0001}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.num{font-size:26px;font-weight:bold}
-input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd6cc;border-radius:11px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.num{font-size:24px;font-weight:bold}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.menu button{padding:12px 2px;font-size:13px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd6cc;border-radius:11px;font-size:16px}
 button{background:#176b35;color:#fff;border:0;font-weight:bold}.red{background:#e74c3c;width:auto;padding:6px 10px}
-.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
+.blue{background:#0b6bcb}.item{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:12px 0}
 .badge{background:#e5f4e8;color:#176b35;padding:4px 9px;border-radius:20px;font-size:13px;font-weight:bold}
 .low{background:#fde8e8;color:#c0392b}.hidden{display:none}.small{color:#68756a;font-size:14px}
-.bar{height:18px;background:#22a04a;border-radius:8px;margin:5px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:0 -2px 12px #0002}
-nav button{background:none;color:#555;margin:0;padding:8px 1px;font-size:13px}nav button.active{background:#e5f4e8;color:#176b35}
-</style></head><body>
-<header><a href="index.html">← Back</a><h2 style="margin:8px 0 0">🌱 Farm Business</h2>Good day, Admin</header>
+.bar{height:16px;background:#22a04a;border-radius:8px;margin:4px 0 10px}
+@media print{header,.menu,button{display:none}}</style></head><body>
+<header><a href="index.html">← Back</a><h2 style="margin:8px 0 0">🌱 Farm Business</h2>Full Business Platform</header>
 <div class="wrap">
 <div id="login" class="card"><h3>Login</h3><input id="user" value="admin">
 <input id="pass" type="password" placeholder="Password 1234"><button onclick="doLogin()">Login</button></div>
 
 <div id="app" class="hidden">
+<div class="menu">
+<button onclick="show('home')">🏠 Home</button><button onclick="show('sales')">💰 Sales</button>
+<button onclick="show('customers')">👥 Customers</button><button onclick="show('orders')">🚚 Orders</button>
+<button onclick="show('stock')">📦 Stock</button><button onclick="show('exp')">🧾 Expenses</button>
+<button onclick="show('staff')">👷 Staff</button><button onclick="show('reports')">📊 Reports</button></div>
+
 <section id="home"><div class="grid">
 <div class="stat">💰 Sales<div class="num" id="dSales"></div></div>
-<div class="stat">🧾 Expenses<div class="num" id="dExp"></div></div>
 <div class="stat">📈 Profit<div class="num" id="dProfit"></div></div>
-<div class="stat">📦 Stock Items<div class="num" id="dStock"></div></div></div>
+<div class="stat">🚚 Pending Orders<div class="num" id="dOrders"></div></div>
+<div class="stat">⚠️ Low Stock<div class="num" id="dLow"></div></div></div>
 <div class="card"><h3>Sales Chart</h3><div id="chart"></div></div>
-<div class="card"><h3>⚠️ Low Stock</h3><div id="lowList"></div></div>
 <div class="card"><h3>Recent Sales</h3><div id="recent"></div></div></section>
 
-<section id="sales" class="hidden"><div class="card"><h3>💰 Add Sale</h3>
-<input id="saleName" placeholder="Product: Tomatoes">
-<input id="saleQty" type="number" placeholder="Quantity kg/pcs">
-<input id="salePrice" type="number" placeholder="Price per unit MVR">
-<input id="saleCust" placeholder="Customer name">
+<section id="sales" class="hidden"><div class="card"><h3>💰 New Sale / Invoice</h3>
+<input id="saleCust" placeholder="Customer / Shop"><input id="salePhone" placeholder="Phone">
+<input id="saleName" placeholder="Product: Tomatoes"><input id="saleQty" type="number" placeholder="Qty kg/pcs">
+<input id="salePrice" type="number" placeholder="Price MVR"><input id="saleDel" type="number" placeholder="Delivery charge MVR" value="0">
 <select id="salePaid"><option>Paid</option><option>Unpaid</option></select>
-<button onclick="addSale()">+ Save Sale</button></div>
+<button onclick="addSale()">+ Save Invoice</button><button class="blue" onclick="window.print()">🖨 Print Invoice</button></div>
 <div class="card"><input placeholder="Search sales..." oninput="renderSales(this.value)"><div id="listSales"></div></div></section>
 
-<section id="stock" class="hidden"><div class="card"><h3>📦 Add Stock</h3>
-<input id="stName" placeholder="Tomatoes / Chickens / Fertilizer">
-<select id="stType"><option>Crops</option><option>Livestock</option><option>Stock</option></select>
-<input id="stQty" type="number" placeholder="Quantity">
-<input id="stPrice" type="number" placeholder="Selling price MVR">
-<button onclick="addStock()">+ Save Stock</button></div>
+<section id="customers" class="hidden"><div class="card"><h3>👥 Add Customer</h3>
+<input id="cuName" placeholder="Name / Shop"><input id="cuPhone" placeholder="Phone">
+<input id="cuIsland" placeholder="Island"><button onclick="addSimple('customers','cu')">+ Save Customer</button></div>
+<div class="card"><div id="listCustomers"></div></div></section>
+
+<section id="orders" class="hidden"><div class="card"><h3>🚚 Add Order</h3>
+<input id="orName" placeholder="Customer - Product"><input id="orPhone" placeholder="Phone / Island">
+<input id="orAmt" type="number" placeholder="Amount MVR">
+<select id="orStatus"><option>Pending</option><option>Processing</option><option>On the Way</option><option>Delivered</option></select>
+<button onclick="addOrder()">+ Save Order</button></div><div class="card"><div id="listOrders"></div></div></section>
+
+<section id="stock" class="hidden"><div class="card"><h3>📦 Add Stock / Supplier Purchase</h3>
+<input id="stName" placeholder="Tomatoes / Fertilizer / Seeds">
+<select id="stType"><option>Crops</option><option>Livestock</option><option>Fertilizer</option><option>Seeds</option><option>Feed</option></select>
+<input id="stQty" type="number" placeholder="Quantity"><input id="stPrice" type="number" placeholder="Selling price MVR">
+<input id="stSupplier" placeholder="Supplier name"><button onclick="addStock()">+ Save Stock</button></div>
 <div class="card"><input placeholder="Search stock..." oninput="renderStock(this.value)"><div id="listStock"></div></div></section>
 
 <section id="exp" class="hidden"><div class="card"><h3>🧾 Add Expense</h3>
-<input id="exName" placeholder="Fertilizer / Feed / Transport">
-<select id="exType"><option>Fertilizer</option><option>Feed</option><option>Transport</option><option>Salary</option><option>Other</option></select>
-<input id="exAmt" type="number" placeholder="Amount MVR">
-<button onclick="addExp()">+ Save Expense</button></div>
+<input id="exName" placeholder="Expense name">
+<select id="exType"><option>Seeds</option><option>Fertilizer</option><option>Labor</option><option>Transport</option><option>Feed</option><option>Other</option></select>
+<input id="exAmt" type="number" placeholder="Amount MVR"><button onclick="addExp()">+ Save Expense</button></div>
 <div class="card"><div id="listExp"></div></div></section>
 
-<section id="reports" class="hidden"><div class="card"><h3>📊 Report</h3><div id="report"></div></div></section>
+<section id="staff" class="hidden"><div class="card"><h3>👷 Add Employee</h3>
+<input id="emName" placeholder="Employee name"><input id="emPhone" placeholder="Phone / Job">
+<input id="emAmt" type="number" placeholder="Salary MVR">
+<select id="emStatus"><option>Present</option><option>Absent</option><option>Leave</option></select>
+<button onclick="addStaff()">+ Save Employee</button></div><div class="card"><div id="listStaff"></div></div></section>
+
+<section id="reports" class="hidden"><div class="card"><h3>📊 Reports</h3><div id="report"></div>
+<button onclick="exportCSV()">⬇ Export Sales CSV</button>
+<button class="blue" onclick="backup()">⬇ Backup Data</button></div></section>
 </div></div>
-
-<nav id="nav" class="hidden">
-<button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
-<button id="t-sales" onclick="show('sales')">💰<br>Sales</button>
-<button id="t-stock" onclick="show('stock')">📦<br>Stock</button>
-<button id="t-exp" onclick="show('exp')">🧾<br>Expenses</button>
-<button id="t-reports" onclick="show('reports')">📊<br>Reports</button></nav>
-
 <script>
-let def={sales:[{id:1,name:'Tomatoes',qty:20,price:35,cust:'Shop A',paid:'Paid',date:'Today'}],
-stock:[{id:2,name:'Tomatoes',type:'Crops',qty:120,price:35},{id:3,name:'Bananas',type:'Crops',qty:80,price:25},{id:4,name:'Fertilizer',type:'Stock',qty:3,price:150}],
-exp:[{id:5,name:'Animal Feed',type:'Feed',amt:500,date:'Today'}]};
-let db=JSON.parse(localStorage.farmBiz||JSON.stringify(def));
-let M=n=>'MVR '+Number(n||0).toLocaleString();
-function save(){localStorage.farmBiz=JSON.stringify(db);renderAll()}
-function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.classList.add('hidden');app.classList.remove('hidden');nav.classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){['home','sales','stock','exp','reports'].forEach(x=>{document.getElementById(x).classList.toggle('hidden',x!=id);document.getElementById('t-'+x).classList.toggle('active',x==id)});renderAll()}
+let def={sales:[{id:1,inv:1001,cust:'Shop A',name:'Tomatoes',qty:20,price:35,del:0,paid:'Paid',date:'Today'}],
+customers:[{id:2,name:'Shop A',phone:'7777777',island:'Kulhudhuffushi'}],
+orders:[{id:3,name:'Shop A - Tomatoes',phone:'Kulhudhuffushi',amt:700,status:'Pending'}],
+stock:[{id:4,name:'Tomatoes',type:'Crops',qty:120,price:35,supplier:'Own Farm'},{id:5,name:'Fertilizer',type:'Fertilizer',qty:3,price:150,supplier:'Supplier A'}],
+exp:[{id:6,name:'Animal Feed',type:'Feed',amt:500,date:'Today'}],
+staff:[{id:7,name:'Ali',phone:'Farm Worker',amt:6000,status:'Present'}]};
+let db=JSON.parse(localStorage.farmFull||JSON.stringify(def));
+let M=n=>'MVR '+Number(n||0).toLocaleString(),today=()=>new Date().toLocaleDateString();
+function save(){localStorage.farmFull=JSON.stringify(db);renderAll()}
+function doLogin(){if(user.value=='admin'&&pass.value=='1234'){login.classList.add('hidden');app.classList.remove('hidden');renderAll()}else alert('Wrong password')}
+function show(id){['home','sales','customers','orders','stock','exp','staff','reports'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!=id));renderAll()}
+function totalSale(x){return x.qty*x.price+ +x.del}
 function addSale(){if(!saleName.value)return alert('Enter product');
-let s={id:Date.now(),name:saleName.value,qty:+saleQty.value,price:+salePrice.value,cust:saleCust.value,paid:salePaid.value,date:new Date().toLocaleDateString()};
-db.sales.unshift(s);
-let st=db.stock.find(x=>x.name.toLowerCase()==s.name.toLowerCase());if(st)st.qty=Math.max(0,st.qty-s.qty);
-save();alert('Sale saved: '+M(s.qty*s.price))}
+let s={id:Date.now(),inv:1000+db.sales.length+1,cust:saleCust.value,name:saleName.value,qty:+saleQty.value,price:+salePrice.value,del:+saleDel.value,paid:salePaid.value,date:today()};
+db.sales.unshift(s);let st=db.stock.find(x=>x.name.toLowerCase()==s.name.toLowerCase());if(st)st.qty=Math.max(0,st.qty-s.qty);
+if(s.cust&&!db.customers.find(x=>x.name==s.cust))db.customers.unshift({id:Date.now()+1,name:s.cust,phone:salePhone.value,island:''});
+db.orders.unshift({id:Date.now()+2,name:s.cust+' - '+s.name,phone:salePhone.value,amt:totalSale(s),status:'Pending'});
+save();alert('Invoice #'+s.inv+' Total '+M(totalSale(s)))}
+function addSimple(t,p){let n=document.getElementById(p+'Name').value;if(!n)return alert('Enter name');
+db[t].unshift({id:Date.now(),name:n,phone:document.getElementById(p+'Phone').value,island:document.getElementById(p+'Island').value});save()}
+function addOrder(){db.orders.unshift({id:Date.now(),name:orName.value,phone:orPhone.value,amt:+orAmt.value,status:orStatus.value});save()}
 function addStock(){if(!stName.value)return alert('Enter name');
-db.stock.unshift({id:Date.now(),name:stName.value,type:stType.value,qty:+stQty.value,price:+stPrice.value});save()}
-function addExp(){if(!exName.value)return alert('Enter expense');
-db.exp.unshift({id:Date.now(),name:exName.value,type:exType.value,amt:+exAmt.value,date:new Date().toLocaleDateString()});save()}
+db.stock.unshift({id:Date.now(),name:stName.value,type:stType.value,qty:+stQty.value,price:+stPrice.value,supplier:stSupplier.value});save()}
+function addExp(){db.exp.unshift({id:Date.now(),name:exName.value,type:exType.value,amt:+exAmt.value,date:today()});save()}
+function addStaff(){db.staff.unshift({id:Date.now(),name:emName.value,phone:emPhone.value,amt:+emAmt.value,status:emStatus.value});save()}
 function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!=id);save()}}
-function saleRow(x){return `<div class="item"><div><b>${x.name}</b><br><span class="small">${x.qty} x ${M(x.price)} | ${x.cust||''} | ${x.date}</span></div>
-<div style="text-align:right"><b>${M(x.qty*x.price)}</b><br><span class="badge ${x.paid=='Unpaid'?'low':''}">${x.paid}</span><br>
+function nextOrder(id){let o=db.orders.find(x=>x.id==id),s=['Pending','Processing','On the Way','Delivered'];
+o.status=s[Math.min(3,s.indexOf(o.status)+1)];save()}
+function saleRow(x){return `<div class="item"><div><b>#${x.inv} ${x.name}</b><br><span class="small">${x.cust} | ${x.qty} x ${M(x.price)} | ${x.date}</span></div>
+<div style="text-align:right"><b>${M(totalSale(x))}</b><br><span class="badge ${x.paid=='Unpaid'?'low':''}">${x.paid}</span><br>
 <button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}
-function stockRow(x){let low=x.qty<=5;return `<div class="item"><div><b>${x.name}</b><br><span class="small">${x.type} | ${M(x.price)}</span></div>
+function stockRow(x){let low=x.qty<=5;return `<div class="item"><div><b>${x.name}</b><br><span class="small">${x.type} | ${M(x.price)} | ${x.supplier||''}</span></div>
 <div style="text-align:right"><span class="badge ${low?'low':''}">${low?'Low: ':''}${x.qty}</span><br>
 <button class="red" onclick="del('stock',${x.id})">Delete</button></div></div>`}
-function renderSales(q=''){listSales.innerHTML=db.sales.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).map(saleRow).join('')||'No sales'}
+function simpleRow(t,x,sub,right){return `<div class="item"><div><b>${x.name}</b><br><span class="small">${sub}</span></div>
+<div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
+function renderSales(q=''){listSales.innerHTML=db.sales.filter(x=>(x.name+x.cust).toLowerCase().includes(q.toLowerCase())).map(saleRow).join('')||'No sales'}
 function renderStock(q=''){listStock.innerHTML=db.stock.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).map(stockRow).join('')||'No stock'}
 function renderAll(){renderSales();renderStock();
-let sales=db.sales.reduce((a,x)=>a+x.qty*x.price,0),paid=db.sales.filter(x=>x.paid=='Paid').reduce((a,x)=>a+x.qty*x.price,0);
-let exp=db.exp.reduce((a,x)=>a+ +x.amt,0);
-dSales.textContent=M(sales);dExp.textContent=M(exp);dProfit.textContent=M(paid-exp);dStock.textContent=db.stock.length;
+let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),paid=db.sales.filter(x=>x.paid=='Paid').reduce((a,x)=>a+totalSale(x),0);
+let exp=db.exp.reduce((a,x)=>a+ +x.amt,0),salary=db.staff.reduce((a,x)=>a+ +x.amt,0);
+dSales.textContent=M(sales);dProfit.textContent=M(paid-exp);
+dOrders.textContent=db.orders.filter(x=>x.status!='Delivered').length;
+dLow.textContent=db.stock.filter(x=>x.qty<=5).length;
 recent.innerHTML=db.sales.slice(0,5).map(saleRow).join('')||'No sales';
-let low=db.stock.filter(x=>x.qty<=5);lowList.innerHTML=low.map(stockRow).join('')||'No low stock';
-listExp.innerHTML=db.exp.map(x=>`<div class="item"><div><b>${x.name}</b><br><span class="small">${x.type} | ${x.date}</span></div>
-<div><b>${M(x.amt)}</b><br><button class="red" onclick="del('exp',${x.id})">Delete</button></div></div>`).join('')||'No expenses';
-let max=Math.max(1,...db.sales.map(x=>x.qty*x.price));
-chart.innerHTML=db.sales.slice(0,5).map(x=>`<div class="small">${x.name} ${M(x.qty*x.price)}</div><div class="bar" style="width:${(x.qty*x.price/max*100)}%"></div>`).join('')||'No sales';
-report.innerHTML=`<p>Total Sales: <b>${M(sales)}</b></p><p>Paid: <b>${M(paid)}</b></p>
-<p>Unpaid: <b>${M(sales-paid)}</b></p><p>Expenses: <b>${M(exp)}</b></p><p>Profit: <b>${M(paid-exp)}</b></p>
-<p>Stock Value: <b>${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</b></p>`}
+let max=Math.max(1,...db.sales.map(totalSale));
+chart.innerHTML=db.sales.slice(0,5).map(x=>`<div class="small">${x.name} ${M(totalSale(x))}</div><div class="bar" style="width:${totalSale(x)/max*100}%"></div>`).join('')||'No sales';
+listCustomers.innerHTML=db.customers.map(x=>{let bal=db.sales.filter(s=>s.cust==x.name&&s.paid=='Unpaid').reduce((a,s)=>a+totalSale(s),0);
+return simpleRow('customers',x,x.phone+' | '+x.island,'<span class="badge '+(bal?'low':'')+'">Balance '+M(bal)+'</span>')}).join('')||'No customers';
+listOrders.innerHTML=db.orders.map(x=>simpleRow('orders',x,x.phone+' | '+M(x.amt),
+`<span class="badge">${x.status}</span><br><button onclick="nextOrder(${x.id})" style="width:auto;padding:6px 10px">Next →</button>`)).join('')||'No orders';
+listExp.innerHTML=db.exp.map(x=>simpleRow('exp',x,x.type+' | '+x.date,'<b>'+M(x.amt)+'</b>')).join('')||'No expenses';
+listStaff.innerHTML=db.staff.map(x=>simpleRow('staff',x,x.phone+' | Salary '+M(x.amt),'<span class="badge">'+x.status+'</span>')).join('')||'No staff';
+report.innerHTML=`<p>Total Sales: <b>${M(sales)}</b></p><p>Paid: <b>${M(paid)}</b> | Unpaid: <b>${M(sales-paid)}</b></p>
+<p>Expenses: <b>${M(exp)}</b> | Staff Salary: <b>${M(salary)}</b></p><p>Profit: <b>${M(paid-exp)}</b></p>
+<p>Stock Value: <b>${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</b></p>
+<p>Customers: <b>${db.customers.length}</b> | Orders: <b>${db.orders.length}</b></p>`}
+function download(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+function exportCSV(){download('farm-sales.csv','Invoice,Customer,Product,Qty,Price,Total,Paid,Date\n'+
+db.sales.map(x=>[x.inv,x.cust,x.name,x.qty,x.price,totalSale(x),x.paid,x.date].join(',')).join('\n'))}
+function backup(){download('farm-backup.json',JSON.stringify(db,null,2))}
 </script></body></html>
