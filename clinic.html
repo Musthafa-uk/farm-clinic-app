@@ -164,11 +164,25 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <button onclick="show('appt')">📅<br>Appointments</button><button onclick="show('exp')">🧾<br>Expenses</button>
 <button onclick="show('staff')">👩‍⚕️<br>Staff</button><button onclick="show('reports')">📊<br>Reports</button></div></section>
 
-<section id="exp" class="hidden"><h2>🧾 Expenses</h2><div class="card">
-<select id="exType"><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Salary</option>
-<option>Rent</option><option>Electricity</option><option>Other</option></select>
+<section id="exp" class="hidden"><h2>🧾 Expenses</h2>
+<div class="card"><h3>🛒 Buy Stock Items</h3>
+<p class="small">Stock qty auto increase + expense auto add in this month report</p>
+<label class="small">Category dropdown</label>
+<select id="buyCat" onchange="fillBuyItems()"><option value="All">All Categories</option>
+<option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option>
+<option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
+<label class="small">Item dropdown</label><select id="buyName"></select>
+<div class="grid"><input id="buyQty" type="number" placeholder="Qty bought">
+<input id="buyCost" type="number" placeholder="Cost each MVR"></div>
+<input id="buySupplier" placeholder="Supplier">
+<h3>Total Cost: <span id="buyTotal">MVR 0</span></h3>
+<button class="green" onclick="buyStock()">🛒 Buy Stock + Add Expense</button></div>
+<div class="card"><h3>🧾 Other Expenses</h3>
+<select id="exType"><option>Stock Purchase</option><option>Medicine</option><option>Tools</option><option>Equipment</option>
+<option>Salary</option><option>Rent</option><option>Electricity</option><option>Other</option></select>
 <input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR">
-<button onclick="addExp()">+ Save Expense</button></div><div class="card"><div id="listExp"></div></div></section>
+<button onclick="addExp()">+ Save Expense</button></div>
+<div class="card"><h3>Expense List</h3><div id="listExp"></div></div></section>
 
 <section id="staff" class="hidden"><h2>👩‍⚕️ Staff</h2><div class="card">
 <input id="emName" placeholder="Name">
@@ -177,15 +191,16 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <input id="emPhone" placeholder="Phone"><input id="emAmt" type="number" placeholder="Salary MVR">
 <button onclick="addStaff()">+ Save Staff</button></div><div class="card"><div id="listStaff"></div></div></section>
 
-<section id="reports" class="hidden"><h2>📊 Reports</h2><div class="card">
+<section id="reports" class="hidden"><h2>📊 Monthly Report</h2><div class="card">
 <label><b>Month</b><input id="repMonth" type="month" onchange="renderReports()"></label>
-<div class="grid"><div class="stat">💰 Income<div class="num" id="rSales"></div></div>
-<div class="stat">🧾 Expenses<div class="num" id="rExp"></div></div>
-<div class="stat">📈 Profit<div class="num" id="rProfit"></div></div>
-<div class="stat">⏳ Unpaid<div class="num" id="rUnpaid"></div></div></div>
+<div class="chips">
+<button class="rf active" onclick="repTab('Profit',this)">📈 Profit</button>
+<button class="rf" onclick="repTab('Sales',this)">💰 Sales</button>
+<button class="rf" onclick="repTab('Expenses',this)">🧾 Expenses</button>
+<button class="rf" onclick="repTab('Stock',this)">📦 Stock</button></div>
 <div id="report"></div>
-<button onclick="printReport()">🖨 Print Report / PDF</button>
-<button class="green" onclick="exportCSV()">⬇ Export CSV</button>
+<button onclick="printReport()">🖨 Print This Report / PDF</button>
+<button class="green" onclick="exportCSV()">⬇ Export Sales CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup</button></div></section>
 </div></main><div id="printArea"></div>
 <button id="fab" class="hidden" onclick="show('sales')">+</button>
@@ -221,7 +236,6 @@ exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,s
 {id:13,name:'Nurse Sample',role:'Nurse',phone:'7888888',amt:8000,status:'Present'}]};
 let db;try{db=JSON.parse(localStorage.clinicPro2||JSON.stringify(def))}catch{db=def}
 ['sales','patients','appt','stock','exp','staff'].forEach(k=>db[k]=db[k]||[]);
-/* Rename old Cup and auto-add requested items with icons */
 let oldCup=db.stock.find(x=>x.name.toLowerCase()==='cup');
 if(oldCup){oldCup.name='Hijama Cup';oldCup.type='Tools'}
 [['Lancet Needle','Tools',100,'pcs',10,5],['Hijama Cup','Tools',20,'pcs',50,30],
@@ -231,7 +245,7 @@ if(oldCup){oldCup.name='Hijama Cup';oldCup.type='Tools'}
 if(!db.stock.some(x=>x.name.toLowerCase()===name.toLowerCase()))
 db.stock.push({id:9000+i,name,type,qty,unit,price,cost,expiry:'',supplier:''})});
 localStorage.clinicPro2=JSON.stringify(db);
-let cat='All',sFilter='All',bFilter='All',aFilter='All',cart=[],openDetail='',calDate=new Date(),selectedDate='',editingStockId=null;
+let cat='All',sFilter='All',bFilter='All',aFilter='All',rTab='Profit',cart=[],openDetail='',calDate=new Date(),selectedDate='',editingStockId=null;
 const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0');
 const totalSale=x=>(x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):x.qty*x.price)+(+x.del||0)-(+x.discount||0);
 function save(){localStorage.clinicPro2=JSON.stringify(db);renderAll();if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
@@ -287,12 +301,30 @@ if('Notification' in window&&Notification.permission==='granted')new Notificatio
 if(manual||confirm(msg+'\n\nOpen WhatsApp 7820784?'))window.open('https://wa.me/9607820784?text='+encodeURIComponent(msg),'_blank')}
 setInterval(()=>{let n=new Date();if(n.getHours()===20&&n.getMinutes()===0&&localStorage.reminderDay!==n.toDateString()){
 localStorage.reminderDay=n.toDateString();checkTomorrowReminder(false)}},30000);
-function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c];
+function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c],old=$('saleName').value;
 $('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
-let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price}
+if(old)$('saleName').value=old;
+let s=db.stock.find(x=>x.name===$('saleName').value);if(s&&document.activeElement!==$('salePrice'))$('salePrice').value=s.price}
 $('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price};
 $('saleCust').onchange=()=>{let c=db.patients.find(x=>x.name===$('saleCust').value);$('salePhone').value=c?c.phone||'':''};
+/* Buy stock separately */
+function fillBuyItems(){let c=$('buyCat').value,old=$('buyName').value,groups=c==='All'?CATS:[c];
+$('buyName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
+return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - stock ${x.qty} ${esc(x.unit)} - cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
+if(old&&db.stock.some(x=>x.name===old&&(c==='All'||x.type===c)))$('buyName').value=old;
+let s=db.stock.find(x=>x.name===$('buyName').value);
+if(s&&document.activeElement!==$('buyCost'))$('buyCost').value=s.cost||'';buyCalc()}
+function buyCalc(){$('buyTotal').textContent=M((+$('buyQty').value||0)*(+$('buyCost').value||0))}
+$('buyName').onchange=()=>{let s=db.stock.find(x=>x.name===$('buyName').value);if(s)$('buyCost').value=s.cost||'';buyCalc()};
+$('buyQty').oninput=buyCalc;$('buyCost').oninput=buyCalc;
+function buyStock(){let s=db.stock.find(x=>x.name===$('buyName').value);
+let qty=+$('buyQty').value,cost=+$('buyCost').value;
+if(!s||!qty)return alert('Select item and qty bought');
+s.qty+=qty;s.cost=cost;if($('buySupplier').value)s.supplier=$('buySupplier').value;
+db.exp.unshift({id:Date.now(),name:'Buy '+iconFor(s)+' '+s.name+' x'+qty+' '+s.unit,
+type:'Stock Purchase',amt:qty*cost,date:today(),month:thisMonth()});
+$('buyQty').value='';save();alert('Stock increased ✅\n'+s.name+' now '+s.qty+' '+s.unit+'\nExpense '+M(qty*cost)+' added ✅')}
 function addToCart(){let st=db.stock.find(x=>x.name===$('saleName').value);if(!st)return alert('Select item');
 let qty=+$('saleQty').value,inCart=cart.filter(i=>i.name===st.name).reduce((a,i)=>a+i.qty,0);
 if(qty+inCart>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
@@ -335,7 +367,6 @@ let msg=`Green Layer Clinic\nInvoice ${invNo(x)}\nPatient: ${x.cust}\n`+x.items.
 `\nTotal: ${M(totalSale(x))} (${x.paid})`+(x.note?`\n\n💊 ${x.note}`:'');
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
 function printInvoice(id){$('printArea').innerHTML=invoiceHTML(db.sales.find(s=>s.id===id));setTimeout(()=>window.print(),100)}
-/* Editable inventory all categories */
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
 $('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';
@@ -362,7 +393,9 @@ let vitals=[$('apTemp').value&&'Temp '+$('apTemp').value+'°C',$('apBP').value&&
 $('apWeight').value&&$('apWeight').value+'kg',$('apPulse').value&&'Pulse '+$('apPulse').value].filter(Boolean).join(' | ');
 db.appt.unshift({id:Date.now(),name:$('apPatient').value,doctor:$('apDoctor').value,service:$('apService').value,
 date:$('apDate').value+' | '+$('apTime').value,reason:$('apReason').value,vitals,status:'Waiting'});save();alert('Booked ✅')}
-function addExp(){db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});save()}
+function addExp(){if(!$('exName').value.trim()||!+$('exAmt').value)return alert('Enter expense name and amount');
+db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});
+$('exName').value='';$('exAmt').value='';save()}
 function addStaff(){db.staff.unshift({id:Date.now(),name:$('emName').value,role:$('emRole').value,phone:$('emPhone').value,amt:+$('emAmt').value,status:'Present'});save()}
 function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
 function nextAppt(id){let o=db.appt.find(x=>x.id===id),s=['Waiting','In Consultation','Done'];
@@ -376,6 +409,7 @@ function patientHistory(name){$('patientHistory').innerHTML=`<div class="card"><
 function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
 function apptFilter(f,b){aFilter=f;document.querySelectorAll('.af').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAppt()}
+function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
 function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
 <span class="small">${esc(x.name)}<br>${esc(x.date)} | ${esc(x.method||'')}</span></div>
 <div style="text-align:right"><b>${M(totalSale(x))}</b><br><span class="badge ${x.paid==='Unpaid'?'low':''}">${x.paid}</span><br>
@@ -394,6 +428,7 @@ function stockRow(x){let low=x.qty<=5;return `<div class="item"><div><span class
 <div style="text-align:right"><span class="badge ${low?'low':''}">${low?'Low: ':''}${x.qty} ${esc(x.unit)}</span> ${expiryBadge(x)}<br>
 <button class="mini" onclick="editStock(${x.id})">✏️ Edit</button>
 <button class="mini green" onclick="sellItem('${esc(x.name)}','${esc(x.type)}')">Sell</button>
+<button class="mini" onclick="show('exp');document.getElementById('buyCat').value='${esc(x.type)}';fillBuyItems();document.getElementById('buyName').value='${esc(x.name)}';document.getElementById('buyName').onchange()">🛒 Buy</button>
 <button class="red" onclick="del('stock',${x.id})">Delete</button></div></div>`}
 function renderSales(q=''){$('listSales').innerHTML=db.sales.filter(x=>(sFilter==='All'||x.paid===sFilter)&&(x.name+x.cust).toLowerCase().includes(q.toLowerCase())).map(billRow).join('')||'No sales'}
 function renderBills(){$('listBills').innerHTML=db.sales.filter(x=>bFilter==='All'||x.paid===bFilter).map(billRow).join('')||'No bills'}
@@ -412,19 +447,46 @@ $('listStock').innerHTML=db.stock.filter(x=>(cat==='All'||x.type===cat)&&x.name.
 function sellItem(name,type){show('sales');$('saleCat').value=type;fillSaleItems();$('saleName').value=name;$('saleName').onchange()}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div>
 <div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
+/* Monthly report separately */
 function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();let m=$('repMonth').value,
 ms=db.sales.filter(x=>(x.month||thisMonth())===m),me=db.exp.filter(x=>(x.month||thisMonth())===m),
 sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
-exp=me.reduce((a,x)=>a+ +x.amt,0);
-$('rSales').textContent=M(sales);$('rExp').textContent=M(exp);$('rProfit').textContent=M(paid-exp);$('rUnpaid').textContent=M(sales-paid);
-let byCat={},byMethod={};ms.forEach(x=>{byMethod[x.method||'Cash']=(byMethod[x.method||'Cash']||0)+totalSale(x);
+exp=me.reduce((a,x)=>a+ +x.amt,0),buyExp=me.filter(x=>x.type==='Stock Purchase').reduce((a,x)=>a+ +x.amt,0);
+let byCat={},byMethod={},expBy={};
+ms.forEach(x=>{byMethod[x.method||'Cash']=(byMethod[x.method||'Cash']||0)+totalSale(x);
 (x.items||[]).forEach(i=>byCat[i.type]=(byCat[i.type]||0)+i.qty*i.price)});
-$('report').innerHTML=`<h3>Sales by Category</h3>`+(Object.entries(byCat).map(([n,v])=>`<div class="item"><span>${icons[n]||''} ${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales')+
-`<h3>Payment Methods</h3>`+Object.entries(byMethod).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')+
-`<h3>Stock</h3>`+CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
-return `<div class="item"><span>${icons[c]} ${c} (${it.length})</span><b>${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</b></div>`}).join('')+
-`<h3>Low / Expiry</h3>`+(db.stock.filter(x=>x.qty<=5||expiryBadge(x)).map(stockRow).join('')||'None')}
-function printReport(){$('printArea').innerHTML=`<div id="invoice"><h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>Report ${$('repMonth').value}</h3>${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
+me.forEach(x=>expBy[x.type]=(expBy[x.type]||0)+ +x.amt);
+if(rTab==='Profit')$('report').innerHTML=`<h3>📈 Profit Report: ${m}</h3>
+<div class="grid"><div class="stat">💰 Paid Income<div class="num">${M(paid)}</div></div>
+<div class="stat">🧾 Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">📈 Net Profit<div class="num">${M(paid-exp)}</div></div>
+<div class="stat">⏳ Unpaid<div class="num">${M(sales-paid)}</div></div></div>
+<div class="item"><span>💰 Total Sales</span><b>${M(sales)}</b></div>
+<div class="item"><span>🛒 Stock Purchase</span><b>${M(buyExp)}</b></div>
+<div class="item"><span>🧾 Other Expenses</span><b>${M(exp-buyExp)}</b></div>`;
+else if(rTab==='Sales')$('report').innerHTML=`<h3>💰 Sales Report: ${m}</h3>
+<div class="grid"><div class="stat">💰 Total Sales<div class="num">${M(sales)}</div></div>
+<div class="stat">✅ Paid<div class="num">${M(paid)}</div></div>
+<div class="stat">⏳ Unpaid<div class="num">${M(sales-paid)}</div></div>
+<div class="stat">🧾 Bills<div class="num">${ms.length}</div></div></div>
+<h3>By Category</h3>`+(Object.entries(byCat).map(([n,v])=>`<div class="item"><span>${icons[n]||''} ${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales')+
+`<h3>Payment Methods</h3>`+(Object.entries(byMethod).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+
+`<h3>Bills List</h3>`+(ms.map(billRow).join('')||'No bills');
+else if(rTab==='Expenses')$('report').innerHTML=`<h3>🧾 Expenses Report: ${m}</h3>
+<div class="grid"><div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">🛒 Stock Purchase<div class="num">${M(buyExp)}</div></div>
+<div class="stat">🧾 Other<div class="num">${M(exp-buyExp)}</div></div>
+<div class="stat">📋 Entries<div class="num">${me.length}</div></div></div>
+<h3>By Type</h3>`+(Object.entries(expBy).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No expenses')+
+`<h3>Expenses List</h3>`+(me.map(x=>row('exp',x,esc(x.type)+' | '+esc(x.date),'<b>'+M(x.amt)+'</b>')).join('')||'None');
+else $('report').innerHTML=`<h3>📦 Stock Report: ${m}</h3>
+<div class="grid"><div class="stat">📦 Sell Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</div></div>
+<div class="stat">🛒 Cost Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*(x.cost||0),0))}</div></div>
+<div class="stat">📋 Items<div class="num">${db.stock.length}</div></div>
+<div class="stat">⚠️ Low Stock<div class="num">${db.stock.filter(x=>x.qty<=5).length}</div></div></div>`+
+CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
+return `<h3>${icons[c]} ${c} (${it.length}) - ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}
+function printReport(){$('printArea').innerHTML=`<div id="invoice"><h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas</p>${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
 function renderAll(){fillDates();renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
 let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join(''),
 oldCust=$('saleCust').value,oldPat=$('apPatient').value;
@@ -433,7 +495,7 @@ $('apPatient').innerHTML=pOpts||'<option value="">Add patient first</option>';if
 $('apDoctor').innerHTML=db.staff.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} - ${esc(x.role)}</option>`).join('')||'<option>Doctor</option>';
 $('apService').innerHTML=CATS.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('');
-fillSaleItems();renderCart();
+fillSaleItems();fillBuyItems();renderCart();
 let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),paid=db.sales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
 exp=db.exp.reduce((a,x)=>a+ +x.amt,0),todayQ=db.appt.filter(x=>x.date.startsWith(labelDate(new Date()))&&x.status!=='Done'),
 low=db.stock.filter(x=>x.qty<=5||expiryBadge(x));
