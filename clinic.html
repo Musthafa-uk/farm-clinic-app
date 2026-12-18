@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="card"><h3>Recent Sales / Bills</h3><div id="recent"></div></div></section>
 
 <section id="sales" class="hidden"><h2>💰 Sales / Billing</h2>
-<div class="card" id="saleForm"><h3>New Sale: Medicine / Tool / Service</h3>
+<div class="card"><h3>New Sale: Medicine / Tool / Service</h3>
 <label class="small">Patient / Customer dropdown</label><select id="saleCust"></select>
 <input id="salePhone" placeholder="Phone auto from patient">
 <label class="small">Category dropdown</label>
@@ -75,6 +75,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="grid"><input id="saleQty" type="number" value="1" min="1" oninput="liveTotal()">
 <input id="salePrice" type="number" placeholder="Price MVR" oninput="liveTotal()"></div>
 <input id="saleDel" type="number" value="0" placeholder="Other charge / Delivery MVR" oninput="liveTotal()">
+<label class="small">Payment dropdown</label>
 <select id="salePaid"><option>Paid</option><option>Unpaid</option></select>
 <h3>Total: <span id="saleTotal">MVR 0</span></h3>
 <button onclick="addSale()">Save Sale / Bill</button></div>
@@ -95,10 +96,13 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <section id="patients" class="hidden"><h2>🧑‍⚕️ Patient Inventory</h2>
 <div class="card"><h3>Add Patient</h3>
 <input id="cuName" placeholder="Patient name"><input id="cuPhone" placeholder="Phone">
-<div class="grid"><input id="cuAge" placeholder="Age"><select id="cuGender">
-<option>Male</option><option>Female</option><option>Other</option></select></div>
+<div class="grid"><input id="cuAge" placeholder="Age">
+<select id="cuGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
 <input id="cuIsland" placeholder="Island / Address">
-<input id="cuBlood" placeholder="Blood group e.g. O+">
+<label class="small">Blood group dropdown</label>
+<select id="cuBlood"><option value="">Select blood group</option>
+<option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
 <textarea id="cuNote" placeholder="Medical note / Allergy (optional)"></textarea>
 <button onclick="addPatient()">+ Save Patient</button></div>
 <input type="search" placeholder="🔍 Search patients..." oninput="renderPatients(this.value)">
@@ -109,7 +113,15 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <label class="small">Patient dropdown</label><select id="apPatient"></select>
 <label class="small">Doctor / Staff dropdown</label><select id="apDoctor"></select>
 <label class="small">Service dropdown</label><select id="apService"></select>
-<input id="apDate" type="datetime-local">
+<label class="small">Date dropdown</label><select id="apDate"></select>
+<label class="small">Time dropdown</label>
+<select id="apTime">
+<option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option>
+<option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option>
+<option>02:00 PM</option><option>02:30 PM</option><option>03:00 PM</option>
+<option>03:30 PM</option><option>04:00 PM</option><option>04:30 PM</option>
+<option>07:00 PM</option><option>07:30 PM</option><option>08:00 PM</option>
+<option>08:30 PM</option><option>09:00 PM</option></select>
 <input id="apReason" placeholder="Reason e.g. Fever checkup">
 <button onclick="addAppt()">+ Book Appointment</button></div>
 <div class="chips"><button class="af active" onclick="apptFilter('All',this)">All</button>
@@ -197,11 +209,11 @@ stock:[
 {id:11,name:'Surgical Gloves',type:'Tools',qty:5,unit:'boxes',price:180,cost:110}],
 exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,status:'Present'},
 {id:13,name:'Nurse Sample',role:'Nurse',phone:'7888888',amt:8000,status:'Present'}]};
-let db;try{db=JSON.parse(localStorage.clinicFull2||JSON.stringify(def))}catch{db=def}
-db.patients=db.patients||[];db.appt=db.appt||[];db.stock=db.stock||[];db.sales=db.sales||[];
+let db;try{db=JSON.parse(localStorage.clinicFull3||JSON.stringify(def))}catch{db=def}
+['sales','patients','appt','stock','exp','staff'].forEach(k=>db[k]=db[k]||[]);
 let cat='All',sFilter='All',bFilter='All',aFilter='All';
 const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0'),totalSale=x=>x.qty*x.price+(+x.del||0);
-function save(){localStorage.clinicFull2=JSON.stringify(db);renderAll()}
+function save(){localStorage.clinicFull3=JSON.stringify(db);renderAll()}
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
@@ -213,9 +225,14 @@ function openStock(c){cat=c;show('stock')}
 function globalSearch(q){if(q.length<2)return;
 if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}
 else{show('stock');renderStock(q)}}
+function fillDates(){let old=$('apDate').value,opts='';
+for(let i=0;i<60;i++){let d=new Date();d.setDate(d.getDate()+i);
+let label=(i===0?'Today - ':i===1?'Tomorrow - ':'')+
+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+opts+=`<option value="${label}">${label}</option>`}
+$('apDate').innerHTML=opts;if(old)$('apDate').value=old}
 function liveTotal(){$('saleTotal').textContent=M($('saleQty').value*$('salePrice').value+ +$('saleDel').value)}
-function fillSaleItems(){let c=$('saleCat').value;
-let groups=c==='All'?CATS:[c];
+function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c];
 $('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>
 `<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}${x.qty<=0?' (Out of stock)':''}</option>`).join('')+'</optgroup>':''}).join('')
@@ -259,7 +276,7 @@ age:$('cuAge').value,gender:$('cuGender').value,island:$('cuIsland').value,
 blood:$('cuBlood').value,note:$('cuNote').value});save();alert('Patient saved ✅')}
 function addAppt(){if(!$('apPatient').value)return alert('Add patient first');
 db.appt.unshift({id:Date.now(),name:$('apPatient').value,doctor:$('apDoctor').value,
-service:$('apService').value,date:$('apDate').value?new Date($('apDate').value).toLocaleString():'',
+service:$('apService').value,date:$('apDate').value+' | '+$('apTime').value,
 reason:$('apReason').value,status:'Waiting'});save();alert('Appointment booked ✅')}
 function addExp(){db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});save()}
 function addStaff(){db.staff.unshift({id:Date.now(),name:$('emName').value,role:$('emRole').value,
@@ -296,7 +313,7 @@ ${esc(x.island||'')} ${x.note?'| '+esc(x.note):''}<br>Visits/Bills: ${visits}</s
 <button class="mini green" onclick="show('sales');document.getElementById('saleCust').value='${esc(x.name)}';document.getElementById('saleCust').onchange()">💰 Bill</button><br>
 <button class="red" onclick="del('patients',${x.id})">Delete</button></div></div>`}).join('')||'No patients'}
 function renderAppt(){$('listAppt').innerHTML=db.appt.filter(x=>aFilter==='All'||x.status===aFilter)
-.map(x=>row('appt',x,`${esc(x.doctor)} | ${esc(x.service||'')}<br>${esc(x.date)} | ${esc(x.reason)}`,
+.map(x=>row('appt',x,`${esc(x.doctor)} | ${esc(x.service||'')}<br>📅 ${esc(x.date)}<br>${esc(x.reason)}`,
 `<span class="badge ${x.status==='Waiting'?'wait':''}">${esc(x.status)}</span><br>
 <button class="mini" onclick="nextAppt(${x.id})">Next →</button>
 <button class="mini green" onclick="billFromAppt(${x.id})">💰 Bill</button>`)).join('')||'No appointments'}
@@ -341,7 +358,7 @@ function printReport(){$('printArea').innerHTML=`<div id="invoice">
 <p>Income <b>${$('rSales').textContent}</b> | Expenses <b>${$('rExp').textContent}</b> |
 Profit <b>${$('rProfit').textContent}</b> | Unpaid <b>${$('rUnpaid').textContent}</b></p>
 ${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
-function renderAll(){renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
+function renderAll(){fillDates();renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
 let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join('');
 $('saleCust').innerHTML=pOpts+'<option value="Walk-in">Walk-in Customer</option>';
 $('apPatient').innerHTML=pOpts||'<option value="">Add patient first</option>';
