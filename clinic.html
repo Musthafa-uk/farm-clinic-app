@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="card"><h3>Recent Sales / Bills</h3><div id="recent"></div></div></section>
 
 <section id="sales" class="hidden"><h2>💰 Sales / Billing</h2>
-<div class="card"><h3>New Sale: Medicine / Tool / Service</h3>
+<div class="card"><h3>New Bill: Add items from any category</h3>
 <label class="small">Patient / Customer dropdown</label><select id="saleCust"></select>
 <input id="salePhone" placeholder="Phone auto from patient">
 <label class="small">Category dropdown</label>
@@ -72,13 +72,15 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <option>Equipment</option><option>Consultation</option><option>Lab Test</option>
 <option>Injection</option><option>Dressing</option><option>Other</option></select>
 <label class="small">Item dropdown from stock</label><select id="saleName"></select>
-<div class="grid"><input id="saleQty" type="number" value="1" min="1" oninput="liveTotal()">
-<input id="salePrice" type="number" placeholder="Price MVR" oninput="liveTotal()"></div>
-<input id="saleDel" type="number" value="0" placeholder="Other charge / Delivery MVR" oninput="liveTotal()">
+<div class="grid"><input id="saleQty" type="number" value="1" min="1">
+<input id="salePrice" type="number" placeholder="Price MVR"></div>
+<button class="dark" onclick="addToCart()">➕ Add Item to Bill</button>
+<div id="cartBox"></div>
+<input id="saleDel" type="number" value="0" placeholder="Other charge / Delivery MVR" oninput="renderCart()">
 <label class="small">Payment dropdown</label>
 <select id="salePaid"><option>Paid</option><option>Unpaid</option></select>
 <h3>Total: <span id="saleTotal">MVR 0</span></h3>
-<button onclick="addSale()">Save Sale / Bill</button></div>
+<button onclick="addSale()">✅ Save Full Bill</button></div>
 <input type="search" placeholder="🔍 Search sales..." oninput="renderSales(this.value)">
 <div class="chips"><button class="sf active" onclick="saleFilter('All',this)">All</button>
 <button class="sf" onclick="saleFilter('Paid',this)">Paid</button>
@@ -113,7 +115,11 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <label class="small">Patient dropdown</label><select id="apPatient"></select>
 <label class="small">Doctor / Staff dropdown</label><select id="apDoctor"></select>
 <label class="small">Service dropdown</label><select id="apService"></select>
-<label class="small">Date dropdown</label><select id="apDate"></select>
+<label class="small">Appointment date</label>
+<button type="button" id="apDateBtn" onclick="toggleCalendar()"
+style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">📅 Select date ▾</button>
+<input id="apDate" type="hidden">
+<div id="calendar" class="hidden card" style="margin:6px 0"></div>
 <label class="small">Time dropdown</label>
 <select id="apTime">
 <option>09:00 AM</option><option>09:30 AM</option><option>10:00 AM</option>
@@ -209,11 +215,13 @@ stock:[
 {id:11,name:'Surgical Gloves',type:'Tools',qty:5,unit:'boxes',price:180,cost:110}],
 exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,status:'Present'},
 {id:13,name:'Nurse Sample',role:'Nurse',phone:'7888888',amt:8000,status:'Present'}]};
-let db;try{db=JSON.parse(localStorage.clinicFull3||JSON.stringify(def))}catch{db=def}
+let db;try{db=JSON.parse(localStorage.clinicFull4||JSON.stringify(def))}catch{db=def}
 ['sales','patients','appt','stock','exp','staff'].forEach(k=>db[k]=db[k]||[]);
-let cat='All',sFilter='All',bFilter='All',aFilter='All';
-const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0'),totalSale=x=>x.qty*x.price+(+x.del||0);
-function save(){localStorage.clinicFull3=JSON.stringify(db);renderAll()}
+let cat='All',sFilter='All',bFilter='All',aFilter='All',cart=[];
+let calDate=new Date(),selectedDate='';
+const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0');
+const totalSale=x=>x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0)+(+x.del||0):x.qty*x.price+(+x.del||0);
+function save(){localStorage.clinicFull4=JSON.stringify(db);renderAll()}
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
@@ -225,29 +233,64 @@ function openStock(c){cat=c;show('stock')}
 function globalSearch(q){if(q.length<2)return;
 if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}
 else{show('stock');renderStock(q)}}
-function fillDates(){let old=$('apDate').value,opts='';
-for(let i=0;i<60;i++){let d=new Date();d.setDate(d.getDate()+i);
-let label=(i===0?'Today - ':i===1?'Tomorrow - ':'')+
-d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-opts+=`<option value="${label}">${label}</option>`}
-$('apDate').innerHTML=opts;if(old)$('apDate').value=old}
-function liveTotal(){$('saleTotal').textContent=M($('saleQty').value*$('salePrice').value+ +$('saleDel').value)}
+/* Calendar date dropdown */
+function fillDates(){if(!selectedDate){let t=new Date();
+selectedDate=t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+$('apDate').value=selectedDate;$('apDateBtn').textContent='📅 '+selectedDate+' ▾'}renderCalendar()}
+function toggleCalendar(){$('calendar').classList.toggle('hidden');renderCalendar()}
+function renderCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth();
+let first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),todayD=new Date();
+let title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+let html=`<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="mini" type="button" onclick="calDate.setMonth(calDate.getMonth()-1);renderCalendar()">‹</button>
+<b style="font-size:22px">${title}</b>
+<button class="mini" type="button" onclick="calDate.setMonth(calDate.getMonth()+1);renderCalendar()">›</button></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:10px 0" class="small">
+<b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">`;
+for(let i=0;i<start;i++)html+='<div></div>';
+for(let d=1;d<=days;d++){let dt=new Date(y,m,d);
+let label=dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+let isToday=d===todayD.getDate()&&m===todayD.getMonth()&&y===todayD.getFullYear();
+let isSel=selectedDate===label;
+html+=`<button type="button" onclick="selectDate('${label}')"
+style="padding:13px 0;border-radius:50%;font-size:17px;background:${isSel?'#0b6bcb':isToday?'#e74c3c':'#fff'};
+color:${isSel||isToday?'#fff':'#17324f'};border:0">${d}</button>`}
+$('calendar').innerHTML=html+'</div>'}
+function selectDate(label){selectedDate=label;$('apDate').value=label;
+$('apDateBtn').textContent='📅 '+label+' ▾';$('calendar').classList.add('hidden')}
+/* Multi-item billing cart */
 function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c];
 $('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>
 `<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}${x.qty<=0?' (Out of stock)':''}</option>`).join('')+'</optgroup>':''}).join('')
 ||'<option value="">No stock in this category</option>';
-let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price;liveTotal()}
-$('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price;liveTotal()};
+let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price}
+$('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price};
 $('saleCust').onchange=()=>{let c=db.patients.find(x=>x.name===$('saleCust').value);$('salePhone').value=c?c.phone||'':''};
-function addSale(){if(!$('saleName').value)return alert('Select item from dropdown');
-let st=db.stock.find(x=>x.name===$('saleName').value);
-if(st&&+$('saleQty').value>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
+function addToCart(){if(!$('saleName').value)return alert('Select item');
+let st=db.stock.find(x=>x.name===$('saleName').value),qty=+$('saleQty').value;
+let inCart=cart.filter(i=>i.name===st.name).reduce((a,i)=>a+i.qty,0);
+if(st&&qty+inCart>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
+cart.push({name:st.name,type:st.type,qty:qty,price:+$('salePrice').value});
+renderCart();alert(st.name+' added ✅ Add more items or Save Full Bill')}
+function renderCart(){let total=cart.reduce((a,i)=>a+i.qty*i.price,0)+ +$('saleDel').value;
+$('cartBox').innerHTML=cart.length?`<h3>🛒 Bill Items (${cart.length})</h3>`+
+cart.map((i,n)=>`<div class="item"><div><b>${icons[i.type]||''} ${esc(i.name)}</b><br>
+<span class="small">${esc(i.type)} | ${i.qty} x ${M(i.price)}</span></div>
+<div style="text-align:right"><b>${M(i.qty*i.price)}</b><br>
+<button class="red" onclick="cart.splice(${n},1);renderCart()">Remove</button></div></div>`).join('')+
+`<h3>Bill Total: ${M(total)}</h3>`:'<p class="small">No items yet. Select category, item, tap Add Item to Bill.</p>';
+$('saleTotal').textContent=M(total)}
+function addSale(){if(!cart.length)addToCart();if(!cart.length)return;
 let s={id:Date.now(),inv:db.sales.length+1,cust:$('saleCust').value,phone:$('salePhone').value,
-name:$('saleName').value,type:st?st.type:'',qty:+$('saleQty').value,price:+$('salePrice').value,
-del:+$('saleDel').value,paid:$('salePaid').value,date:today(),month:thisMonth(),
+items:[...cart],name:cart.map(i=>i.name).join(', '),
+type:[...new Set(cart.map(i=>i.type))].join(', '),
+qty:cart.reduce((a,i)=>a+i.qty,0),price:0,del:+$('saleDel').value,
+paid:$('salePaid').value,date:today(),month:thisMonth(),
 paidDate:$('salePaid').value==='Paid'?today():''};
-db.sales.unshift(s);if(st)st.qty-=s.qty;save();show('billing');showInvoice(s.id)}
+cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});
+cart=[];db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
 function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';s.paidDate=today();save();showInvoice(id)}
 function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
 <div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>Green Layer Clinic</h2>
@@ -255,7 +298,9 @@ function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
 <div style="text-align:right"><b>INVOICE</b><br>${invNo(x)}<br><span class="small">${esc(x.date)}</span></div></div>
 <p><b>Patient / Customer:</b> ${esc(x.cust)}<br><span class="small">${esc(x.phone)}</span></p>
 <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
-<tr><td>${esc(x.name)}<br><span class="small">${esc(x.type||'')}</span></td><td>${x.qty}</td><td>${M(x.price)}</td><td>${M(x.qty*x.price)}</td></tr>
+${(x.items||[{name:x.name,type:x.type,qty:x.qty,price:x.price}]).map(i=>
+`<tr><td>${esc(i.name)}<br><span class="small">${esc(i.type||'')}</span></td>
+<td>${i.qty}</td><td>${M(i.price)}</td><td>${M(i.qty*i.price)}</td></tr>`).join('')}
 <tr><td>Other charge</td><td></td><td></td><td>${M(x.del||0)}</td></tr>
 <tr><td colspan="3"><b>Grand Total</b></td><td><b>${M(totalSale(x))}</b></td></tr></table>
 <span class="stamp" style="color:${x.paid==='Paid'?'#178544':'#c0392b'};border-color:${x.paid==='Paid'?'#178544':'#c0392b'}">${x.paid.toUpperCase()}</span>
@@ -291,8 +336,8 @@ if(st){$('saleCat').value=st.type;fillSaleItems();$('saleName').value=st.name;$(
 function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
 function apptFilter(f,b){aFilter=f;document.querySelectorAll('.af').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAppt()}
-function billRow(x){return `<div class="item"><div><span class="icon">${icons[x.type]||'🧾'}</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
-<span class="small">${esc(x.name)} | ${esc(x.type||'')} | ${esc(x.date)}</span></div>
+function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
+<span class="small">${esc(x.name)}<br>${esc(x.type||'')} | ${esc(x.date)}</span></div>
 <div style="text-align:right"><b>${M(totalSale(x))}</b><br>
 <span class="badge ${x.paid==='Unpaid'?'low':''}">${x.paid}</span><br>
 <button class="mini" onclick="show('billing');showInvoice(${x.id})">Invoice</button>
@@ -335,8 +380,10 @@ let sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').
 exp=me.reduce((a,x)=>a+ +x.amt,0);
 $('rSales').textContent=M(sales);$('rExp').textContent=M(exp);
 $('rProfit').textContent=M(paid-exp);$('rUnpaid').textContent=M(sales-paid);
-let byCat={},byItem={};ms.forEach(x=>{byCat[x.type||'Other']=(byCat[x.type||'Other']||0)+totalSale(x);
-byItem[x.name]=(byItem[x.name]||0)+totalSale(x)});
+let byCat={},byItem={};
+ms.forEach(x=>{(x.items||[{name:x.name,type:x.type,qty:x.qty,price:x.price}]).forEach(i=>{
+byCat[i.type||'Other']=(byCat[i.type||'Other']||0)+i.qty*i.price;
+byItem[i.name]=(byItem[i.name]||0)+i.qty*i.price})});
 let stockRows=CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
 return `<div class="item"><span>${icons[c]} ${c} (${it.length} items)</span>
 <b>${it.reduce((a,x)=>a+ +x.qty,0)} | ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</b></div>`}).join('');
@@ -360,14 +407,16 @@ Profit <b>${$('rProfit').textContent}</b> | Unpaid <b>${$('rUnpaid').textContent
 ${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
 function renderAll(){fillDates();renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
 let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join('');
+let oldCust=$('saleCust').value,oldPat=$('apPatient').value;
 $('saleCust').innerHTML=pOpts+'<option value="Walk-in">Walk-in Customer</option>';
+if(oldCust)$('saleCust').value=oldCust;
 $('apPatient').innerHTML=pOpts||'<option value="">Add patient first</option>';
-$('apDoctor').innerHTML=db.staff.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} - ${esc(x.role||'Staff')}</option>`).join('')
-||'<option>Doctor</option>';
+if(oldPat)$('apPatient').value=oldPat;
+$('apDoctor').innerHTML=db.staff.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} - ${esc(x.role||'Staff')}</option>`).join('')||'<option>Doctor</option>';
 $('apService').innerHTML=CATS.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>
 `<option value="${esc(x.name)}">${esc(x.name)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('');
-fillSaleItems();
+fillSaleItems();renderCart();
 let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),
 paid=db.sales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
 exp=db.exp.reduce((a,x)=>a+ +x.amt,0);
@@ -386,7 +435,9 @@ $('listExp').innerHTML=db.exp.map(x=>row('exp',x,esc(x.type)+' | '+esc(x.date),'
 $('listStaff').innerHTML=db.staff.map(x=>row('staff',x,esc(x.role||'')+' | '+esc(x.phone)+' | Salary '+M(x.amt),
 '<span class="badge">'+esc(x.status)+'</span>')).join('')||'No staff'}
 function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
-function exportCSV(){download('clinic-sales.csv','Invoice,Patient,Category,Item,Qty,Price,Total,Paid,Month\n'+
-db.sales.map(x=>[invNo(x),x.cust,x.type||'',x.name,x.qty,x.price,totalSale(x),x.paid,x.month||''].join(',')).join('\n'))}
+function exportCSV(){let rows=['Invoice,Patient,Category,Item,Qty,Price,Total,Paid,Month'];
+db.sales.forEach(x=>(x.items||[{name:x.name,type:x.type,qty:x.qty,price:x.price}])
+.forEach(i=>rows.push([invNo(x),x.cust,i.type,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.month||''].join(','))));
+download('clinic-sales.csv',rows.join('\n'))}
 function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
 </script></body></html>
