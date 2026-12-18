@@ -8,11 +8,11 @@
 .card,.stat{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #0b6bcb14}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:24px;font-weight:700;margin-top:6px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-input,select,button{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
+input,select,button,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
 button{background:var(--blue);color:#fff;border:0;font-weight:700;cursor:pointer}
 .tiles button,.more button{background:#eef6fe;color:var(--dark);padding:16px 4px}
 .dark{background:var(--dark)}.green{background:#1d9d4e}
-.chips{display:flex;gap:8px;overflow:auto}.chips button{width:auto;padding:9px 16px;border-radius:25px;background:#fff;color:var(--dark);border:1px solid #c9dff5;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0}.chips button{width:auto;padding:9px 16px;border-radius:25px;background:#fff;color:var(--dark);border:1px solid #c9dff5;white-space:nowrap}
 .chips button.active{background:var(--dark);color:#fff}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #edf3f9;padding:14px 0}
 .icon{width:48px;height:48px;border-radius:14px;background:#e8f3fe;display:grid;place-items:center;font-size:24px;float:left;margin-right:12px}
@@ -44,34 +44,41 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <section id="home"><p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo"><div><h2>Green Layer Clinic</h2>
 <div class="small">Musthafa | 7820784 | R. Kinolhas</div></div></div>
-<input type="search" placeholder="🔍 Search patient / medicine..." oninput="if(this.value.length>1){show('patients');renderPatients(this.value)}">
+<input type="search" placeholder="🔍 Search patient, medicine, tool..." oninput="globalSearch(this.value)">
 <div class="grid">
 <div class="stat">💰 Total Income<div class="num" id="dSales"></div></div>
 <div class="stat">📈 Profit<div class="num" id="dProfit"></div></div>
 <div class="stat">📅 Appointments<div class="num" id="dAppt"></div></div>
-<div class="stat">⚠️ Low Medicine<div class="num" id="dLow"></div></div></div>
-<div class="card"><h3>Clinic Services</h3><div class="tiles">
+<div class="stat">⚠️ Low Stock<div class="num" id="dLow"></div></div>
+<div class="stat">🧑‍⚕️ Patients<div class="num" id="dPatients"></div></div>
+<div class="stat">📦 Stock Value<div class="num" id="dStockVal"></div></div></div>
+<div class="card"><h3>Clinic Menu</h3><div class="tiles">
 <button onclick="show('patients')">🧑‍⚕️<br>Patients</button>
 <button onclick="show('appt')">📅<br>Appointments</button>
 <button onclick="show('stock')">💊<br>Medicine</button>
-<button onclick="show('billing')">🧾<br>Billing</button>
-<button onclick="show('staff')">👩‍⚕️<br>Doctors</button>
-<button onclick="show('reports')">📊<br>Reports</button></div></div>
+<button onclick="openStock('Tools')">🛠<br>Tools</button>
+<button onclick="show('sales')">💰<br>Sales</button>
+<button onclick="show('billing')">🧾<br>Billing</button></div></div>
 <div class="card"><h3>Income Overview</h3><div id="chart"></div></div>
-<div class="card"><h3>Recent Bills</h3><div id="recent"></div></div></section>
+<div class="card"><h3>Recent Sales / Bills</h3><div id="recent"></div></div></section>
 
-<section id="sales" class="hidden"><h2>💰 New Bill / Visit</h2>
-<div class="card" id="saleForm">
-<label class="small">Patient</label><select id="saleCust"></select>
+<section id="sales" class="hidden"><h2>💰 Sales / Billing</h2>
+<div class="card" id="saleForm"><h3>New Sale: Medicine / Tool / Service</h3>
+<label class="small">Patient / Customer dropdown</label><select id="saleCust"></select>
 <input id="salePhone" placeholder="Phone auto from patient">
-<label class="small">Service / Medicine</label><select id="saleName"></select>
+<label class="small">Category dropdown</label>
+<select id="saleCat" onchange="fillSaleItems()">
+<option value="All">All Categories</option><option>Medicine</option><option>Tools</option>
+<option>Equipment</option><option>Consultation</option><option>Lab Test</option>
+<option>Injection</option><option>Dressing</option><option>Other</option></select>
+<label class="small">Item dropdown from stock</label><select id="saleName"></select>
 <div class="grid"><input id="saleQty" type="number" value="1" min="1" oninput="liveTotal()">
 <input id="salePrice" type="number" placeholder="Price MVR" oninput="liveTotal()"></div>
-<input id="saleDel" type="number" value="0" placeholder="Other charge MVR" oninput="liveTotal()">
+<input id="saleDel" type="number" value="0" placeholder="Other charge / Delivery MVR" oninput="liveTotal()">
 <select id="salePaid"><option>Paid</option><option>Unpaid</option></select>
 <h3>Total: <span id="saleTotal">MVR 0</span></h3>
-<button onclick="addSale()">Save Bill</button></div>
-<input type="search" placeholder="🔍 Search bills..." oninput="renderSales(this.value)">
+<button onclick="addSale()">Save Sale / Bill</button></div>
+<input type="search" placeholder="🔍 Search sales..." oninput="renderSales(this.value)">
 <div class="chips"><button class="sf active" onclick="saleFilter('All',this)">All</button>
 <button class="sf" onclick="saleFilter('Paid',this)">Paid</button>
 <button class="sf" onclick="saleFilter('Unpaid',this)">Unpaid</button></div>
@@ -85,34 +92,49 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button class="bf" onclick="billFilter('Unpaid',this)">Unpaid</button></div>
 <div class="card"><div id="listBills"></div></div><div id="invoiceBox"></div></section>
 
-<section id="patients" class="hidden"><h2>🧑‍⚕️ Patients</h2>
-<div class="card"><input id="cuName" placeholder="Patient name">
-<input id="cuPhone" placeholder="Phone"><input id="cuIsland" placeholder="Island / Address">
-<input id="cuAge" placeholder="Age / Gender e.g. 30 Male">
+<section id="patients" class="hidden"><h2>🧑‍⚕️ Patient Inventory</h2>
+<div class="card"><h3>Add Patient</h3>
+<input id="cuName" placeholder="Patient name"><input id="cuPhone" placeholder="Phone">
+<div class="grid"><input id="cuAge" placeholder="Age"><select id="cuGender">
+<option>Male</option><option>Female</option><option>Other</option></select></div>
+<input id="cuIsland" placeholder="Island / Address">
+<input id="cuBlood" placeholder="Blood group e.g. O+">
+<textarea id="cuNote" placeholder="Medical note / Allergy (optional)"></textarea>
 <button onclick="addPatient()">+ Save Patient</button></div>
 <input type="search" placeholder="🔍 Search patients..." oninput="renderPatients(this.value)">
 <div class="card"><div id="listPatients"></div></div></section>
 
 <section id="appt" class="hidden"><h2>📅 Appointments</h2>
-<div class="card"><select id="apPatient"></select>
-<input id="apDoctor" placeholder="Doctor name">
+<div class="card"><h3>Book Appointment</h3>
+<label class="small">Patient dropdown</label><select id="apPatient"></select>
+<label class="small">Doctor / Staff dropdown</label><select id="apDoctor"></select>
+<label class="small">Service dropdown</label><select id="apService"></select>
 <input id="apDate" type="datetime-local">
 <input id="apReason" placeholder="Reason e.g. Fever checkup">
 <button onclick="addAppt()">+ Book Appointment</button></div>
+<div class="chips"><button class="af active" onclick="apptFilter('All',this)">All</button>
+<button class="af" onclick="apptFilter('Waiting',this)">Waiting</button>
+<button class="af" onclick="apptFilter('In Consultation',this)">In Consultation</button>
+<button class="af" onclick="apptFilter('Done',this)">Done</button></div>
 <div class="card"><div id="listAppt"></div></div></section>
 
-<section id="stock" class="hidden"><h2>💊 Medicine & Services</h2>
-<input type="search" placeholder="🔍 Search..." oninput="renderStock(this.value)">
+<section id="stock" class="hidden"><h2>📦 Stock Inventory</h2>
+<input type="search" placeholder="🔍 Search medicine, tools, equipment..." oninput="renderStock(this.value)">
 <div class="chips" id="stockChips"></div>
 <div class="card"><div id="listStock"></div></div>
-<div class="card"><h3>Add Medicine / Service</h3>
-<select id="stType"><option>Medicine</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
-<input id="stName" placeholder="Name e.g. Paracetamol">
-<input id="stQty" type="number" placeholder="Quantity stock">
-<select id="stUnit"><option>pcs</option><option>packets</option><option>bottles</option><option>visits</option><option>tests</option></select>
-<input id="stPrice" type="number" placeholder="Price MVR">
-<input id="stSupplier" placeholder="Supplier / Expiry (optional)">
-<button onclick="addStock()">+ Save</button></div></section>
+<div class="card"><h3>Add Stock</h3>
+<label class="small">Category dropdown</label>
+<select id="stType"><option>Medicine</option><option>Tools</option><option>Equipment</option>
+<option>Consultation</option><option>Lab Test</option><option>Injection</option>
+<option>Dressing</option><option>Other</option></select>
+<input id="stName" placeholder="Name e.g. Paracetamol / Thermometer">
+<div class="grid"><input id="stQty" type="number" placeholder="Quantity">
+<select id="stUnit"><option>pcs</option><option>packets</option><option>bottles</option>
+<option>boxes</option><option>visits</option><option>tests</option></select></div>
+<input id="stPrice" type="number" placeholder="Selling price MVR">
+<input id="stCost" type="number" placeholder="Cost price MVR (optional)">
+<input id="stSupplier" placeholder="Supplier / Expiry date (optional)">
+<button onclick="addStock()">+ Save Stock</button></div></section>
 
 <section id="more" class="hidden"><h2>More</h2><div class="more">
 <button onclick="show('billing')">🧾<br>Billing</button>
@@ -123,14 +145,17 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button onclick="show('reports')">📊<br>Monthly Reports</button></div></section>
 
 <section id="exp" class="hidden"><h2>🧾 Expenses</h2><div class="card">
-<select id="exType"><option>Medicine</option><option>Salary</option><option>Rent</option><option>Electricity</option><option>Equipment</option><option>Other</option></select>
+<select id="exType"><option>Medicine</option><option>Tools</option><option>Equipment</option>
+<option>Salary</option><option>Rent</option><option>Electricity</option><option>Other</option></select>
 <input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR">
 <button onclick="addExp()">+ Save Expense</button></div>
 <div class="card"><div id="listExp"></div></div></section>
 
 <section id="staff" class="hidden"><h2>👩‍⚕️ Doctors & Staff</h2><div class="card">
-<input id="emName" placeholder="Name"><input id="emPhone" placeholder="Job / Phone e.g. Doctor 7777777">
-<input id="emAmt" type="number" placeholder="Salary MVR">
+<input id="emName" placeholder="Name">
+<select id="emRole"><option>Doctor</option><option>Nurse</option><option>Pharmacist</option>
+<option>Receptionist</option><option>Lab Technician</option><option>Other</option></select>
+<input id="emPhone" placeholder="Phone"><input id="emAmt" type="number" placeholder="Salary MVR">
 <button onclick="addStaff()">+ Save Staff</button></div>
 <div class="card"><div id="listStaff"></div></div></section>
 
@@ -142,15 +167,15 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="stat">⏳ Unpaid<div class="num" id="rUnpaid"></div></div></div>
 <div id="report"></div>
 <button onclick="printReport()">🖨 Print Report / PDF</button>
-<button class="green" onclick="exportCSV()">⬇ Export Bills CSV</button>
+<button class="green" onclick="exportCSV()">⬇ Export Sales CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup Data</button></div></section>
 </div></main><div id="printArea"></div>
 
-<button id="fab" class="hidden" aria-label="New bill" onclick="show('sales')">+</button>
+<button id="fab" class="hidden" aria-label="New sale" onclick="show('sales')">+</button>
 <nav id="nav" class="hidden">
 <button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
-<button id="t-sales" onclick="show('sales')">💰<br>Bills</button>
-<button id="t-stock" onclick="show('stock')">💊<br>Medicine</button>
+<button id="t-sales" onclick="show('sales')">💰<br>Sales</button>
+<button id="t-stock" onclick="show('stock')">📦<br>Stock</button>
 <button id="t-more" onclick="show('more')">☰<br>More</button></nav>
 
 <script>
@@ -158,17 +183,25 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
-const icons={Medicine:'💊',Consultation:'🩺', 'Lab Test':'🧪',Injection:'💉',Dressing:'🩹',Other:'🏥'};
-let def={sales:[],patients:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',age:'30 Male'}],appt:[],
-stock:[{id:4,name:'Consultation',type:'Consultation',qty:999,unit:'visits',price:150},
-{id:5,name:'Paracetamol',type:'Medicine',qty:100,unit:'pcs',price:5},
-{id:6,name:'Blood Test',type:'Lab Test',qty:50,unit:'tests',price:250},
-{id:7,name:'Vitamin Injection',type:'Injection',qty:3,unit:'pcs',price:200}],
-exp:[],staff:[{id:8,name:'Dr. Sample',phone:'Doctor',amt:15000,status:'Present'}]};
-let db;try{db=JSON.parse(localStorage.clinicFull||JSON.stringify(def))}catch{db=def}
-let cat='All',sFilter='All',bFilter='All';
+const CATS=['Medicine','Tools','Equipment','Consultation','Lab Test','Injection','Dressing','Other'];
+const icons={Medicine:'💊',Tools:'🛠',Equipment:'🩺',Consultation:'👨‍⚕️','Lab Test':'🧪',Injection:'💉',Dressing:'🩹',Other:'🏥'};
+let def={sales:[],patients:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',age:'30',gender:'Male',blood:'O+',note:''}],appt:[],
+stock:[
+{id:4,name:'Consultation',type:'Consultation',qty:999,unit:'visits',price:150,cost:0},
+{id:5,name:'Paracetamol',type:'Medicine',qty:100,unit:'pcs',price:5,cost:2},
+{id:6,name:'Amoxicillin',type:'Medicine',qty:40,unit:'packets',price:85,cost:50},
+{id:7,name:'Thermometer',type:'Tools',qty:10,unit:'pcs',price:250,cost:150},
+{id:8,name:'BP Monitor',type:'Equipment',qty:3,unit:'pcs',price:1200,cost:800},
+{id:9,name:'Blood Test',type:'Lab Test',qty:50,unit:'tests',price:250,cost:100},
+{id:10,name:'Vitamin Injection',type:'Injection',qty:3,unit:'pcs',price:200,cost:90},
+{id:11,name:'Surgical Gloves',type:'Tools',qty:5,unit:'boxes',price:180,cost:110}],
+exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,status:'Present'},
+{id:13,name:'Nurse Sample',role:'Nurse',phone:'7888888',amt:8000,status:'Present'}]};
+let db;try{db=JSON.parse(localStorage.clinicFull2||JSON.stringify(def))}catch{db=def}
+db.patients=db.patients||[];db.appt=db.appt||[];db.stock=db.stock||[];db.sales=db.sales||[];
+let cat='All',sFilter='All',bFilter='All',aFilter='All';
 const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0'),totalSale=x=>x.qty*x.price+(+x.del||0);
-function save(){localStorage.clinicFull=JSON.stringify(db);renderAll()}
+function save(){localStorage.clinicFull2=JSON.stringify(db);renderAll()}
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
@@ -176,24 +209,36 @@ function show(id){['home','sales','stock','patients','appt','more','exp','staff'
 .forEach(x=>$(x).classList.toggle('hidden',x!==id));
 ['home','sales','stock','more'].forEach(x=>$('t-'+x).classList.toggle('active',
 x===id||(x==='more'&&['patients','appt','exp','staff','reports','billing'].includes(id))));renderAll()}
+function openStock(c){cat=c;show('stock')}
+function globalSearch(q){if(q.length<2)return;
+if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}
+else{show('stock');renderStock(q)}}
 function liveTotal(){$('saleTotal').textContent=M($('saleQty').value*$('salePrice').value+ +$('saleDel').value)}
+function fillSaleItems(){let c=$('saleCat').value;
+let groups=c==='All'?CATS:[c];
+$('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
+return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>
+`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}${x.qty<=0?' (Out of stock)':''}</option>`).join('')+'</optgroup>':''}).join('')
+||'<option value="">No stock in this category</option>';
+let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price;liveTotal()}
 $('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price;liveTotal()};
 $('saleCust').onchange=()=>{let c=db.patients.find(x=>x.name===$('saleCust').value);$('salePhone').value=c?c.phone||'':''};
-function addSale(){if(!$('saleName').value)return alert('Add medicine/service first');
+function addSale(){if(!$('saleName').value)return alert('Select item from dropdown');
 let st=db.stock.find(x=>x.name===$('saleName').value);
 if(st&&+$('saleQty').value>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
 let s={id:Date.now(),inv:db.sales.length+1,cust:$('saleCust').value,phone:$('salePhone').value,
-name:$('saleName').value,qty:+$('saleQty').value,price:+$('salePrice').value,del:+$('saleDel').value,
-paid:$('salePaid').value,date:today(),month:thisMonth(),paidDate:$('salePaid').value==='Paid'?today():''};
+name:$('saleName').value,type:st?st.type:'',qty:+$('saleQty').value,price:+$('salePrice').value,
+del:+$('saleDel').value,paid:$('salePaid').value,date:today(),month:thisMonth(),
+paidDate:$('salePaid').value==='Paid'?today():''};
 db.sales.unshift(s);if(st)st.qty-=s.qty;save();show('billing');showInvoice(s.id)}
 function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';s.paidDate=today();save();showInvoice(id)}
 function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
 <div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>Green Layer Clinic</h2>
 <div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
 <div style="text-align:right"><b>INVOICE</b><br>${invNo(x)}<br><span class="small">${esc(x.date)}</span></div></div>
-<p><b>Patient:</b> ${esc(x.cust)}<br><span class="small">${esc(x.phone)}</span></p>
+<p><b>Patient / Customer:</b> ${esc(x.cust)}<br><span class="small">${esc(x.phone)}</span></p>
 <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
-<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${M(x.price)}</td><td>${M(x.qty*x.price)}</td></tr>
+<tr><td>${esc(x.name)}<br><span class="small">${esc(x.type||'')}</span></td><td>${x.qty}</td><td>${M(x.price)}</td><td>${M(x.qty*x.price)}</td></tr>
 <tr><td>Other charge</td><td></td><td></td><td>${M(x.del||0)}</td></tr>
 <tr><td colspan="3"><b>Grand Total</b></td><td><b>${M(totalSale(x))}</b></td></tr></table>
 <span class="stamp" style="color:${x.paid==='Paid'?'#178544':'#c0392b'};border-color:${x.paid==='Paid'?'#178544':'#c0392b'}">${x.paid.toUpperCase()}</span>
@@ -205,84 +250,126 @@ ${x.paid==='Unpaid'?`<button class="green" onclick="markPaid(${id})">✅ Mark Pa
 $('invoiceBox').scrollIntoView()}
 function printInvoice(id){$('printArea').innerHTML=invoiceHTML(db.sales.find(s=>s.id===id));setTimeout(()=>window.print(),100)}
 function addStock(){if(!$('stName').value.trim())return alert('Enter name');
-db.stock.unshift({id:Date.now(),name:$('stName').value.trim(),type:$('stType').value,qty:+$('stQty').value,
-unit:$('stUnit').value,price:+$('stPrice').value,supplier:$('stSupplier').value});cat=$('stType').value;save()}
-function addPatient(){if(!$('cuName').value.trim())return alert('Enter name');
-db.patients.unshift({id:Date.now(),name:$('cuName').value.trim(),phone:$('cuPhone').value,island:$('cuIsland').value,age:$('cuAge').value});save()}
-function addAppt(){db.appt.unshift({id:Date.now(),name:$('apPatient').value,doctor:$('apDoctor').value,
-date:$('apDate').value?new Date($('apDate').value).toLocaleString():'',reason:$('apReason').value,status:'Waiting'});save()}
+db.stock.unshift({id:Date.now(),name:$('stName').value.trim(),type:$('stType').value,
+qty:+$('stQty').value,unit:$('stUnit').value,price:+$('stPrice').value,
+cost:+$('stCost').value,supplier:$('stSupplier').value});cat=$('stType').value;save()}
+function addPatient(){if(!$('cuName').value.trim())return alert('Enter patient name');
+db.patients.unshift({id:Date.now(),name:$('cuName').value.trim(),phone:$('cuPhone').value,
+age:$('cuAge').value,gender:$('cuGender').value,island:$('cuIsland').value,
+blood:$('cuBlood').value,note:$('cuNote').value});save();alert('Patient saved ✅')}
+function addAppt(){if(!$('apPatient').value)return alert('Add patient first');
+db.appt.unshift({id:Date.now(),name:$('apPatient').value,doctor:$('apDoctor').value,
+service:$('apService').value,date:$('apDate').value?new Date($('apDate').value).toLocaleString():'',
+reason:$('apReason').value,status:'Waiting'});save();alert('Appointment booked ✅')}
 function addExp(){db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});save()}
-function addStaff(){db.staff.unshift({id:Date.now(),name:$('emName').value,phone:$('emPhone').value,amt:+$('emAmt').value,status:'Present'});save()}
+function addStaff(){db.staff.unshift({id:Date.now(),name:$('emName').value,role:$('emRole').value,
+phone:$('emPhone').value,amt:+$('emAmt').value,status:'Present'});save()}
 function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
 function nextAppt(id){let o=db.appt.find(x=>x.id===id),s=['Waiting','In Consultation','Done'];
 o.status=s[Math.min(2,s.indexOf(o.status)+1)];save()}
+function billFromAppt(id){let a=db.appt.find(x=>x.id===id);show('sales');
+$('saleCust').value=a.name;$('saleCust').onchange();
+let st=db.stock.find(x=>x.name===a.service);
+if(st){$('saleCat').value=st.type;fillSaleItems();$('saleName').value=st.name;$('saleName').onchange()}}
 function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
-function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
-<span class="small">${esc(x.name)} | ${esc(x.date)}</span></div><div style="text-align:right"><b>${M(totalSale(x))}</b><br>
+function apptFilter(f,b){aFilter=f;document.querySelectorAll('.af').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAppt()}
+function billRow(x){return `<div class="item"><div><span class="icon">${icons[x.type]||'🧾'}</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
+<span class="small">${esc(x.name)} | ${esc(x.type||'')} | ${esc(x.date)}</span></div>
+<div style="text-align:right"><b>${M(totalSale(x))}</b><br>
 <span class="badge ${x.paid==='Unpaid'?'low':''}">${x.paid}</span><br>
 <button class="mini" onclick="show('billing');showInvoice(${x.id})">Invoice</button>
 ${x.paid==='Unpaid'?`<button class="mini green" onclick="markPaid(${x.id})">Mark Paid</button>`:''}
 <button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}
 function renderSales(q=''){$('listSales').innerHTML=db.sales.filter(x=>(sFilter==='All'||x.paid===sFilter)&&
-(x.name+x.cust).toLowerCase().includes(q.toLowerCase())).map(billRow).join('')||'No bills yet'}
+(x.name+x.cust+(x.type||'')).toLowerCase().includes(q.toLowerCase())).map(billRow).join('')||'No sales yet'}
 function renderBills(){$('listBills').innerHTML=db.sales.filter(x=>bFilter==='All'||x.paid===bFilter).map(billRow).join('')||'No bills'}
-function renderPatients(q=''){$('listPatients').innerHTML=db.patients.filter(x=>x.name.toLowerCase().includes(q.toLowerCase()))
-.map(x=>{let bal=db.sales.filter(s=>s.cust===x.name&&s.paid==='Unpaid').reduce((a,s)=>a+totalSale(s),0);
-return row('patients',x,`${esc(x.phone)} | ${esc(x.island)} | ${esc(x.age||'')}`,
-`<span class="badge ${bal?'low':''}">Balance ${M(bal)}</span>`)}).join('')||'No patients'}
-function renderStock(q=''){let cats=['All','Medicine','Consultation','Lab Test','Injection','Dressing','Other'];
-$('stockChips').innerHTML=cats.map(c=>`<button class="${cat===c?'active':''}" onclick="cat='${c}';renderStock()">${icons[c]||'🏥'} ${c}</button>`).join('');
+function renderPatients(q=''){$('listPatients').innerHTML=db.patients.filter(x=>
+(x.name+x.phone).toLowerCase().includes(q.toLowerCase())).map(x=>{
+let bal=db.sales.filter(s=>s.cust===x.name&&s.paid==='Unpaid').reduce((a,s)=>a+totalSale(s),0);
+let visits=db.sales.filter(s=>s.cust===x.name).length;
+return `<div class="item"><div><span class="icon">🧑‍⚕️</span><b>${esc(x.name)}</b><br>
+<span class="small">${esc(x.phone)} | ${esc(x.age||'')} ${esc(x.gender||'')} | ${esc(x.blood||'')}<br>
+${esc(x.island||'')} ${x.note?'| '+esc(x.note):''}<br>Visits/Bills: ${visits}</span></div>
+<div style="text-align:right"><span class="badge ${bal?'low':''}">Balance ${M(bal)}</span><br>
+<button class="mini" onclick="show('appt');document.getElementById('apPatient').value='${esc(x.name)}'">📅 Appt</button>
+<button class="mini green" onclick="show('sales');document.getElementById('saleCust').value='${esc(x.name)}';document.getElementById('saleCust').onchange()">💰 Bill</button><br>
+<button class="red" onclick="del('patients',${x.id})">Delete</button></div></div>`}).join('')||'No patients'}
+function renderAppt(){$('listAppt').innerHTML=db.appt.filter(x=>aFilter==='All'||x.status===aFilter)
+.map(x=>row('appt',x,`${esc(x.doctor)} | ${esc(x.service||'')}<br>${esc(x.date)} | ${esc(x.reason)}`,
+`<span class="badge ${x.status==='Waiting'?'wait':''}">${esc(x.status)}</span><br>
+<button class="mini" onclick="nextAppt(${x.id})">Next →</button>
+<button class="mini green" onclick="billFromAppt(${x.id})">💰 Bill</button>`)).join('')||'No appointments'}
+function renderStock(q=''){let cats=['All',...CATS];
+$('stockChips').innerHTML=cats.map(c=>`<button class="${cat===c?'active':''}" onclick="cat='${c}';renderStock()">${icons[c]||'📦'} ${c}</button>`).join('');
 $('listStock').innerHTML=db.stock.filter(x=>(cat==='All'||x.type===cat)&&x.name.toLowerCase().includes(q.toLowerCase()))
-.map(x=>{let low=x.qty<=5;return `<div class="item"><div><span class="icon">${icons[x.type]||'🏥'}</span><b>${esc(x.name)}</b><br>
-<span class="small">${esc(x.type)} | ${M(x.price)} ${x.supplier?'| '+esc(x.supplier):''}</span></div>
+.map(x=>{let low=x.qty<=5;return `<div class="item"><div><span class="icon">${icons[x.type]||'📦'}</span><b>${esc(x.name)}</b><br>
+<span class="small">${esc(x.type)} | Sell ${M(x.price)}${x.cost?' | Cost '+M(x.cost):''}<br>${esc(x.supplier||'')}</span></div>
 <div style="text-align:right"><span class="badge ${low?'low':''}">${low?'Low: ':''}${x.qty} ${esc(x.unit)}</span><br>
-<button class="red" onclick="del('stock',${x.id})">Delete</button></div></div>`}).join('')||'No items'}
+<button class="mini green" onclick="sellItem('${esc(x.name)}','${esc(x.type)}')">Sell</button>
+<button class="red" onclick="del('stock',${x.id})">Delete</button></div></div>`}).join('')||'No stock'}
+function sellItem(name,type){show('sales');$('saleCat').value=type;fillSaleItems();
+$('saleName').value=name;$('saleName').onchange()}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div>
 <div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
 function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();let m=$('repMonth').value;
 let ms=db.sales.filter(x=>(x.month||thisMonth())===m),me=db.exp.filter(x=>(x.month||thisMonth())===m);
 let sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
 exp=me.reduce((a,x)=>a+ +x.amt,0);
-$('rSales').textContent=M(sales);$('rExp').textContent=M(exp);$('rProfit').textContent=M(paid-exp);$('rUnpaid').textContent=M(sales-paid);
-let byP={};ms.forEach(x=>byP[x.name]=(byP[x.name]||0)+totalSale(x));
-$('report').innerHTML=`<h3>💰 Income by Service</h3>`+
-(Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No income this month')+
+$('rSales').textContent=M(sales);$('rExp').textContent=M(exp);
+$('rProfit').textContent=M(paid-exp);$('rUnpaid').textContent=M(sales-paid);
+let byCat={},byItem={};ms.forEach(x=>{byCat[x.type||'Other']=(byCat[x.type||'Other']||0)+totalSale(x);
+byItem[x.name]=(byItem[x.name]||0)+totalSale(x)});
+let stockRows=CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
+return `<div class="item"><span>${icons[c]} ${c} (${it.length} items)</span>
+<b>${it.reduce((a,x)=>a+ +x.qty,0)} | ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</b></div>`}).join('');
+$('report').innerHTML=
+`<h3>💰 Sales by Category</h3>`+(Object.entries(byCat).map(([n,v])=>
+`<div class="item"><span>${icons[n]||''} ${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales this month')+
+`<h3>🏆 Top Items</h3>`+(Object.entries(byItem).sort((a,b)=>b[1]-a[1]).slice(0,5)
+.map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales')+
+`<h3>📦 Stock Report</h3>${stockRows}
+<h3>⚠️ Low Stock</h3>`+(db.stock.filter(x=>x.qty<=5)
+.map(x=>`<div class="item"><span>${esc(x.name)} (${esc(x.type)})</span><b>${x.qty} ${esc(x.unit)}</b></div>`).join('')||'No low stock')+
 `<h3>🧾 Expenses</h3>`+(me.map(x=>`<div class="item"><span>${esc(x.name)} (${esc(x.type)})</span><b>${M(x.amt)}</b></div>`).join('')||'No expenses')+
-`<h3>⚠️ Low Medicine</h3>`+(db.stock.filter(x=>x.qty<=5).map(x=>`<div class="item"><span>${esc(x.name)}</span><b>${x.qty} ${esc(x.unit)}</b></div>`).join('')||'No low stock')+
 `<p>Patients <b>${db.patients.length}</b> | Appointments <b>${db.appt.length}</b> | Bills <b>${ms.length}</b></p>
 <p>Staff <b>${db.staff.length}</b> | Salary <b>${M(db.staff.reduce((a,x)=>a+ +x.amt,0))}</b></p>`}
 function printReport(){$('printArea').innerHTML=`<div id="invoice">
 <div class="brand"><img class="logo" src="logo.png"><div><h2>Green Layer Clinic</h2>
 <div class="small">Musthafa | 7820784 | R. Kinolhas</div></div></div>
 <h3>Monthly Report: ${$('repMonth').value}</h3>
-<p>Income <b>${$('rSales').textContent}</b> | Expenses <b>${$('rExp').textContent}</b> | Profit <b>${$('rProfit').textContent}</b></p>
+<p>Income <b>${$('rSales').textContent}</b> | Expenses <b>${$('rExp').textContent}</b> |
+Profit <b>${$('rProfit').textContent}</b> | Unpaid <b>${$('rUnpaid').textContent}</b></p>
 ${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
-function renderAll(){renderSales();renderBills();renderStock();renderPatients();renderReports();
-let groups=Object.keys(icons);
-$('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
+function renderAll(){renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
+let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join('');
+$('saleCust').innerHTML=pOpts+'<option value="Walk-in">Walk-in Customer</option>';
+$('apPatient').innerHTML=pOpts||'<option value="">Add patient first</option>';
+$('apDoctor').innerHTML=db.staff.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} - ${esc(x.role||'Staff')}</option>`).join('')
+||'<option>Doctor</option>';
+$('apService').innerHTML=CATS.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>
-`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No items</option>';
-let opts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.island?' - '+esc(x.island):''}</option>`).join('');
-$('saleCust').innerHTML=opts+'<option value="Walk-in">Walk-in Patient</option>';$('apPatient').innerHTML=opts;
-let first=db.stock.find(x=>x.name===$('saleName').value);if(first&&!$('salePrice').value)$('salePrice').value=first.price;liveTotal();
-let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),paid=db.sales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0);
-let exp=db.exp.reduce((a,x)=>a+ +x.amt,0);
+`<option value="${esc(x.name)}">${esc(x.name)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('');
+fillSaleItems();
+let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),
+paid=db.sales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
+exp=db.exp.reduce((a,x)=>a+ +x.amt,0);
 $('dSales').textContent=M(sales);$('dProfit').textContent=M(paid-exp);
 $('bPaid').textContent=M(paid);$('bUnpaid').textContent=M(sales-paid);
 $('dAppt').textContent=db.appt.filter(x=>x.status!=='Done').length;
 $('dLow').textContent=db.stock.filter(x=>x.qty<=5).length;
-$('recent').innerHTML=db.sales.slice(0,5).map(billRow).join('')||'No bills yet';
+$('dPatients').textContent=db.patients.length;
+$('dStockVal').textContent=M(db.stock.reduce((a,x)=>a+x.qty*x.price,0));
+$('recent').innerHTML=db.sales.slice(0,5).map(billRow).join('')||'No sales yet';
 let vals=db.sales.slice(0,7).reverse().map(totalSale);if(!vals.length)vals=[0];
 let max=Math.max(1,...vals),pts=vals.map((v,i)=>`${vals.length===1?150:i*300/(vals.length-1)},${90-v/max*80}`).join(' ');
 $('chart').innerHTML=`<svg viewBox="0 0 300 100" style="width:100%"><polyline points="${pts}" fill="none" stroke="#0b6bcb" stroke-width="4" stroke-linecap="round"/></svg>
-<div class="small">Last ${vals.length} bills | Highest ${M(max)}</div>`;
-$('listAppt').innerHTML=db.appt.map(x=>row('appt',x,`${esc(x.doctor)} | ${esc(x.date)} | ${esc(x.reason)}`,
-`<span class="badge ${x.status==='Waiting'?'wait':''}">${esc(x.status)}</span><br><button class="mini" onclick="nextAppt(${x.id})">Next →</button>`)).join('')||'No appointments';
+<div class="small">Last ${vals.length} sales | Highest ${M(max)}</div>`;
 $('listExp').innerHTML=db.exp.map(x=>row('exp',x,esc(x.type)+' | '+esc(x.date),'<b>'+M(x.amt)+'</b>')).join('')||'No expenses';
-$('listStaff').innerHTML=db.staff.map(x=>row('staff',x,esc(x.phone)+' | Salary '+M(x.amt),'<span class="badge">'+esc(x.status)+'</span>')).join('')||'No staff'}
+$('listStaff').innerHTML=db.staff.map(x=>row('staff',x,esc(x.role||'')+' | '+esc(x.phone)+' | Salary '+M(x.amt),
+'<span class="badge">'+esc(x.status)+'</span>')).join('')||'No staff'}
 function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
-function exportCSV(){download('clinic-bills.csv','Invoice,Patient,Item,Qty,Price,Total,Paid,Month\n'+
-db.sales.map(x=>[invNo(x),x.cust,x.name,x.qty,x.price,totalSale(x),x.paid,x.month||''].join(',')).join('\n'))}
+function exportCSV(){download('clinic-sales.csv','Invoice,Patient,Category,Item,Qty,Price,Total,Paid,Month\n'+
+db.sales.map(x=>[invNo(x),x.cust,x.type||'',x.name,x.qty,x.price,totalSale(x),x.paid,x.month||''].join(',')).join('\n'))}
 function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
 </script></body></html>
