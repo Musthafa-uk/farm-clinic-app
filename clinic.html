@@ -30,7 +30,7 @@ nav button{background:none;color:#667;margin:0;font-size:12px}nav button.active{
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}
 .stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}
 .alert{background:#fff3d6;border:1px solid #f0d48a;border-radius:16px;padding:14px;margin:10px 0}
-@media print{body>*{display:none!important}#printArea{display:block!important}}#printArea{display:none}
+#printArea{display:none}
 </style></head><body><main class="wrap">
 
 <section id="login" class="card">
@@ -166,7 +166,7 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 
 <section id="exp" class="hidden"><h2>🧾 Expenses</h2>
 <div class="card"><h3>🛒 Buy Stock Items</h3>
-<p class="small">Stock qty auto increase + expense auto add in this month report</p>
+<p class="small">Stock qty auto increase + expense auto add in monthly report</p>
 <label class="small">Category dropdown</label>
 <select id="buyCat" onchange="fillBuyItems()"><option value="All">All Categories</option>
 <option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option>
@@ -308,7 +308,6 @@ if(old)$('saleName').value=old;
 let s=db.stock.find(x=>x.name===$('saleName').value);if(s&&document.activeElement!==$('salePrice'))$('salePrice').value=s.price}
 $('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price};
 $('saleCust').onchange=()=>{let c=db.patients.find(x=>x.name===$('saleCust').value);$('salePhone').value=c?c.phone||'':''};
-/* Buy stock separately */
 function fillBuyItems(){let c=$('buyCat').value,old=$('buyName').value,groups=c==='All'?CATS:[c];
 $('buyName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
 return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - stock ${x.qty} ${esc(x.unit)} - cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
@@ -340,11 +339,10 @@ function addSale(){if(!cart.length)addToCart();if(!cart.length)return;
 let s={id:Date.now(),inv:(db.sales[0]?.inv||0)+1,cust:$('saleCust').value,phone:$('salePhone').value,
 items:[...cart],name:cart.map(i=>i.name).join(', '),type:[...new Set(cart.map(i=>i.type))].join(', '),
 del:+$('saleDel').value,discount:+$('saleDiscount').value,note:$('saleNote').value,
-paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth(),
-paidDate:$('salePaid').value==='Paid'?today():''};
+paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth()};
 cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});
 cart=[];$('saleNote').value='';db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
-function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';s.paidDate=today();save();showInvoice(id)}
+function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';save();showInvoice(id)}
 function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
 <div class="brand"><img class="logo" src="logo.png"><div><h2>Green Layer Clinic</h2><div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
 <div style="text-align:right"><b>INVOICE</b><br>${invNo(x)}<br><span class="small">${esc(x.date)}</span></div></div>
@@ -366,7 +364,31 @@ if(phone.length===7)phone='960'+phone;if(!phone)return alert('No patient phone')
 let msg=`Green Layer Clinic\nInvoice ${invNo(x)}\nPatient: ${x.cust}\n`+x.items.map(i=>`${iconFor(i)} ${i.name} x${i.qty} = ${M(i.qty*i.price)}`).join('\n')+
 `\nTotal: ${M(totalSale(x))} (${x.paid})`+(x.note?`\n\n💊 ${x.note}`:'');
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
-function printInvoice(id){$('printArea').innerHTML=invoiceHTML(db.sales.find(s=>s.id===id));setTimeout(()=>window.print(),100)}
+/* Print / PDF fix: open new page */
+function openPrint(html,title){
+let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
++'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'
++'<style>body{font-family:Arial;margin:20px;color:#17324f}'
++'button{width:100%;padding:16px;background:#0b6bcb;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
++'table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}'
++'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}'
++'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}'
++'.num{font-size:22px;font-weight:bold}.small{color:#71879a}.icon{display:none}'
++'.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px}.mini,.red{display:none}'
++'.brand{display:flex;gap:12px;align-items:center}.logo{width:64px;height:64px;object-fit:contain}'
++'.invHead{display:flex;justify-content:space-between;border-bottom:3px solid #0b6bcb;padding-bottom:14px}'
++'.stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:bold}'
++'.alert{background:#fff3d6;padding:14px;border-radius:12px}'
++'@media print{button{display:none}body{margin:0}}</style></head><body>'
++'<button onclick="window.print()">🖨 Print / Save PDF</button>'+html
++'<scr'+'ipt>setTimeout(function(){window.print()},600)</scr'+'ipt></body></html>';
+let url=URL.createObjectURL(new Blob([page],{type:'text/html'}));
+let w=window.open(url,'_blank');
+if(!w){let a=document.createElement('a');a.href=url;a.download=title+'.html';a.click();
+alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
+function printInvoice(id){openPrint(invoiceHTML(db.sales.find(s=>s.id===id)),'clinic-invoice')}
+function printReport(){openPrint('<h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas</p>'+$('report').innerHTML,
+'clinic-'+rTab+'-report-'+$('repMonth').value)}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
 $('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';
@@ -447,7 +469,6 @@ $('listStock').innerHTML=db.stock.filter(x=>(cat==='All'||x.type===cat)&&x.name.
 function sellItem(name,type){show('sales');$('saleCat').value=type;fillSaleItems();$('saleName').value=name;$('saleName').onchange()}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div>
 <div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
-/* Monthly report separately */
 function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();let m=$('repMonth').value,
 ms=db.sales.filter(x=>(x.month||thisMonth())===m),me=db.exp.filter(x=>(x.month||thisMonth())===m),
 sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
@@ -486,7 +507,6 @@ else $('report').innerHTML=`<h3>📦 Stock Report: ${m}</h3>
 <div class="stat">⚠️ Low Stock<div class="num">${db.stock.filter(x=>x.qty<=5).length}</div></div></div>`+
 CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
 return `<h3>${icons[c]} ${c} (${it.length}) - ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}
-function printReport(){$('printArea').innerHTML=`<div id="invoice"><h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas</p>${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
 function renderAll(){fillDates();renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();
 let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join(''),
 oldCust=$('saleCust').value,oldPat=$('apPatient').value;
