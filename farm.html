@@ -17,7 +17,7 @@ button{background:var(--green);color:#fff;border:0;font-weight:700;cursor:pointe
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #edf3f9;padding:14px 0}
 .icon{width:48px;height:48px;border-radius:14px;background:#e7f5eb;display:grid;place-items:center;font-size:26px;float:left;margin-right:12px}
 .badge{background:#e7f5eb;color:#178544;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700}
-.low{background:#fde8e8;color:#c0392b}.wait{background:#fff3d6;color:#9a6b00}
+.low{background:#fde8e8;color:#c0392b}.wait{background:#fff3d6;color:#9a6b00}.free{background:#eef6fe;color:#084f96}
 .red{background:var(--red);width:auto;padding:7px 11px}.mini{width:auto;padding:8px 12px;font-size:14px}
 .hidden{display:none}.brand{display:flex;align-items:center;gap:12px}
 .logo{width:64px;height:64px;object-fit:contain;border-radius:16px}.logoSm{width:48px;height:48px;object-fit:contain;border-radius:12px}
@@ -54,14 +54,15 @@ body>*{display:none!important}
 <p class="small">Welcome back, Admin</p>
 <label>Username<input id="user" value="admin" autocomplete="username"></label>
 <label>Password<input id="pass" type="password" placeholder="1234" autocomplete="current-password"></label>
-<button class="dark" onclick="doLogin()">Login</button></section>
+<button class="dark" onclick="doLogin()">Login</button>
+<p class="small" id="cloudStatus">☁️ Cloud: Not configured</p></section>
 
 <div id="app" class="hidden">
 <section id="home">
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo">
 <div style="flex:1"><h2>🌱 Green Layer Farm Pro</h2><div class="small">Musthafa | R. Kinolhas</div></div>
 <button class="mini" onclick="show('exp')">🛒</button></div>
-<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
+<p class="small">Good day 👋 <a href="index.html">← Platforms</a> | <span id="cloudStatus2">☁️ Cloud: Off</span></p>
 <input type="search" placeholder="🔍 Search customer, banana, eggs, invoice..." oninput="globalSearch(this.value)">
 <div id="alerts"></div>
 <div class="grid">
@@ -98,14 +99,15 @@ body>*{display:none!important}
 <div class="grid"><input id="saleDel" type="number" value="0" placeholder="Delivery MVR" oninput="renderCart()">
 <input id="saleDiscount" type="number" value="0" placeholder="Discount MVR" oninput="renderCart()"></div>
 <textarea id="saleNote" placeholder="Note"></textarea>
-<div class="grid"><select id="salePaid"><option>Paid</option><option>Unpaid</option></select>
+<div class="grid"><select id="salePaid"><option>Paid</option><option>Unpaid</option><option>Free-Donation</option></select>
 <select id="saleMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select></div>
 <h3>Total: <span id="saleTotal">MVR 0</span></h3>
 <button onclick="addSale()">✅ Save Full Bill</button></div>
 <input type="search" placeholder="🔍 Search sales..." oninput="renderSales(this.value)">
 <div class="chips"><button class="sf active" onclick="saleFilter('All',this)">All</button>
 <button class="sf" onclick="saleFilter('Paid',this)">Paid</button>
-<button class="sf" onclick="saleFilter('Unpaid',this)">Unpaid</button></div>
+<button class="sf" onclick="saleFilter('Unpaid',this)">Unpaid</button>
+<button class="sf" onclick="saleFilter('Free-Donation',this)">Free-Donation</button></div>
 <div class="card"><div id="listSales"></div></div></section>
 
 <section id="billing" class="hidden"><h2>🧾 Billing</h2>
@@ -113,7 +115,8 @@ body>*{display:none!important}
 <div class="stat">⏳ Unpaid<div class="num" id="bUnpaid"></div></div></div>
 <div class="chips"><button class="bf active" onclick="billFilter('All',this)">All Bills</button>
 <button class="bf" onclick="billFilter('Paid',this)">Paid</button>
-<button class="bf" onclick="billFilter('Unpaid',this)">Unpaid</button></div>
+<button class="bf" onclick="billFilter('Unpaid',this)">Unpaid</button>
+<button class="bf" onclick="billFilter('Free-Donation',this)">Free-Donation</button></div>
 <div class="card"><div id="listBills"></div></div><div id="invoiceBox"></div></section>
 
 <section id="customers" class="hidden"><h2>👥 Customers</h2>
@@ -151,7 +154,12 @@ body>*{display:none!important}
 
 <section id="more" class="hidden"><h2>More</h2><div class="more">
 <button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('customers')">👥<br>Customers</button>
-<button onclick="show('exp')">🛒<br>Buy / Expenses</button><button onclick="show('reports')">📊<br>Reports</button></div></section>
+<button onclick="show('exp')">🛒<br>Buy / Expenses</button><button onclick="show('reports')">📊<br>Reports</button></div>
+<div class="card"><h3>☁️ Cloud Sync - Supabase</h3>
+<p class="small" id="cloudStatus3">Not configured. Paste URL + Key in code.</p>
+<button class="dark" onclick="cloudPush()">☁️ Upload All to Cloud Now</button>
+<button onclick="cloudPull()">⬇ Download All from Cloud</button>
+<button class="blue" onclick="cloudPush(true)">🔄 Force Upload - Overwrite Cloud</button></div></section>
 
 <section id="exp" class="hidden"><h2>🛒 Buy Products / Expenses</h2>
 <div class="card"><h3>🛒 Buy Stock Products</h3>
@@ -174,8 +182,17 @@ body>*{display:none!important}
 <button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
 <div class="card"><h3>Expense List</h3><div id="listExp"></div></div></section>
 
-<section id="reports" class="hidden"><h2>📊 Monthly Report</h2><div class="card">
-<label><b>Month</b><input id="repMonth" type="month" onchange="renderReports()"></label>
+<section id="reports" class="hidden"><h2>📊 Monthly / Yearly Report</h2><div class="card">
+<label><b>Period</b><select id="repPeriod" onchange="repPeriodChange()">
+<option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>
+<div id="repMonthWrap"><label><b>📅 Month</b><input id="repMonth" type="month" onchange="renderReports()"></label></div>
+<div id="repYearWrap" class="hidden"><label><b>📅 Year</b><input id="repYear" type="number" value="2026" min="2020" max="2100" onchange="renderReports()"></label></div>
+<label><b>Bill Status - For Print</b></label>
+<div class="chips">
+<button class="pf active" onclick="repStatusFilter('All',this)">All Bills</button>
+<button class="pf" onclick="repStatusFilter('Paid',this)">✅ Paid Only</button>
+<button class="pf" onclick="repStatusFilter('Unpaid',this)">⏳ Unpaid Only</button>
+<button class="pf" onclick="repStatusFilter('Free-Donation',this)">💙 Free-Donation Only</button></div>
 <div class="chips">
 <button class="rf active" onclick="repTab('Profit',this)">📈 Profit</button>
 <button class="rf" onclick="repTab('Sales',this)">💰 Sales</button>
@@ -203,6 +220,59 @@ body>*{display:none!important}
 
 <script>
 "use strict";
+/* ===== SUPABASE - PASTE HERE ===== */
+const SB_URL = "PASTE_YOUR_PROJECT_URL";
+const SB_KEY = "PASTE_YOUR_ANON_KEY";
+const SB_ON = SB_URL.startsWith("http") && SB_KEY.length > 20;
+function sbSetStatus(t){['cloudStatus','cloudStatus2','cloudStatus3'].forEach(id=>{if($(id))$(id).textContent=t})}
+async function sbReq(table,method,body,query){
+if(!SB_ON) throw new Error("Supabase not configured");
+let url=SB_URL+"/rest/v1/"+table+"?select=*"+(query||"");
+let r=await fetch(url,{method:method||"GET",
+headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",
+Prefer:method==="POST"?"resolution=merge-duplicates,return=representation":"return=representation"},
+body:body?JSON.stringify(body):undefined});
+if(!r.ok) throw new Error(await r.text());
+return r.json();
+}
+const clean=x=>{let o={};for(let k in x){let v=x[k];if(v===""||v===undefined)v=null;o[k]=v}return o};
+const num=v=>{let n=Number(v||0);return isNaN(n)?0:n};
+function toCloud(table,x){
+if(table==="farm_customers")return clean({id:x.id,name:x.name,phone:x.phone,island:x.island||null,note:x.note||null});
+if(table==="farm_stock")return clean({id:x.id,name:x.name,type:x.type,icon:x.icon||null,qty:num(x.qty),unit:x.unit,price:num(x.price),cost:num(x.cost),expiry:x.expiry||null,supplier:x.supplier||null});
+if(table==="farm_sales")return clean({id:x.id,inv:x.inv,cust:x.cust,phone:x.phone,items:x.items||[],name:x.name,type:x.type,del:num(x.del),discount:num(x.discount),note:x.note||null,paid:x.paid,method:x.method||null,date:x.date,month:x.month});
+if(table==="farm_expenses")return clean({id:x.id,name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month});
+return x}
+function fromCloud(table,x){
+if(table==="farm_customers")return {id:x.id,name:x.name,phone:x.phone||"",island:x.island||"",note:x.note||""};
+if(table==="farm_stock")return {id:x.id,name:x.name,type:x.type,icon:x.icon||"",qty:num(x.qty),unit:x.unit||"pcs",price:num(x.price),cost:num(x.cost),expiry:x.expiry||"",supplier:x.supplier||""};
+if(table==="farm_sales")return {id:x.id,inv:x.inv,cust:x.cust,phone:x.phone||"",items:x.items||[],name:x.name||"",type:x.type||"",del:num(x.del),discount:num(x.discount),note:x.note||"",paid:x.paid,method:x.method||"",date:x.date,month:x.month};
+if(table==="farm_expenses")return {id:x.id,name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month};
+return x}
+const MAP={farm_customers:"customers",farm_stock:"stock",farm_sales:"sales",farm_expenses:"exp"};
+let cloudTimer=null;
+function queueCloudPush(){if(!SB_ON)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(true),1500)}
+async function cloudPush(silent){
+if(!SB_ON){if(!silent)alert("Paste Supabase URL + Key in code first");return}
+try{sbSetStatus("☁️ Uploading...");
+for(let t in MAP){let rows=db[MAP[t]].map(x=>toCloud(t,x));
+if(rows.length) await sbReq(t,"POST",rows);
+if(t==="farm_stock"&&db.cats&&db.cats.length){
+for(let c of db.cats){try{await sbReq("farm_categories","POST",[{name:c}])}catch(e){}}}
+sbSetStatus("☁️ Synced ✅ "+new Date().toLocaleTimeString());
+if(!silent)alert("☁️ Uploaded to Supabase ✅");
+}catch(e){sbSetStatus("☁️ Upload failed: "+e.message);if(!silent)alert("Cloud error: "+e.message)}}
+async function cloudPull(){
+if(!SB_ON){alert("Paste Supabase URL + Key in code first");return}
+try{sbSetStatus("☁️ Downloading...");
+let any=false;
+for(let t in MAP){let rows=await sbReq(t,"GET");
+if(rows&&rows.length){db[MAP[t]]=rows.map(x=>fromCloud(t,x));any=true}}
+try{let cats=await sbReq("farm_categories","GET");if(cats&&cats.length)db.cats=cats.map(c=>c.name)}catch(e){}
+if(any){localStorage.farmPro2=JSON.stringify(db);if(db.cats)CATS=db.cats;renderAll();sbSetStatus("☁️ Downloaded ✅ "+new Date().toLocaleTimeString());alert("☁️ Downloaded from Cloud ✅")}
+else{sbSetStatus("☁️ Cloud is empty");alert("Cloud is empty - tap Upload first")}}
+catch(e){sbSetStatus("☁️ Download failed");alert("Cloud error: "+e.message)}}
+/* ===== END SUPABASE ===== */
 const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
@@ -231,7 +301,6 @@ CATS.push(n);db.cats=CATS;
 ['stType','saleCat','buyCat'].forEach(id=>{let s=$(id);if(!s)return;
 let o=document.createElement('option');o.textContent=n;o.value=n;s.appendChild(o)});
 $('newCat').value='';$('stType').value=n;autoIcon();save();alert('✅ '+n+' added')}
-/* PRINT - SAFARI + HOMEPAGE - Share sheet is the only way out of Homepage */
 function doRealPrint(){try{window.print()}catch(e){openInSafari()}}
 function doPrint(html){try{localStorage.farmPrint=html}catch(e){}
 $('printContent').innerHTML=html;
@@ -241,7 +310,8 @@ function closePrint(){$('printArea').classList.remove('show');
 $('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';
 window.scrollTo(0,0)}
 function openPrint(html,title){doPrint('<div style="padding:4px;font-family:Arial;color:#17324f"><h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas<br>'+esc(title)+' | '+esc(today())+'</p>'+html+'</div>')}
-function printReport(){renderReports();openPrint($('report').innerHTML,'Report: '+rTab+' | Month: '+($('repMonth').value||thisMonth()))}
+function printReport(){renderReports();let label=repPeriod==='Yearly'?('Year: '+($('repYear').value||new Date().getFullYear())):('Month: '+($('repMonth').value||thisMonth()));
+openPrint($('report').innerHTML,'Report: '+rTab+' | '+label+' | Status: '+repStatus)}
 function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;
 doPrint('<div style="padding:4px;font-family:Arial;color:#17324f">'+invoiceHTML(x)+'</div>')}
 function printStock(){openPrint('<h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'Stock List')}
@@ -249,7 +319,7 @@ function printCustomers(){openPrint('<h3>👥 Customers</h3>'+$('listCustomers')
 function printExpenses(){openPrint('<h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'Expenses')}
 async function openInSafari(){
 try{localStorage.farmPrint=$('printContent').innerHTML}catch(e){}
-let url=location.href.split('?')[0]+'?print=1&v=21';
+let url=location.href.split('?')[0]+'?print=1&v=23';
 try{
 if(navigator.share){
 await navigator.share({title:'Green Layer Farm - Print',text:'Open this link in Safari to Print',url:url});
@@ -283,13 +353,16 @@ exp:[],cats:CATS};
 let db;try{db=JSON.parse(localStorage.farmPro2||JSON.stringify(def))}catch{db=def}
 ['sales','customers','stock','exp'].forEach(k=>db[k]=db[k]||[]);
 if(db.cats&&db.cats.length)CATS=db.cats;
-let cat='All',sFilter='All',bFilter='All',rTab='Profit',cart=[],openDetail='',editingStockId=null;
+let cat='All',sFilter='All',bFilter='All',rTab='Profit',repStatus='All',repPeriod='Monthly',cart=[],openDetail='',editingStockId=null;
 const invNo=x=>'#FM'+String(x.inv||1).padStart(3,'0');
-const totalSale=x=>(x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):x.qty*x.price)+(+x.del||0)-(+x.discount||0);
-function save(){localStorage.farmPro2=JSON.stringify(db);renderAll();if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
+const originalSale=x=>(x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):x.qty*x.price)+(+x.del||0)-(+x.discount||0);
+const totalSale=x=>x.paid==='Free-Donation'?0:originalSale(x);
+const badgeFor=x=>x.paid==='Free-Donation'?'free':x.paid==='Unpaid'?'low':'';
+function save(){localStorage.farmPro2=JSON.stringify(db);renderAll();queueCloudPush();if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
-$('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
+$('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll();
+if(SB_ON){sbSetStatus("☁️ Connected - tap More > Download to load cloud data")}}else alert('Wrong password')}
 function show(id){closePrint();
 ['home','sales','stock','customers','more','exp','reports','billing']
 .forEach(x=>$(x).classList.toggle('hidden',x!==id));
@@ -352,8 +425,9 @@ del:+$('saleDel').value,discount:+$('saleDiscount').value,note:$('saleNote').val
 paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth()};
 cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});
 cart=[];$('saleNote').value='';db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
-function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';save();showInvoice(id)}
-function invoiceHTML(x){return `<div id="invoice"><div class="invHead">
+function markPaid(id){let s=db.sales.find(x=>x.id===id);if(s.paid==='Free-Donation')return alert('Free-Donation bill - Balance is already 0');s.paid='Paid';save();showInvoice(id)}
+function invoiceHTML(x){let isFree=x.paid==='Free-Donation';
+return `<div id="invoice"><div class="invHead">
 <div class="brand"><img class="logo" src="logo.png"><div><h2>🌱 Green Layer Farm</h2><div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
 <div style="text-align:right"><b>INVOICE</b><br>${invNo(x)}<br><span class="small">${esc(x.date)}</span></div></div>
 <p><b>Customer:</b> ${esc(x.cust)}<br><span class="small">${esc(x.phone)}</span></p>
@@ -362,8 +436,9 @@ ${(x.items||[]).map(i=>`<tr><td>${iconFor(i)} ${esc(i.name)}<br><span class="sma
 <tr><td>Delivery</td><td></td><td></td><td>${M(x.del||0)}</td></tr>
 <tr><td>Discount</td><td></td><td></td><td>-${M(x.discount||0)}</td></tr>
 <tr><td colspan="3"><b>Grand Total</b></td><td><b>${M(totalSale(x))}</b></td></tr></table>
+${isFree?`<div class="alert"><b>💙 Free-Donation</b><br>Donation value: ${M(originalSale(x))} | Balance: ${M(0)} - Customer pays nothing.</div>`:''}
 ${x.note?`<div class="alert"><b>Note</b><br>${esc(x.note)}</div>`:''}
-<span class="stamp" style="color:${x.paid==='Paid'?'#178544':'#c0392b'};border-color:${x.paid==='Paid'?'#178544':'#c0392b'}">${x.paid.toUpperCase()}</span>
+<span class="stamp" style="color:${isFree?'#084f96':x.paid==='Paid'?'#178544':'#c0392b'};border-color:${isFree?'#084f96':x.paid==='Paid'?'#178544':'#c0392b'}">${isFree?'FREE-DONATION':x.paid.toUpperCase()}</span>
 <span class="small"> ${esc(x.method||'')}</span><p class="small">Thank you.</p></div>`}
 function showInvoice(id){let x=db.sales.find(s=>s.id===id);
 $('invoiceBox').innerHTML=invoiceHTML(x)+`<button onclick="printInvoice(${id})">🖨 Print / PDF</button>
@@ -372,7 +447,7 @@ ${x.paid==='Unpaid'?`<button class="dark" onclick="markPaid(${id})">✅ Mark Pai
 function whatsappBill(id){let x=db.sales.find(s=>s.id===id),phone=(x.phone||'').replace(/\D/g,'');
 if(phone.length===7)phone='960'+phone;if(!phone)return alert('No customer phone');
 let msg=`🌱 Green Layer Farm\nInvoice ${invNo(x)}\nCustomer: ${x.cust}\n`+x.items.map(i=>`${iconFor(i)} ${i.name} x${i.qty} = ${M(i.qty*i.price)}`).join('\n')+
-`\nTotal: ${M(totalSale(x))} (${x.paid})`;
+`\nTotal: ${M(totalSale(x))} (${x.paid})`+(x.paid==='Free-Donation'?`\nDonation value: ${M(originalSale(x))} | Balance 0`:'');
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
@@ -399,15 +474,21 @@ island:$('cuIsland').value,note:$('cuNote').value});save();alert('Customer saved
 function addExp(){if(!$('exName').value.trim()||!+$('exAmt').value)return alert('Enter expense name and amount');
 db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});
 $('exName').value='';$('exAmt').value='';save()}
-function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
+function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save();
+if(SB_ON){let tm={sales:'farm_sales',customers:'farm_customers',stock:'farm_stock',exp:'farm_expenses'}[t];
+if(tm) sbReq(tm,'DELETE',null,'&id=eq.'+id).catch(()=>{})}}}
 function custHistory(name){$('custHistory').innerHTML=`<div class="card"><h3>📋 History: ${esc(name)}</h3>
 ${db.sales.filter(x=>x.cust===name).map(billRow).join('')||'No bills'}</div>`;$('custHistory').scrollIntoView()}
 function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
 function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
+function repStatusFilter(f,b){repStatus=f;document.querySelectorAll('.pf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
+function repPeriodChange(){repPeriod=$('repPeriod').value;
+$('repMonthWrap').classList.toggle('hidden',repPeriod!=='Monthly');
+$('repYearWrap').classList.toggle('hidden',repPeriod!=='Yearly');renderReports()}
 function billRow(x){return `<div class="item"><div><span class="icon">🧾</span><b>${invNo(x)} ${esc(x.cust)}</b><br>
-<span class="small">${esc(x.name)}<br>${esc(x.date)} | ${esc(x.method||'')}</span></div>
-<div style="text-align:right"><b>${M(totalSale(x))}</b><br><span class="badge ${x.paid==='Unpaid'?'low':''}">${x.paid}</span><br>
+<span class="small">${esc(x.name)}<br>${esc(x.date)} | ${esc(x.method||'')} ${x.paid==='Free-Donation'?`| 💙 Donation value ${M(originalSale(x))}`:''}</span></div>
+<div style="text-align:right"><b>${M(totalSale(x))}</b><br><span class="badge ${badgeFor(x)}">${x.paid}</span><br>
 <button class="mini" onclick="show('billing');showInvoice(${x.id})">Invoice</button>
 <button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}
 function expiryBadge(x){if(!x.expiry)return'';let days=Math.ceil((new Date(x.expiry)-new Date())/86400000);
@@ -434,39 +515,51 @@ $('listStock').innerHTML=db.stock.filter(x=>(cat==='All'||x.type===cat)&&x.name.
 function sellItem(name,type){show('sales');$('saleCat').value=type;fillSaleItems();$('saleName').value=name;$('saleName').onchange()}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div>
 <div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
-function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();let m=$('repMonth').value,
-ms=db.sales.filter(x=>(x.month||thisMonth())===m),me=db.exp.filter(x=>(x.month||thisMonth())===m),
-sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
+function renderReports(){
+if(!$('repMonth').value)$('repMonth').value=thisMonth();
+if(!$('repYear').value)$('repYear').value=new Date().getFullYear();
+let isYear=repPeriod==='Yearly',label=isYear?String($('repYear').value):$('repMonth').value;
+let inPeriod=x=>isYear?(x.month||'').startsWith(label):(x.month||'')===label;
+let allMs=db.sales.filter(inPeriod);
+let me=db.exp.filter(x=>inPeriod(x));
+let sales=allMs.reduce((a,x)=>a+totalSale(x),0),
+paid=allMs.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
+unpaid=allMs.filter(x=>x.paid==='Unpaid').reduce((a,x)=>a+totalSale(x),0),
+freeVal=allMs.filter(x=>x.paid==='Free-Donation').reduce((a,x)=>a+originalSale(x),0),
+freeCount=allMs.filter(x=>x.paid==='Free-Donation').length,
 exp=me.reduce((a,x)=>a+ +x.amt,0),buyExp=me.filter(x=>x.type==='Stock Purchase').reduce((a,x)=>a+ +x.amt,0);
+let ms=allMs.filter(x=>repStatus==='All'||x.paid===repStatus);
+let msSales=ms.reduce((a,x)=>a+totalSale(x),0);
 let byCat={},byMethod={},expBy={};
 ms.forEach(x=>{byMethod[x.method||'Cash']=(byMethod[x.method||'Cash']||0)+totalSale(x);
 (x.items||[]).forEach(i=>byCat[i.type]=(byCat[i.type]||0)+i.qty*i.price)});
 me.forEach(x=>expBy[x.type]=(expBy[x.type]||0)+ +x.amt);
-if(rTab==='Profit')$('report').innerHTML=`<h3>📈 Profit Report: ${m}</h3>
-<div class="grid"><div class="stat">💰 Paid Income<div class="num">${M(paid)}</div></div>
-<div class="stat">🧾 Expenses<div class="num">${M(exp)}</div></div>
-<div class="stat">📈 Net Profit<div class="num">${M(paid-exp)}</div></div>
-<div class="stat">⏳ Unpaid<div class="num">${M(sales-paid)}</div></div></div>
-<div class="item"><span>💰 Total Sales</span><b>${M(sales)}</b></div>
-<div class="item"><span>🛒 Buying Products</span><b>${M(buyExp)}</b></div>
-<div class="item"><span>🧾 Other Expenses</span><b>${M(exp-buyExp)}</b></div>`;
-else if(rTab==='Sales')$('report').innerHTML=`<h3>💰 Sales Report: ${m}</h3>
-<div class="grid"><div class="stat">💰 Total Sales<div class="num">${M(sales)}</div></div>
+let head=`<h3>📈 ${isYear?'Yearly':'Monthly'} Report: ${label} | Status: ${repStatus}</h3>`;
+if(rTab==='Profit')$('report').innerHTML=head+`<div class="grid">
 <div class="stat">✅ Paid<div class="num">${M(paid)}</div></div>
-<div class="stat">⏳ Unpaid<div class="num">${M(sales-paid)}</div></div>
-<div class="stat">🧾 Bills<div class="num">${ms.length}</div></div></div>
-<h3>By Category</h3>`+(Object.entries(byCat).map(([n,v])=>`<div class="item"><span>${icons[n]||''} ${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales')+
-`<h3>Payment Methods</h3>`+(Object.entries(byMethod).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+
-`<h3>Bills List</h3>`+(ms.map(billRow).join('')||'No bills');
-else if(rTab==='Expenses')$('report').innerHTML=`<h3>🧾 Expenses Report: ${m}</h3>
-<div class="grid"><div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">⏳ Unpaid<div class="num">${M(unpaid)}</div></div>
+<div class="stat">💙 Free-Donation Value<div class="num">${M(freeVal)}</div><div class="small">${freeCount} bills | Balance ${M(0)}</div></div>
+<div class="stat">🧾 Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">📈 Net Profit (Paid - Exp)<div class="num">${M(paid-exp)}</div></div>
+<div class="stat">💰 Total Sales (Free=0)<div class="num">${M(sales)}</div></div></div>
+<div class="item"><span>🛒 Buying Products</span><b>${M(buyExp)}</b></div>
+<div class="item"><span>🧾 Other Expenses</span><b>${M(exp-buyExp)}</b></div>
+<div class="item"><span>💙 Free-Donation Bills</span><b>${freeCount} bills - ${M(freeVal)} donated</b></div>`;
+else if(rTab==='Sales')$('report').innerHTML=head+`<div class="grid">
+<div class="stat">💰 ${repStatus} Total<div class="num">${repStatus==='Free-Donation'?M(freeVal)+' value / '+M(0)+' balance':M(msSales)}</div></div>
+<div class="stat">✅ Paid (All)<div class="num">${M(paid)}</div></div>
+<div class="stat">⏳ Unpaid (All)<div class="num">${M(unpaid)}</div></div>
+<div class="stat">💙 Free-Donation<div class="num">${M(freeVal)}</div></div></div>
+<h3>By Category (${repStatus})</h3>`+(Object.entries(byCat).map(([n,v])=>`<div class="item"><span>${icons[n]||''} ${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No sales')+
+`<h3>Payment Methods (${repStatus})</h3>`+(Object.entries(byMethod).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+
+`<h3>Bills List - ${repStatus}</h3>`+(ms.map(billRow).join('')||'No bills for this status');
+else if(rTab==='Expenses')$('report').innerHTML=head+`<div class="grid"><div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div>
 <div class="stat">🛒 Buying Products<div class="num">${M(buyExp)}</div></div>
 <div class="stat">🧾 Other<div class="num">${M(exp-buyExp)}</div></div>
 <div class="stat">📋 Entries<div class="num">${me.length}</div></div></div>
 <h3>By Type</h3>`+(Object.entries(expBy).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No expenses')+
 `<h3>Expenses List</h3>`+(me.map(x=>row('exp',x,esc(x.type)+' | '+esc(x.date),'<b>'+M(x.amt)+'</b>')).join('')||'None');
-else $('report').innerHTML=`<h3>📦 Stock Report: ${m}</h3>
-<div class="grid"><div class="stat">📦 Sell Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</div></div>
+else $('report').innerHTML=head+`<div class="grid"><div class="stat">📦 Sell Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</div></div>
 <div class="stat">🛒 Buy Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*(x.cost||0),0))}</div></div>
 <div class="stat">📋 Products<div class="num">${db.stock.length}</div></div>
 <div class="stat">⚠️ Low Stock<div class="num">${db.stock.filter(x=>x.qty<=5).length}</div></div></div>`+
@@ -494,7 +587,7 @@ function exportCSV(){let rows=['Invoice,Customer,Category,Product,Qty,Price,Tota
 db.sales.forEach(x=>(x.items||[]).forEach(i=>rows.push([invNo(x),x.cust,i.type,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.method||'',x.month].join(','))));
 download('farm-sales.csv',rows.join('\n'))}
 function backup(){download('farm-backup.json',JSON.stringify(db,null,2))}
-/* Auto show print when opened from Homepage -> Safari */
+if(SB_ON) sbSetStatus("☁️ Cloud Ready - Login then More > Download");
 try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.farmPrint){
 $('printContent').innerHTML=localStorage.farmPrint;
 $('mainWrap').style.display='none';$('printArea').classList.add('show');
