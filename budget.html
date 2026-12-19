@@ -23,7 +23,20 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-tem
 nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}nav button.active{background:#f0eaff;color:var(--dark)}
 #fab{position:fixed;right:20px;bottom:92px;width:62px;height:62px;border-radius:50%;font-size:34px;z-index:6;box-shadow:0 8px 20px #7c3aed55}
 .bar{height:14px;background:#eee7ff;border-radius:20px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:var(--green)}
-</style></head><body><main class="wrap">
+#printArea{display:none;background:#fff;min-height:100vh;padding:16px 16px 110px}
+#printArea.show{display:block}
+#printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #7c3aed}
+@media print{
+body{background:#fff!important}
+body>*{display:none!important}
+#printArea{display:block!important;position:static!important}
+#printBar,#printArea .red,#printArea .item button{display:none!important}
+#printArea .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+#printArea .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#printArea .stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}
+#printArea .num{font-size:22px;font-weight:bold}
+}
+</style></head><body><main class="wrap" id="mainWrap">
 
 <section id="login" class="card">
 <div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>💰 My Personal Budget</h2>
@@ -66,6 +79,7 @@ nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}n
 <input id="inAmt" type="number" placeholder="Amount MVR">
 <label class="small">📅 Date</label><input id="inDate" type="date">
 <button class="green" onclick="addIncome()">➕ Save Income</button></div>
+<button onclick="printIncome()">🖨 Print Income / PDF</button>
 <input type="search" placeholder="🔍 Search income..." oninput="renderIncome(this.value)">
 <div class="chips" id="incomeChips"></div>
 <div class="card"><h3>💰 Income List</h3><div id="listIncome"></div></div></section>
@@ -79,6 +93,7 @@ nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}n
 <input id="exAmt" type="number" placeholder="Amount MVR">
 <label class="small">📅 Date</label><input id="exDate" type="date">
 <button onclick="addExpense()">➕ Save Expense</button></div>
+<button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
 <input type="search" placeholder="🔍 Search expenses..." oninput="renderExpenses(this.value)">
 <div class="chips" id="expChips"></div>
 <div class="card"><h3>🧾 Expense List</h3><div id="listExp"></div></div></section>
@@ -95,6 +110,7 @@ nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}n
 <input id="saveNote" placeholder="Note e.g. December saving">
 <label class="small">📅 Date</label><input id="saveDate" type="date">
 <button class="green" onclick="addSaving()">➕ Save Saving</button></div>
+<button onclick="printSavings()">🖨 Print Savings / PDF</button>
 <input type="search" placeholder="🔍 Search BML, MIB, cash, kid name..." oninput="renderSavings(this.value)">
 <div class="chips" id="saveChips"></div>
 <div class="card"><h3>🏦 Savings List</h3><div id="listSave"></div></div></section>
@@ -111,6 +127,13 @@ nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}n
 <button class="green" onclick="exportCSV()">⬇ Export CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup</button></div></section>
 </div></main>
+<div id="printArea"><div id="printBar">
+<button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button>
+<button class="green" onclick="openInSafari()">🌐 Open in Safari - TAP THIS ON HOMEPAGE</button>
+<button class="green" onclick="sharePrint()">📤 Share / Save File</button>
+<button class="dark" onclick="closePrint()">← Back</button>
+<p class="small" style="text-align:center">Homepage blocks Print + Open. Tap Open in Safari → Share sheet → Open in Safari.</p>
+</div><div id="printContent"></div></div>
 <button id="fab" class="hidden" onclick="show('expenses')">+</button>
 <nav id="nav" class="hidden">
 <button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
@@ -142,7 +165,8 @@ if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){['home','income','expenses','savings','reports'].forEach(x=>{
+function show(id){closePrint();
+['home','income','expenses','savings','reports'].forEach(x=>{
 $(x).classList.toggle('hidden',x!==id);$('t-'+x).classList.toggle('active',x===id)});renderAll()}
 function globalSearch(q){if(q.length<2)return;q=q.toLowerCase();
 if(db.savings.some(x=>(x.type+x.name+(x.kid||'')).toLowerCase().includes(q))){show('savings');renderSavings(q)}
@@ -236,19 +260,43 @@ else $('report').innerHTML=`<h3>🏦 Savings Report: ${m}</h3><div class="grid">
 <div class="stat">🏦 Total Savings<div class="num">${M(sum(db.savings))}</div></div></div>
 <h3>By Saving</h3>`+db.savingTypes.map(c=>catRow(c,ms.filter(x=>x.type===c),'🏦')).join('')+
 `<h3>🏦 Savings List</h3>`+(ms.map(x=>entryRow('savings',x)).join('')||'No savings this month')}
-function openPrint(html,title){let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
-+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'
-+'<style>body{font-family:Arial;margin:20px;color:#241b3a}button{width:100%;padding:16px;background:#7c3aed;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
-+'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
-+'.stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}.small{color:#7a7390}.icon,.red{display:none}'
-+'@media print{button{display:none}body{margin:0}}</style></head><body>'
-+'<button onclick="window.print()">🖨 Print / Save PDF</button>'+html
-+'<scr'+'ipt>setTimeout(function(){window.print()},600)</scr'+'ipt></body></html>';
-let url=URL.createObjectURL(new Blob([page],{type:'text/html'})),w=window.open(url,'_blank');
-if(!w){let a=document.createElement('a');a.href=url;a.download=title+'.html';a.click();
-alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
-function printReport(){openPrint('<h2>💰 My Personal Budget</h2><p>Musthafa | 7820784 | R. Kinolhas</p>'+$('report').innerHTML,
-'budget-'+rTab+'-report-'+$('repMonth').value)}
+/* PRINT - SAFARI + HOMEPAGE */
+function doRealPrint(){try{window.print()}catch(e){openInSafari()}}
+function doPrint(html){try{localStorage.budgetPrint=html}catch(e){}
+$('printContent').innerHTML=html;
+$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';
+$('printArea').classList.add('show');window.scrollTo(0,0)}
+function closePrint(){$('printArea').classList.remove('show');
+$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';
+window.scrollTo(0,0)}
+function openPrint(html,title){doPrint('<div style="padding:4px;font-family:Arial;color:#241b3a"><h2>💰 My Personal Budget</h2><p>Musthafa | 7820784 | R. Kinolhas<br>'+esc(title)+' | '+esc(todayISO())+'</p>'+html+'</div>')}
+function printReport(){renderReports();openPrint($('report').innerHTML,'Report: '+rTab+' | Month: '+($('repMonth').value||thisMonth()))}
+function printIncome(){openPrint('<h3>💰 Income List</h3>'+$('listIncome').innerHTML,'Income List')}
+function printExpenses(){openPrint('<h3>🧾 Expenses List</h3>'+$('listExp').innerHTML,'Expenses List')}
+function printSavings(){openPrint('<h3>🏦 Savings List</h3>'+$('listSave').innerHTML,'Savings List')}
+async function openInSafari(){
+try{localStorage.budgetPrint=$('printContent').innerHTML}catch(e){}
+let url=location.href.split('?')[0]+'?print=1&v=21';
+try{
+if(navigator.share){
+await navigator.share({title:'My Personal Budget - Print',text:'Open this link in Safari to Print',url:url});
+return}
+}catch(e){}
+try{await navigator.clipboard.writeText(url)}catch(e){}
+alert('Link copied!\n\n1. Close this Homepage app\n2. Open Safari app\n3. Paste link in address bar\n4. Login admin / 1234\n5. Your print preview will open, tap Print')}
+async function sharePrint(){
+let content=$('printContent').innerHTML;
+let full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>My Personal Budget</title><style>body{font-family:Arial;margin:20px;color:#241b3a}.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}.red,.item button{display:none!important}</style></head><body>'+content+'</body></html>';
+let file=new File([full],'My-Personal-Budget.html',{type:'text/html'});
+try{
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:'My Personal Budget',text:'My Personal Budget Report'});
+return}
+if(navigator.share){await navigator.share({title:'My Personal Budget',text:content.replace(/<[^>]+>/g,' ')});
+return}
+}catch(e){}
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='My-Personal-Budget.html';a.click();
+alert('File downloaded. Open it in Safari, then Share > Print > Save as PDF')}
 function renderAll(){fillSelect('inType',db.incomeTypes,'💰');fillSelect('exType',db.expenseTypes,'🧾');
 fillSelect('saveType',db.savingTypes,'🏦');kidToggle();
 ['inDate','exDate','saveDate'].forEach(id=>{if(!$(id).value)$(id).value=todayISO()});
@@ -276,4 +324,9 @@ function exportCSV(){let m=$('repMonth').value||thisMonth(),rows=['Type,Category
 list.filter(x=>x.month===m).forEach(x=>rows.push([t,x.type,x.name,x.kid||'',x.amt,x.date].join(','))));
 download('budget-'+m+'.csv',rows.join('\n'))}
 function backup(){download('budget-backup.json',JSON.stringify(db,null,2))}
+/* Auto show print when opened from Homepage -> Safari */
+try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.budgetPrint){
+$('printContent').innerHTML=localStorage.budgetPrint;
+$('mainWrap').style.display='none';$('printArea').classList.add('show');
+setTimeout(function(){window.print()},800)}}catch(e){}
 </script></body></html>
