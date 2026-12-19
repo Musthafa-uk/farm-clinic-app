@@ -33,8 +33,20 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 .iconPick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .iconPick button{background:#f3faf3;color:#111;padding:10px 2px;font-size:22px;border:1px solid #e1f0e1}
 .iconPick button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
-#printArea{display:none}
-</style></head><body><main class="wrap">
+#printArea{display:none;background:#fff;min-height:100vh;padding:16px 16px 110px}
+#printArea.show{display:block}
+#printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #1d9d4e}
+@media print{
+body{background:#fff!important}
+body>*{display:none!important}
+#printArea{display:block!important;position:static!important}
+#printBar,#printArea .mini,#printArea .red,#printArea .item button{display:none!important}
+#printArea .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+#printArea .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#printArea .stat{border:1px solid #d8ecdd;border-radius:16px;padding:16px}
+#printArea .num{font-size:22px;font-weight:bold}
+}
+</style></head><body><main class="wrap" id="mainWrap">
 
 <section id="login" class="card">
 <div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>🌱 Green Layer Farm Pro</h2>
@@ -173,7 +185,11 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button onclick="printReport()">🖨 Print This Report / PDF</button>
 <button class="blue" onclick="exportCSV()">⬇ Export Sales CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup</button></div></section>
-</div></main><div id="printArea"></div>
+</div></main>
+<div id="printArea"><div id="printBar">
+<button onclick="window.print()">🖨 Print / Save PDF</button>
+<button class="dark" onclick="closePrint()">← Back</button>
+</div><div id="printContent"></div></div>
 <button id="fab" class="hidden" onclick="show('sales')">+</button>
 <nav id="nav" class="hidden">
 <button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
@@ -212,29 +228,21 @@ CATS.push(n);db.cats=CATS;
 ['stType','saleCat','buyCat'].forEach(id=>{let s=$(id);if(!s)return;
 let o=document.createElement('option');o.textContent=n;o.value=n;s.appendChild(o)});
 $('newCat').value='';$('stType').value=n;autoIcon();save();alert('✅ '+n+' added')}
-/* PRINT / PDF - opens clean print page, works on phone */
-function openPrint(html,title){let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
-+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'
-+'<style>body{font-family:Arial;margin:18px;color:#17324f}button{width:100%;padding:16px;background:#1d9d4e;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
-+'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}'
-+'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #d8ecdd;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}.small{color:#71879a}'
-+'.icon{width:44px;height:44px;border-radius:12px;background:#e7f5eb;display:grid;place-items:center;font-size:24px;float:left;margin-right:10px}'
-+'table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}'
-+'.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700}'
-+'.stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}'
-+'.mini,.red,.item button,button.mini,button.red{display:none!important}'
-+'@media print{button#printBtn{display:none!important}body{margin:0}}</style></head><body>'
-+'<button id="printBtn" onclick="window.print()">🖨 Print / Save PDF</button>'+html
-+'<scr'+'ipt>setTimeout(function(){window.print()},700)</scr'+'ipt></body></html>';
-let url=URL.createObjectURL(new Blob([page],{type:'text/html'})),w=window.open(url,'_blank');
-if(!w){let a=document.createElement('a');a.href=url;a.download=title.replace(/[^a-z0-9]+/gi,'-')+'.html';a.click();
-alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
-function printReport(){openPrint('<h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas<br>Report: '+esc(rTab)+' | Month: '+esc($('repMonth').value||thisMonth())+'</p>'+$('report').innerHTML,'farm-report-'+rTab+'-'+($('repMonth').value||thisMonth()))}
+/* PRINT PREVIEW - WORKS IN SAFARI + HOMEPAGE (Add to Home Screen) */
+function doPrint(html){renderAll();
+$('printContent').innerHTML=html;
+$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';
+$('printArea').classList.add('show');window.scrollTo(0,0)}
+function closePrint(){$('printArea').classList.remove('show');
+$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';
+window.scrollTo(0,0)}
+function openPrint(html,title){doPrint('<div style="padding:4px;font-family:Arial;color:#17324f"><h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas<br>'+esc(title)+' | '+esc(today())+'</p>'+html+'</div>')}
+function printReport(){renderReports();openPrint($('report').innerHTML,'Report: '+rTab+' | Month: '+($('repMonth').value||thisMonth()))}
 function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;
-openPrint(invoiceHTML(x),'farm-invoice-'+invNo(x))}
-function printStock(){openPrint('<h2>🌱 Green Layer Farm - Stock List</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'farm-stock-list')}
-function printCustomers(){openPrint('<h2>🌱 Green Layer Farm - Customers</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>👥 Customers</h3>'+$('listCustomers').innerHTML,'farm-customers')}
-function printExpenses(){openPrint('<h2>🌱 Green Layer Farm - Expenses</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'farm-expenses')}
+doPrint('<div style="padding:4px;font-family:Arial;color:#17324f">'+invoiceHTML(x)+'</div>')}
+function printStock(){openPrint('<h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'Stock List')}
+function printCustomers(){openPrint('<h3>👥 Customers</h3>'+$('listCustomers').innerHTML,'Customers')}
+function printExpenses(){openPrint('<h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'Expenses')}
 let def={sales:[],customers:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',note:''}],
 stock:[{id:4,name:'Banana',type:'Fruits',qty:50,unit:'bunches',price:80,cost:45,icon:'🍌'},
 {id:5,name:'Tomato',type:'Vegetables',qty:30,unit:'kg',price:90,cost:55,icon:'🍅'},
@@ -255,7 +263,8 @@ function save(){localStorage.farmPro2=JSON.stringify(db);renderAll();if(openDeta
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){['home','sales','stock','customers','more','exp','reports','billing']
+function show(id){closePrint();
+['home','sales','stock','customers','more','exp','reports','billing']
 .forEach(x=>$(x).classList.toggle('hidden',x!==id));
 ['home','exp','sales','stock','more'].forEach(x=>$('t-'+x).classList.toggle('active',
 x===id||(x==='more'&&['customers','reports','billing'].includes(id))));renderAll()}
