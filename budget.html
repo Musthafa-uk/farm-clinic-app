@@ -1,332 +1,52 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Personal Budget</title><meta name="theme-color" content="#7c3aed">
-<style>
-:root{--main:#7c3aed;--dark:#5b21b6;--bg:#f7f5ff;--text:#241b3a;--muted:#7a7390;--line:#e3dcf5;--green:#1d9d4e;--red:#e74c3c}
-*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
-.wrap{padding:16px 16px 110px;max-width:900px;margin:auto}h2{margin:4px 0}.small{color:var(--muted);font-size:14px}
-.card,.stat{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #7c3aed14}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:22px;font-weight:800;margin-top:6px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-input,select,button{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
-button{background:var(--main);color:#fff;border:0;font-weight:700;cursor:pointer}
-.tiles button{background:#f0eaff;color:var(--dark);padding:14px 2px;font-size:13px}.tiles button.active{background:var(--dark);color:#fff}
-.dark{background:var(--dark)}.green{background:var(--green)}
-.chips{display:flex;gap:8px;overflow:auto;padding:4px 0}.chips button{width:auto;padding:9px 16px;border-radius:25px;background:#fff;color:var(--dark);border:1px solid #d6c8f5;white-space:nowrap}
-.chips button.active{background:var(--dark);color:#fff}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f0edf9;padding:14px 0}
-.icon{width:48px;height:48px;border-radius:14px;background:#f0eaff;display:grid;place-items:center;font-size:25px;float:left;margin-right:12px}
-.red{background:var(--red);width:auto;padding:7px 11px}.mini{width:auto;padding:8px 12px;font-size:14px}
-.hidden{display:none}.brand{display:flex;align-items:center;gap:12px}
-.logo{width:64px;height:64px;object-fit:contain;border-radius:16px}.logoSm{width:48px;height:48px;object-fit:contain;border-radius:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:0 -3px 18px #0002;z-index:5}
-nav button{background:none;color:#667;margin:0;font-size:11px;padding:10px 2px}nav button.active{background:#f0eaff;color:var(--dark)}
-#fab{position:fixed;right:20px;bottom:92px;width:62px;height:62px;border-radius:50%;font-size:34px;z-index:6;box-shadow:0 8px 20px #7c3aed55}
-.bar{height:14px;background:#eee7ff;border-radius:20px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:var(--green)}
-#printArea{display:none;background:#fff;min-height:100vh;padding:16px 16px 110px}
-#printArea.show{display:block}
-#printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #7c3aed}
-@media print{
-body{background:#fff!important}
-body>*{display:none!important}
-#printArea{display:block!important;position:static!important}
-#printBar,#printArea .red,#printArea .item button{display:none!important}
-#printArea .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
-#printArea .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#printArea .stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}
-#printArea .num{font-size:22px;font-weight:bold}
-}
-</style></head><body><main class="wrap" id="mainWrap">
-
-<section id="login" class="card">
-<div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>💰 My Personal Budget</h2>
-<div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
-<p class="small">Welcome back, Admin</p>
-<label>Username<input id="user" value="admin"></label>
-<label>Password<input id="pass" type="password" placeholder="1234"></label>
-<button class="dark" onclick="doLogin()">Login</button></section>
-
-<div id="app" class="hidden">
-<section id="home">
-<div class="brand"><img class="logoSm" src="logo.png" alt="Logo">
-<div style="flex:1"><h2>💰 My Personal Budget</h2><div class="small">Musthafa | R. Kinolhas</div></div>
-<button class="mini" onclick="show('reports')">📊</button></div>
-<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
-<input type="search" placeholder="🔍 Search salary, farm, clinic, BML, kids..." oninput="globalSearch(this.value)">
-<div class="grid">
-<div class="stat">💰 Income (Month)<div class="num" id="dIncome"></div></div>
-<div class="stat">🧾 Expenses (Month)<div class="num" id="dExp"></div></div>
-<div class="stat">🏦 Balance<div class="num" id="dBalance"></div></div>
-<div class="stat">🏦 Savings (Total)<div class="num" id="dSave"></div></div></div>
-<div class="card"><h3>🏦 Savings This Month</h3><div class="bar"><div id="saveBar" style="width:0%"></div></div>
-<div class="small" id="saveText"></div></div>
-<div class="card"><h3>Quick Actions</h3><p class="small">Tap button, details open under it</p>
-<div class="tiles">
-<button data-detail="income" onclick="toggleDetail('income',this)">💰<br>Income</button>
-<button data-detail="expenses" onclick="toggleDetail('expenses',this)">🧾<br>Expenses</button>
-<button data-detail="savings" onclick="toggleDetail('savings',this)">🏦<br>Savings</button>
-<button data-detail="reports" onclick="toggleDetail('reports',this)">📊<br>Report</button>
-</div><div id="detailBox"></div></div>
-<div class="card"><h3>📈 Income vs Expenses</h3><div id="chart"></div></div>
-<div class="card"><h3>🕐 Recent Entries</h3><div id="recent"></div></div></section>
-
-<section id="income" class="hidden"><h2>💰 Income</h2>
-<div class="card"><h3>➕ Add Income</h3>
-<label class="small">Category dropdown</label><select id="inType"></select>
-<input id="newIncome" placeholder="➕ New Income e.g. Rental Income">
-<button class="dark" onclick="addCategory('incomeTypes','newIncome','inType')">➕ Add New Income</button>
-<input id="inName" placeholder="Name / Note e.g. December salary">
-<input id="inAmt" type="number" placeholder="Amount MVR">
-<label class="small">📅 Date</label><input id="inDate" type="date">
-<button class="green" onclick="addIncome()">➕ Save Income</button></div>
-<button onclick="printIncome()">🖨 Print Income / PDF</button>
-<input type="search" placeholder="🔍 Search income..." oninput="renderIncome(this.value)">
-<div class="chips" id="incomeChips"></div>
-<div class="card"><h3>💰 Income List</h3><div id="listIncome"></div></div></section>
-
-<section id="expenses" class="hidden"><h2>🧾 Expenses</h2>
-<div class="card"><h3>➕ Add Expense</h3>
-<label class="small">Category dropdown</label><select id="exType"></select>
-<input id="newExpense" placeholder="➕ New Expense e.g. School Fees">
-<button class="dark" onclick="addCategory('expenseTypes','newExpense','exType')">➕ Add New Expense</button>
-<input id="exName" placeholder="Name / Note e.g. Fenaka bill">
-<input id="exAmt" type="number" placeholder="Amount MVR">
-<label class="small">📅 Date</label><input id="exDate" type="date">
-<button onclick="addExpense()">➕ Save Expense</button></div>
-<button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
-<input type="search" placeholder="🔍 Search expenses..." oninput="renderExpenses(this.value)">
-<div class="chips" id="expChips"></div>
-<div class="card"><h3>🧾 Expense List</h3><div id="listExp"></div></div></section>
-
-<section id="savings" class="hidden"><h2>🏦 Savings</h2>
-<div class="grid" id="saveCards"></div>
-<div class="card"><h3>➕ Add Saving</h3>
-<label class="small">Saving dropdown</label>
-<select id="saveType" onchange="kidToggle()"></select>
-<input id="newSaving" placeholder="➕ New Saving e.g. Hajj Saving">
-<button class="dark" onclick="addCategory('savingTypes','newSaving','saveType')">➕ Add New Saving</button>
-<input id="kidName" placeholder="👧👦 Kid Name e.g. Aisha" style="display:none">
-<input id="saveAmt" type="number" placeholder="Amount MVR">
-<input id="saveNote" placeholder="Note e.g. December saving">
-<label class="small">📅 Date</label><input id="saveDate" type="date">
-<button class="green" onclick="addSaving()">➕ Save Saving</button></div>
-<button onclick="printSavings()">🖨 Print Savings / PDF</button>
-<input type="search" placeholder="🔍 Search BML, MIB, cash, kid name..." oninput="renderSavings(this.value)">
-<div class="chips" id="saveChips"></div>
-<div class="card"><h3>🏦 Savings List</h3><div id="listSave"></div></div></section>
-
-<section id="reports" class="hidden"><h2>📊 Monthly Report</h2><div class="card">
-<label><b>📅 Month</b><input id="repMonth" type="month" onchange="renderReports()"></label>
-<div class="chips">
-<button class="rf active" onclick="repTab('Summary',this)">🏦 Summary</button>
-<button class="rf" onclick="repTab('Income',this)">💰 Income</button>
-<button class="rf" onclick="repTab('Expenses',this)">🧾 Expenses</button>
-<button class="rf" onclick="repTab('Savings',this)">🏦 Savings</button></div>
-<div id="report"></div>
-<button onclick="printReport()">🖨 Print This Report / PDF</button>
-<button class="green" onclick="exportCSV()">⬇ Export CSV</button>
-<button class="dark" onclick="backup()">⬇ Backup</button></div></section>
-</div></main>
-<div id="printArea"><div id="printBar">
-<button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button>
-<button class="green" onclick="openInSafari()">🌐 Open in Safari - TAP THIS ON HOMEPAGE</button>
-<button class="green" onclick="sharePrint()">📤 Share / Save File</button>
-<button class="dark" onclick="closePrint()">← Back</button>
-<p class="small" style="text-align:center">Homepage blocks Print + Open. Tap Open in Safari → Share sheet → Open in Safari.</p>
-</div><div id="printContent"></div></div>
-<button id="fab" class="hidden" onclick="show('expenses')">+</button>
-<nav id="nav" class="hidden">
-<button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
-<button id="t-income" onclick="show('income')">💰<br>Income</button>
-<button id="t-expenses" onclick="show('expenses')">🧾<br>Expenses</button>
-<button id="t-savings" onclick="show('savings')">🏦<br>Savings</button>
-<button id="t-reports" onclick="show('reports')">📊<br>Report</button></nav>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budget</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#fff7ed}header{background:#ea580c;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center}header b{font-size:18px}.pill{background:#fff;color:#ea580c;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+nav{display:flex;gap:6px;padding:10px;overflow:auto;background:#fff;position:sticky;top:53px;z-index:8}nav button{border:1px solid #fed7aa;background:#fff7ed;padding:9px 13px;border-radius:20px;white-space:nowrap;font-weight:700}nav button.on{background:#ea580c;color:#fff}
+main{padding:12px;max-width:900px;margin:auto}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff7ed;border-radius:12px;padding:12px}.stat b{font-size:20px;display:block}
+input,select{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin:5px 0;font-size:15px}button.btn{background:#ea580c;color:#fff;border:0;padding:11px 14px;border-radius:10px;font-weight:700;width:100%;margin-top:6px}button.btn2{background:#111;color:#fff;border:0;padding:9px;border-radius:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}.muted{color:#666;font-size:12px}
+</style></head><body>
+<header><b>💰 Family Budget</b><span class="pill" id="cloud">☁️ Checking...</span></header>
+<nav id="nav"></nav><main id="main"></main>
 <script>
-"use strict";
-const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const thisMonth=()=>new Date().toISOString().slice(0,7),todayISO=()=>new Date().toISOString().slice(0,10);
-const icons={Salary:'🏢','Farm Income':'🌾','Clinic Income':'🏥','Other Income':'💵',
-Electricity:'⚡',Water:'🚰','Mobile Phone':'📱',Internet:'🌐','Wife Salary':'👩',Transport:'🚤',
-Foods:'🍽️',Shops:'🛒',Coffee:'☕',Donations:'❤️','Farm Expenses':'🚜','Clinic Expenses':'🩺',Other:'📦',
-'Bank Saving (BML)':'🏦','Bank Saving (MIB)':'🏛️','Cash Saving':'💵','Kids Saving':'👧👦',
-'Hajj Saving':'🕋','Travel Saving':'✈️','Emergency Saving':'🚨','House Saving':'🏠','Vehicle Saving':'🚗'};
-const icon=(c,f='📦')=>icons[c]||f;
-let def={income:[],expenses:[],savings:[],
-incomeTypes:['Salary','Farm Income','Clinic Income','Other Income'],
-expenseTypes:['Electricity','Water','Mobile Phone','Internet','Wife Salary','Transport','Foods','Shops','Coffee','Donations','Farm Expenses','Clinic Expenses','Other'],
-savingTypes:['Bank Saving (BML)','Bank Saving (MIB)','Cash Saving','Kids Saving']},db;
-try{db={...def,...JSON.parse(localStorage.budgetPro1||'{}')}}catch{db=def}
-['income','expenses','savings','incomeTypes','expenseTypes','savingTypes'].forEach(k=>db[k]=db[k]||def[k]);
-let inFilter='All',exFilter='All',saveFilter='All',rTab='Summary',openDetail='';
-function save(){localStorage.budgetPro1=JSON.stringify(db);renderAll();
-if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
-function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
-$('login').classList.add('hidden');$('app').classList.remove('hidden');
-$('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){closePrint();
-['home','income','expenses','savings','reports'].forEach(x=>{
-$(x).classList.toggle('hidden',x!==id);$('t-'+x).classList.toggle('active',x===id)});renderAll()}
-function globalSearch(q){if(q.length<2)return;q=q.toLowerCase();
-if(db.savings.some(x=>(x.type+x.name+(x.kid||'')).toLowerCase().includes(q))){show('savings');renderSavings(q)}
-else if(db.income.some(x=>(x.name+x.type).toLowerCase().includes(q))){show('income');renderIncome(q)}
-else{show('expenses');renderExpenses(q)}}
-function fillSelect(id,list,f){let cur=$(id).value;
-$(id).innerHTML=list.map(c=>`<option value="${esc(c)}">${icon(c,f)} ${esc(c)}</option>`).join('');
-if(list.includes(cur))$(id).value=cur}
-function addCategory(list,input,select){let n=$(input).value.trim();
-if(!n)return alert('Enter name');
-if(db[list].some(x=>x.toLowerCase()===n.toLowerCase()))return alert('Already exists');
-db[list].push(n);$(input).value='';save();$(select).value=n;kidToggle();alert('✅ '+n+' added')}
-function kidToggle(){$('kidName').style.display=$('saveType').value==='Kids Saving'?'block':'none'}
-const sum=(list,m)=>list.filter(x=>!m||x.month===m).reduce((a,x)=>a+ +x.amt,0);
-function catRow(c,list,f){return `<div class="item"><div><span class="icon">${icon(c,f)}</span><b>${icon(c,f)} ${esc(c)}</b><br>
-<span class="small">${list.length} entries</span></div><b>${M(sum(list))}</b></div>`}
-function entryRow(kind,x){let f=kind==='income'?'💰':kind==='savings'?'🏦':'🧾';
-return `<div class="item"><div><span class="icon">${icon(x.type,f)}</span><b>${esc(x.name||x.type)}${x.kid?' - '+esc(x.kid):''}</b><br>
-<span class="small">${icon(x.type,f)} ${esc(x.type)}${x.kid?' | 👧👦 '+esc(x.kid):''} | 📅 ${esc(x.date)}</span></div>
-<div style="text-align:right"><b style="color:${kind==='expenses'?'#c0392b':'#178544'}">${kind==='expenses'?'-':'+'} ${M(x.amt)}</b><br>
-<button class="red" onclick="del('${kind}',${x.id})">🗑 Delete</button></div></div>`}
-function toggleDetail(type,btn){document.querySelectorAll('[data-detail]').forEach(b=>b.classList.remove('active'));
-if(openDetail===type){openDetail='';$('detailBox').innerHTML='';return}
-openDetail=type;(btn||document.querySelector(`[data-detail="${type}"]`))?.classList.add('active');
-let m=thisMonth(),html='',title='';
-if(type==='income'){title='💰 Income This Month';
-html=db.incomeTypes.map(c=>catRow(c,db.income.filter(x=>x.month===m&&x.type===c),'💰')).join('')}
-else if(type==='expenses'){title='🧾 Expenses This Month';
-html=db.expenseTypes.map(c=>catRow(c,db.expenses.filter(x=>x.month===m&&x.type===c),'🧾')).join('')}
-else if(type==='savings'){title='🏦 Savings Total';
-html=db.savingTypes.map(c=>catRow(c,db.savings.filter(x=>x.type===c),'🏦')).join('')+
-`<div class="item"><span>🏦 Total Savings</span><b>${M(sum(db.savings))}</b></div>`}
-else{title='📊 Monthly Report';let inc=sum(db.income,m),exp=sum(db.expenses,m),sav=sum(db.savings,m);
-html=`<div class="item"><span>💰 Income</span><b>${M(inc)}</b></div>
-<div class="item"><span>🧾 Expenses</span><b>${M(exp)}</b></div>
-<div class="item"><span>🏦 Savings Added</span><b>${M(sav)}</b></div>
-<div class="item"><span>💵 Remaining</span><b>${M(inc-exp-sav)}</b></div>`}
-$('detailBox').innerHTML=`<div class="card" style="background:#faf8ff"><h3>${title}</h3>${html}
-<button onclick="toggleDetail('${type}')">Close</button>
-<button class="green" onclick="show('${type}')">Open Full Page</button></div>`}
-function addIncome(){if(!+$('inAmt').value)return alert('Enter amount');let d=$('inDate').value||todayISO();
-db.income.unshift({id:Date.now(),type:$('inType').value,name:$('inName').value||$('inType').value,amt:+$('inAmt').value,date:d,month:d.slice(0,7)});
-$('inName').value='';$('inAmt').value='';save();alert('💰 Income saved ✅')}
-function addExpense(){if(!+$('exAmt').value)return alert('Enter amount');let d=$('exDate').value||todayISO();
-db.expenses.unshift({id:Date.now(),type:$('exType').value,name:$('exName').value||$('exType').value,amt:+$('exAmt').value,date:d,month:d.slice(0,7)});
-$('exName').value='';$('exAmt').value='';save();alert('🧾 Expense saved ✅')}
-function addSaving(){if(!+$('saveAmt').value)return alert('Enter amount');
-if($('saveType').value==='Kids Saving'&&!$('kidName').value.trim())return alert('Enter kid name');
-let d=$('saveDate').value||todayISO();
-db.savings.unshift({id:Date.now(),type:$('saveType').value,kid:$('saveType').value==='Kids Saving'?$('kidName').value.trim():'',
-name:$('saveNote').value||$('saveType').value,amt:+$('saveAmt').value,date:d,month:d.slice(0,7)});
-$('saveAmt').value='';$('saveNote').value='';save();alert('🏦 Saving saved ✅')}
-function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
-function chips(id,list,cur,fn,f){$(id).innerHTML=['All',...list].map(c=>
-`<button class="${cur===c?'active':''}" onclick="${fn}='${esc(c)}';renderAll()">${c==='All'?f:icon(c,f)} ${esc(c)}</button>`).join('')}
-function renderIncome(q=''){chips('incomeChips',db.incomeTypes,inFilter,'inFilter','💰');
-$('listIncome').innerHTML=db.income.filter(x=>(inFilter==='All'||x.type===inFilter)&&(x.name+x.type).toLowerCase().includes(q.toLowerCase()))
-.map(x=>entryRow('income',x)).join('')||'No income yet'}
-function renderExpenses(q=''){chips('expChips',db.expenseTypes,exFilter,'exFilter','🧾');
-$('listExp').innerHTML=db.expenses.filter(x=>(exFilter==='All'||x.type===exFilter)&&(x.name+x.type).toLowerCase().includes(q.toLowerCase()))
-.map(x=>entryRow('expenses',x)).join('')||'No expenses yet'}
-function renderSavings(q=''){chips('saveChips',db.savingTypes,saveFilter,'saveFilter','🏦');
-$('saveCards').innerHTML=db.savingTypes.map(c=>`<div class="stat">${icon(c,'🏦')} ${esc(c)}
-<div class="num">${M(sum(db.savings.filter(x=>x.type===c)))}</div></div>`).join('')+
-`<div class="stat">🏦 Total Savings<div class="num">${M(sum(db.savings))}</div></div>`;
-$('listSave').innerHTML=db.savings.filter(x=>(saveFilter==='All'||x.type===saveFilter)&&
-(x.name+x.type+(x.kid||'')).toLowerCase().includes(q.toLowerCase()))
-.map(x=>entryRow('savings',x)).join('')||'No savings yet'}
-function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
-function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();
-let m=$('repMonth').value,mi=db.income.filter(x=>x.month===m),me=db.expenses.filter(x=>x.month===m),
-ms=db.savings.filter(x=>x.month===m),inc=sum(mi),exp=sum(me),sav=sum(ms);
-if(rTab==='Summary')$('report').innerHTML=`<h3>🏦 Summary Report: ${m}</h3><div class="grid">
-<div class="stat">💰 Income<div class="num">${M(inc)}</div></div>
-<div class="stat">🧾 Expenses<div class="num">${M(exp)}</div></div>
-<div class="stat">🏦 Savings Added<div class="num">${M(sav)}</div></div>
-<div class="stat">💵 Remaining<div class="num">${M(inc-exp-sav)}</div></div></div>
-<h3>💰 Income Summary</h3>`+db.incomeTypes.map(c=>catRow(c,mi.filter(x=>x.type===c),'💰')).join('')+
-`<h3>🧾 Expenses Summary</h3>`+db.expenseTypes.map(c=>catRow(c,me.filter(x=>x.type===c),'🧾')).join('')+
-`<h3>🏦 Savings Summary</h3>`+db.savingTypes.map(c=>catRow(c,ms.filter(x=>x.type===c),'🏦')).join('');
-else if(rTab==='Income')$('report').innerHTML=`<h3>💰 Income Report: ${m}</h3>
-<div class="stat">💰 Total Income<div class="num">${M(inc)}</div></div><h3>By Category</h3>`+
-db.incomeTypes.map(c=>catRow(c,mi.filter(x=>x.type===c),'💰')).join('')+
-`<h3>💰 Income List</h3>`+(mi.map(x=>entryRow('income',x)).join('')||'No income this month');
-else if(rTab==='Expenses')$('report').innerHTML=`<h3>🧾 Expenses Report: ${m}</h3>
-<div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div><h3>By Category</h3>`+
-db.expenseTypes.map(c=>catRow(c,me.filter(x=>x.type===c),'🧾')).join('')+
-`<h3>🧾 Expense List</h3>`+(me.map(x=>entryRow('expenses',x)).join('')||'No expenses this month');
-else $('report').innerHTML=`<h3>🏦 Savings Report: ${m}</h3><div class="grid">
-<div class="stat">🏦 Added This Month<div class="num">${M(sav)}</div></div>
-<div class="stat">🏦 Total Savings<div class="num">${M(sum(db.savings))}</div></div></div>
-<h3>By Saving</h3>`+db.savingTypes.map(c=>catRow(c,ms.filter(x=>x.type===c),'🏦')).join('')+
-`<h3>🏦 Savings List</h3>`+(ms.map(x=>entryRow('savings',x)).join('')||'No savings this month')}
-/* PRINT - SAFARI + HOMEPAGE */
-function doRealPrint(){try{window.print()}catch(e){openInSafari()}}
-function doPrint(html){try{localStorage.budgetPrint=html}catch(e){}
-$('printContent').innerHTML=html;
-$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';
-$('printArea').classList.add('show');window.scrollTo(0,0)}
-function closePrint(){$('printArea').classList.remove('show');
-$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';
-window.scrollTo(0,0)}
-function openPrint(html,title){doPrint('<div style="padding:4px;font-family:Arial;color:#241b3a"><h2>💰 My Personal Budget</h2><p>Musthafa | 7820784 | R. Kinolhas<br>'+esc(title)+' | '+esc(todayISO())+'</p>'+html+'</div>')}
-function printReport(){renderReports();openPrint($('report').innerHTML,'Report: '+rTab+' | Month: '+($('repMonth').value||thisMonth()))}
-function printIncome(){openPrint('<h3>💰 Income List</h3>'+$('listIncome').innerHTML,'Income List')}
-function printExpenses(){openPrint('<h3>🧾 Expenses List</h3>'+$('listExp').innerHTML,'Expenses List')}
-function printSavings(){openPrint('<h3>🏦 Savings List</h3>'+$('listSave').innerHTML,'Savings List')}
-async function openInSafari(){
-try{localStorage.budgetPrint=$('printContent').innerHTML}catch(e){}
-let url=location.href.split('?')[0]+'?print=1&v=21';
-try{
-if(navigator.share){
-await navigator.share({title:'My Personal Budget - Print',text:'Open this link in Safari to Print',url:url});
-return}
-}catch(e){}
-try{await navigator.clipboard.writeText(url)}catch(e){}
-alert('Link copied!\n\n1. Close this Homepage app\n2. Open Safari app\n3. Paste link in address bar\n4. Login admin / 1234\n5. Your print preview will open, tap Print')}
-async function sharePrint(){
-let content=$('printContent').innerHTML;
-let full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>My Personal Budget</title><style>body{font-family:Arial;margin:20px;color:#241b3a}.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}.red,.item button{display:none!important}</style></head><body>'+content+'</body></html>';
-let file=new File([full],'My-Personal-Budget.html',{type:'text/html'});
-try{
-if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-await navigator.share({files:[file],title:'My Personal Budget',text:'My Personal Budget Report'});
-return}
-if(navigator.share){await navigator.share({title:'My Personal Budget',text:content.replace(/<[^>]+>/g,' ')});
-return}
-}catch(e){}
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='My-Personal-Budget.html';a.click();
-alert('File downloaded. Open it in Safari, then Share > Print > Save as PDF')}
-function renderAll(){fillSelect('inType',db.incomeTypes,'💰');fillSelect('exType',db.expenseTypes,'🧾');
-fillSelect('saveType',db.savingTypes,'🏦');kidToggle();
-['inDate','exDate','saveDate'].forEach(id=>{if(!$(id).value)$(id).value=todayISO()});
-renderIncome();renderExpenses();renderSavings();renderReports();
-let m=thisMonth(),inc=sum(db.income,m),exp=sum(db.expenses,m),sav=sum(db.savings,m),
-pct=inc?Math.max(0,Math.min(100,Math.round(sav/inc*100))):0;
-$('dIncome').textContent=M(inc);$('dExp').textContent=M(exp);
-$('dBalance').textContent=M(inc-exp-sav);$('dSave').textContent=M(sum(db.savings));
-$('saveBar').style.width=pct+'%';
-$('saveText').textContent='🏦 Saved '+M(sav)+' this month ('+pct+'% of income)';
-let all=[...db.income.map(x=>({...x,kind:'income'})),...db.expenses.map(x=>({...x,kind:'expenses'})),
-...db.savings.map(x=>({...x,kind:'savings'}))].sort((a,b)=>b.id-a.id).slice(0,6);
-$('recent').innerHTML=all.map(x=>entryRow(x.kind,x)).join('')||'No entries yet';
-let months=[...new Set([...db.income,...db.expenses].map(x=>x.month))].sort().slice(-6);
-if(!months.length)months=[m];
-let max=Math.max(1,...months.flatMap(mm=>[sum(db.income,mm),sum(db.expenses,mm)]));
-$('chart').innerHTML=months.map(mm=>`<div class="item"><div><b>📅 ${mm}</b><br>
-<span class="small">💰 ${M(sum(db.income,mm))} | 🧾 ${M(sum(db.expenses,mm))}</span>
-<div class="bar" style="width:180px"><div style="width:${sum(db.income,mm)/max*100}%"></div></div>
-<div class="bar" style="width:180px"><div style="width:${sum(db.expenses,mm)/max*100}%;background:#e74c3c"></div></div></div>
-<b>${M(sum(db.income,mm)-sum(db.expenses,mm))}</b></div>`).join('')}
-function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
-function exportCSV(){let m=$('repMonth').value||thisMonth(),rows=['Type,Category,Name,Kid,Amount,Date'];
-[['Income',db.income],['Expense',db.expenses],['Saving',db.savings]].forEach(([t,list])=>
-list.filter(x=>x.month===m).forEach(x=>rows.push([t,x.type,x.name,x.kid||'',x.amt,x.date].join(','))));
-download('budget-'+m+'.csv',rows.join('\n'))}
-function backup(){download('budget-backup.json',JSON.stringify(db,null,2))}
-/* Auto show print when opened from Homepage -> Safari */
-try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.budgetPrint){
-$('printContent').innerHTML=localStorage.budgetPrint;
-$('mainWrap').style.display='none';$('printArea').classList.add('show');
-setTimeout(function(){window.print()},800)}}catch(e){}
+const SB_URL="https://vtoqttzuwhnsouqazicv.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3F0dHp1d2huc291cWF6aWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTI0NTcsImV4cCI6MjExMzI2ODQ1N30.LdbOQZlwnQvWhSS5HhB2oWu9YIbwSv20UUw9GjwMWuM";
+const H={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"};
+let D=JSON.parse(localStorage.getItem("budget_v1")||'{"income":[],"expenses":[],"savings":[],"cats":{"income":["Salary","Farm Income","Clinic Income","Other Income"],"expense":["Electricity","Water","Mobile Phone","Internet","Wife Salary","Transport","Foods","Shops","Coffee","Donations","Farm Expenses","Clinic Expenses","Other"],"saving":["Bank Saving (BML)","Bank Saving (MIB)","Cash Saving","Kids Saving"]}}');
+let tab="Dashboard";
+function save(){localStorage.setItem("budget_v1",JSON.stringify(D)); render();}
+function esc(s){return String(s??"").replace(/</g,"&lt;")} function money(n){return "MVR "+Number(n||0).toLocaleString()}
+function today(){return new Date().toISOString().slice(0,10)} function monthNow(){return new Date().toISOString().slice(0,7)}
+async function push(t,row){try{let r=await fetch(SB_URL+"/rest/v1/"+t,{method:"POST",headers:H,body:JSON.stringify(row)});return r.ok}catch(e){return false}}
+function render(){
+ let tabs=["Dashboard","Income","Expenses","Savings","Categories","More"];
+ document.getElementById("nav").innerHTML=tabs.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join("");
+ let M=document.getElementById("main"), m=monthNow();
+ let inc=D.income.filter(x=>x.month===m).reduce((a,x)=>a+Number(x.amt||0),0);
+ let exp=D.expenses.filter(x=>x.month===m).reduce((a,x)=>a+Number(x.amt||0),0);
+ let sav=D.savings.filter(x=>x.month===m).reduce((a,x)=>a+Number(x.amt||0),0);
+ let totalSav=D.savings.reduce((a,x)=>a+Number(x.amt||0),0);
+ if(tab==="Dashboard") M.innerHTML=`<div class="grid"><div class="stat"><small>This Month Income</small><b>${money(inc)}</b></div><div class="stat"><small>Expenses</small><b>${money(exp)}</b></div><div class="stat"><small>Savings This Month</small><b>${money(sav)}</b></div><div class="stat"><small>Balance</small><b>${money(inc-exp-sav)}</b></div><div class="stat"><small>Total Savings All Time</small><b>${money(totalSav)}</b></div><div class="stat"><small>Entries</small><b>${D.income.length+D.expenses.length+D.savings.length}</b></div></div>
+ <div class="card"><b>Income by Type (This Month)</b>${D.cats.income.map(c=>{let v=D.income.filter(x=>x.month===m&&x.type===c).reduce((a,x)=>a+Number(x.amt),0); return v?`<div class="item"><span>${esc(c)}</span><b>${money(v)}</b></div>`:""}).join("")||"<p class='muted'>No income</p>"}</div>
+ <div class="card"><b>Expenses by Type (This Month)</b>${D.cats.expense.map(c=>{let v=D.expenses.filter(x=>x.month===m&&x.type===c).reduce((a,x)=>a+Number(x.amt),0); return v?`<div class="item"><span>${esc(c)}</span><b>${money(v)}</b></div>`:""}).join("")||"<p class='muted'>No expenses</p>"}</div>
+ <div class="card"><b>Savings by Type (All Time)</b>${D.cats.saving.map(c=>{let v=D.savings.filter(x=>x.type===c).reduce((a,x)=>a+Number(x.amt),0); return `<div class="item"><span>${esc(c)}</span><b>${money(v)}</b></div>`}).join("")}</div>`;
+ if(tab==="Income") M.innerHTML=entryForm("income","Income");
+ if(tab==="Expenses") M.innerHTML=entryForm("expense","Expense");
+ if(tab==="Savings") M.innerHTML=entryForm("saving","Saving");
+ if(tab==="Categories") M.innerHTML=`<div class="card"><b>Categories</b>${["income","expense","saving"].map(k=>`<p><b>${k}</b><br>${D.cats[k].join(", ")}</p><div class="row"><input id="cat_${k}" placeholder="New ${k} category"><button class="btn2" onclick="addCat('${k}')">Add</button></div>`).join("")}</div>`;
+ if(tab==="More") M.innerHTML=`<div class="card"><b>Cloud Sync - green-layer</b><button class="btn" onclick="uploadAll()">Upload All to Cloud Now</button><p class="muted">Tables: budget_income, budget_expenses, budget_savings, budget_categories</p></div>`;
+}
+function entryForm(kind,label){
+ let list = kind==="income"?D.income:kind==="expense"?D.expenses:D.savings;
+ let cats = kind==="income"?D.cats.income:kind==="expense"?D.cats.expense:D.cats.saving;
+ let kidField = kind==="saving"?`<input id="kid" placeholder="Kid Name (if Kids Saving)">`:"";
+ return `<div class="card"><b>Add ${label}</b><select id="f_type">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>${kidField}<input id="f_name" placeholder="Description"><input id="f_amt" type="number" placeholder="Amount"><input id="f_date" type="date" value="${today()}"><button class="btn" onclick="addEntry('${kind}')">Add ${label}</button></div>
+ <div class="card"><b>${label} List (${list.length})</b>${list.slice().reverse().map((x,i)=>`<div class="item"><span><b>${esc(x.type)}</b> - ${esc(x.name||'')} ${esc(x.kid||'')}<br><span class="muted">${esc(x.date)}</span></span><span><b>${money(x.amt)}</b> <button onclick="delEntry('${kind}',${list.length-1-i})">✕</button></span></div>`).join("")||"<p class='muted'>None</p>"}</div>`;
+}
+async function addEntry(kind){let d=document.getElementById("f_date").value||today(); let o={type:document.getElementById("f_type").value,kid:document.getElementById("kid")?document.getElementById("kid").value:"",name:document.getElementById("f_name").value,amt:Number(document.getElementById("f_amt").value||0),date:d,month:d.slice(0,7)}; if(kind==="income")D.income.push(o); if(kind==="expense")D.expenses.push(o); if(kind==="saving")D.savings.push(o); save(); let t=kind==="income"?"budget_income":kind==="expense"?"budget_expenses":"budget_savings"; let ok=await push(t,o); alert(ok?"Saved to Cloud ✅":"Saved locally"); }
+function delEntry(kind,idx){if(kind==="income")D.income.splice(idx,1); if(kind==="expense")D.expenses.splice(idx,1); if(kind==="saving")D.savings.splice(idx,1); save();}
+function addCat(k){let v=document.getElementById("cat_"+k).value.trim(); if(!v) return; D.cats[k].push(v); save();}
+async function uploadAll(){let c=0; for(let o of D.income) if(await push("budget_income",o))c++; for(let o of D.expenses) if(await push("budget_expenses",o))c++; for(let o of D.savings) if(await push("budget_savings",o))c++; alert("Uploaded "+c+" rows ✅");}
+render(); document.getElementById("cloud").textContent="☁️ Cloud Ready";
 </script></body></html>
