@@ -30,6 +30,9 @@ nav button{background:none;color:#667;margin:0;font-size:12px}nav button.active{
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}
 .stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}
 .alert{background:#fff3d6;border:1px solid #f0d48a;border-radius:16px;padding:14px;margin:10px 0}
+.iconPick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.iconPick button{background:#f3faf3;color:#111;padding:10px 2px;font-size:22px;border:1px solid #e1f0e1}
+.iconPick button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
 @media print{body>*{display:none!important}#printArea{display:block!important}}#printArea{display:none}
 </style></head><body><main class="wrap">
 
@@ -115,9 +118,13 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="chips" id="stockChips"></div><div class="card"><div id="listStock"></div></div>
 <div class="card" id="stockForm"><h3 id="stockFormTitle">Add Product</h3>
 <label class="small">Category dropdown</label>
-<select id="stType"><option>Vegetables</option><option>Fruits</option><option>Plants</option><option>Seeds</option>
+<select id="stType" onchange="autoIcon()"><option>Vegetables</option><option>Fruits</option><option>Plants</option><option>Seeds</option>
 <option>Fertilizer</option><option>Eggs</option><option>Tools</option><option>Other</option></select>
-<input id="stName" placeholder="Name e.g. Banana">
+<input id="newCat" placeholder="➕ New Category e.g. Poultry / Livestock / Fish">
+<button class="dark" onclick="addCategory()">➕ Add New Category</button>
+<input id="stName" placeholder="Name e.g. Banana" oninput="autoIcon()">
+<label class="small">Choose Proper Icon</label><div class="iconPick" id="iconPick"></div>
+<div class="small">Selected: <b id="selIcon">🍅</b> <span id="selIconName">Tomato</span></div>
 <div class="grid"><input id="stQty" type="number" placeholder="Quantity">
 <select id="stUnit"><option>pcs</option><option>kg</option><option>bunches</option><option>packets</option>
 <option>boxes</option><option>bags</option><option>trays</option><option>plants</option></select></div>
@@ -177,25 +184,45 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
-const CATS=['Vegetables','Fruits','Plants','Seeds','Fertilizer','Eggs','Tools','Other'];
-const icons={Vegetables:'🥬',Fruits:'🍌',Plants:'🪴',Seeds:'🌱',Fertilizer:'🧪',Eggs:'🥚',Tools:'🛠',Other:'🌾'};
-const itemIcons={banana:'🍌',tomato:'🍅',cucumber:'🥒',chilli:'🌶️',chili:'🌶️',papaya:'🧡',mango:'🥭',
+let CATS=['Vegetables','Fruits','Plants','Seeds','Fertilizer','Eggs','Tools','Other'];
+const icons={Vegetables:'🥬',Fruits:'🍌',Plants:'🪴',Seeds:'🌱',Fertilizer:'🧪',Eggs:'🥚',Tools:'🛠',Other:'🌾',Poultry:'🐔',Livestock:'🐄','Fish & Sea':'🐟','Animal Feed':'🌾',Medicine:'💊'};
+const ICONS=['🍅','🥒','🌶️','🍆','🎃','🥕','🥬','🧅','🧄','🥔','🌽','🥦','🫘','🍌','🥭','🍍','🥥','🍉','🍋','🍊','🍎','🍇','🍈','🐔','🥚','🐐','🐄','🐑','🐟','🦐','🦀','🌾','🌱','🪴','🌿','🍃','🧪','💊','🩺','💉','🧴','🪣','🧤','🪓','🔨','⛏️','🚜','🛢️','📦','🧺','🥜'];
+const itemIcons={banana:'🍌',tomato:'🍅',cucumber:'🥒',chilli:'🌶️',chili:'🌶️',papaya:'🍈',mango:'🥭',
 'coconut':'🥥','lime':'🍋','lemon':'🍋','watermelon':'🍉','pumpkin':'🎃','carrot':'🥕','onion':'🧅',
-'garlic':'🧄','potato':'🥔','cabbage':'🥬','lettuce':'🥬','egg':'🥚','eggs':'🥚','chicken egg':'🥚',
-'fertilizer':'🧪','seeds':'🌱','plant':'🪴','moringa':'🌿','curry leaves':'🌿','betel leaf':'🍃'};
-const iconFor=x=>itemIcons[String(x.name||'').toLowerCase().trim()]||icons[x.type]||'📦';
+'garlic':'🧄','potato':'🥔','cabbage':'🥬','lettuce':'🥬','spinach':'🥬','beans':'🫘','okra':'🫘','brinjal':'🍆','eggplant':'🍆',
+'egg':'🥚','eggs':'🥚','chicken egg':'🥚','chicken':'🐔','hen':'🐔','goat':'🐐','cow':'🐄','sheep':'🐑','fish':'🐟','tuna':'🐟','shrimp':'🦐','crab':'🦀','feed':'🌾',
+'fertilizer':'🧪','seeds':'🌱','seed':'🌱','plant':'🪴','moringa':'🌿','curry leaves':'🌿','betel leaf':'🍃','medicine':'💊','vaccine':'💉','tool':'🛠️','tractor':'🚜','fuel':'🛢️','basket':'🧺','peanut':'🥜','corn':'🌽','broccoli':'🥦','apple':'🍎','grapes':'🍇','pineapple':'🍍','orange':'🍊'};
+const iconFor=x=>x.icon||itemIcons[String(x.name||'').toLowerCase().trim()]||icons[x.type]||'📦';
+let selIcon='🍅';
+function guessIcon(name,cat){let n=String(name||'').toLowerCase();
+for(let k in itemIcons)if(n.includes(k))return itemIcons[k];
+return icons[cat]||'📦'}
+function autoIcon(){let name=$('stName').value.trim(),cat=$('stType').value;
+if(editingStockId){/* keep picked icon while editing, only auto if name just typed */ }
+selIcon=name?guessIcon(name,cat):(icons[cat]||'📦');
+renderIconPick();$('selIcon').textContent=selIcon;$('selIconName').textContent=name||cat}
+function renderIconPick(){if(!$('iconPick'))return;
+$('iconPick').innerHTML=ICONS.map(e=>`<button type="button" class="${e===selIcon?'active':''}" onclick="pickIcon('${e}')">${e}</button>`).join('')}
+function pickIcon(e){selIcon=e;$('selIcon').textContent=e;$('selIconName').textContent=$('stName').value||$('stType').value;renderIconPick()}
+function addCategory(){let n=$('newCat').value.trim();if(!n)return alert('Enter category');
+if(CATS.some(c=>c.toLowerCase()===n.toLowerCase()))return alert('Category already exists');
+CATS.push(n);db.cats=CATS;
+['stType','saleCat','buyCat'].forEach(id=>{let s=$(id);if(!s)return;
+let o=document.createElement('option');o.textContent=n;o.value=n;s.appendChild(o)});
+$('newCat').value='';$('stType').value=n;autoIcon();save();alert('✅ '+n+' added')}
 let def={sales:[],customers:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',note:''}],
-stock:[{id:4,name:'Banana',type:'Fruits',qty:50,unit:'bunches',price:80,cost:45},
-{id:5,name:'Tomato',type:'Vegetables',qty:30,unit:'kg',price:90,cost:55},
-{id:6,name:'Cucumber',type:'Vegetables',qty:40,unit:'kg',price:60,cost:35},
-{id:7,name:'Papaya',type:'Fruits',qty:25,unit:'pcs',price:45,cost:25},
-{id:8,name:'Eggs',type:'Eggs',qty:20,unit:'trays',price:120,cost:85},
-{id:9,name:'Chilli',type:'Vegetables',qty:5,unit:'kg',price:200,cost:120},
-{id:10,name:'Moringa Plant',type:'Plants',qty:15,unit:'plants',price:100,cost:50},
-{id:11,name:'Fertilizer',type:'Fertilizer',qty:10,unit:'bags',price:350,cost:250}],
-exp:[]};
+stock:[{id:4,name:'Banana',type:'Fruits',qty:50,unit:'bunches',price:80,cost:45,icon:'🍌'},
+{id:5,name:'Tomato',type:'Vegetables',qty:30,unit:'kg',price:90,cost:55,icon:'🍅'},
+{id:6,name:'Cucumber',type:'Vegetables',qty:40,unit:'kg',price:60,cost:35,icon:'🥒'},
+{id:7,name:'Papaya',type:'Fruits',qty:25,unit:'pcs',price:45,cost:25,icon:'🍈'},
+{id:8,name:'Eggs',type:'Eggs',qty:20,unit:'trays',price:120,cost:85,icon:'🥚'},
+{id:9,name:'Chilli',type:'Vegetables',qty:5,unit:'kg',price:200,cost:120,icon:'🌶️'},
+{id:10,name:'Moringa Plant',type:'Plants',qty:15,unit:'plants',price:100,cost:50,icon:'🌿'},
+{id:11,name:'Fertilizer',type:'Fertilizer',qty:10,unit:'bags',price:350,cost:250,icon:'🧪'}],
+exp:[],cats:CATS};
 let db;try{db=JSON.parse(localStorage.farmPro2||JSON.stringify(def))}catch{db=def}
 ['sales','customers','stock','exp'].forEach(k=>db[k]=db[k]||[]);
+if(db.cats&&db.cats.length)CATS=db.cats;
 let cat='All',sFilter='All',bFilter='All',rTab='Profit',cart=[],openDetail='',editingStockId=null;
 const invNo=x=>'#FM'+String(x.inv||1).padStart(3,'0');
 const totalSale=x=>(x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):x.qty*x.price)+(+x.del||0)-(+x.discount||0);
@@ -225,15 +252,15 @@ ${CATS.includes(type)?`<button class="dark" onclick="openStock('${type}')">Open 
 `<button class="dark" onclick="show('${type}')">Open Full Page</button>`}</div>`}
 function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c],old=$('saleName').value;
 $('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
-return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
+return it.length?`<optgroup label="${icons[g]||'📦'} ${g}">`+it.map(x=>`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
 if(old)$('saleName').value=old;
 let s=db.stock.find(x=>x.name===$('saleName').value);if(s&&document.activeElement!==$('salePrice'))$('salePrice').value=s.price}
 $('saleName').onchange=()=>{let s=db.stock.find(x=>x.name===$('saleName').value);if(s)$('salePrice').value=s.price};
 $('saleCust').onchange=()=>{let c=db.customers.find(x=>x.name===$('saleCust').value);$('salePhone').value=c?c.phone||'':''};
 function fillBuyItems(){let c=$('buyCat').value,old=$('buyName').value,groups=c==='All'?CATS:[c];
 $('buyName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);
-return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - stock ${x.qty} ${esc(x.unit)} - cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
-if(old&&db.stock.some(x=>x.name===old&&(c==='All'||x.type===c)))$('buyName').value=old;
+return it.length?`<optgroup label="${icons[g]||'📦'} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - stock ${x.qty} ${esc(x.unit)} - cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';
+if(old&&db.stock.some(x=>x.name===old&&(c==='All'||x.type===old)))$('buyName').value=old;
 let s=db.stock.find(x=>x.name===$('buyName').value);
 if(s&&document.activeElement!==$('buyCost'))$('buyCost').value=s.cost||'';buyCalc()}
 function buyCalc(){$('buyTotal').textContent=M((+$('buyQty').value||0)*(+$('buyCost').value||0))}
@@ -250,7 +277,7 @@ function addToCart(){let st=db.stock.find(x=>x.name===$('saleName').value);if(!s
 let qty=+$('saleQty').value,inCart=cart.filter(i=>i.name===st.name).reduce((a,i)=>a+i.qty,0);
 if(qty+inCart>st.qty)return alert('Only '+st.qty+' '+st.unit+' in stock');
 let old=cart.find(i=>i.name===st.name&&i.price===+$('salePrice').value);
-if(old)old.qty+=qty;else cart.push({name:st.name,type:st.type,qty,price:+$('salePrice').value});renderCart()}
+if(old)old.qty+=qty;else cart.push({name:st.name,type:st.type,icon:iconFor(st),qty,price:+$('salePrice').value});renderCart()}
 function renderCart(){let sub=cart.reduce((a,i)=>a+i.qty*i.price,0),total=sub+ +$('saleDel').value- +$('saleDiscount').value;
 $('cartBox').innerHTML=cart.length?`<h3>🛒 Bill Items (${cart.length})</h3>`+cart.map((i,n)=>
 `<div class="item"><div><b>${iconFor(i)} ${esc(i.name)}</b><br><span class="small">${esc(i.type)} | ${i.qty} x ${M(i.price)}</span></div>
@@ -287,19 +314,19 @@ let msg=`🌱 Green Layer Farm\nInvoice ${invNo(x)}\nCustomer: ${x.cust}\n`+x.it
 `\nTotal: ${M(totalSale(x))} (${x.paid})`;
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
 function printInvoice(id){$('printArea').innerHTML=invoiceHTML(db.sales.find(s=>s.id===id));setTimeout(()=>window.print(),100)}
-/* Editable stock all categories */
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
 $('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';
+selIcon=x.icon||iconFor(x);renderIconPick();$('selIcon').textContent=selIcon;$('selIconName').textContent=x.name;
 $('stockFormTitle').textContent='✏️ Edit: '+iconFor(x)+' '+x.name;
 $('stockSaveBtn').textContent='✅ Update Product';$('stockCancelBtn').classList.remove('hidden');
 show('stock');$('stockForm').scrollIntoView({behavior:'smooth'})}
-function cancelEditStock(){editingStockId=null;
+function cancelEditStock(){editingStockId=null;selIcon='🍅';renderIconPick();
 ['stName','stQty','stPrice','stCost','stExpiry','stSupplier'].forEach(id=>$(id).value='');
 $('stockFormTitle').textContent='Add Product';$('stockSaveBtn').textContent='+ Save Product';
 $('stockCancelBtn').classList.add('hidden')}
 function addStock(){if(!$('stName').value.trim())return alert('Enter product name');
-let data={name:$('stName').value.trim(),type:$('stType').value,qty:+$('stQty').value,unit:$('stUnit').value,
+let data={name:$('stName').value.trim(),type:$('stType').value,icon:selIcon||guessIcon($('stName').value,$('stType').value),qty:+$('stQty').value,unit:$('stUnit').value,
 price:+$('stPrice').value,cost:+$('stCost').value,expiry:$('stExpiry').value,supplier:$('stSupplier').value};
 if(db.stock.some(x=>x.name.toLowerCase()===data.name.toLowerCase()&&x.id!==editingStockId))
 return alert('Product name already exists');
@@ -325,7 +352,7 @@ function billRow(x){return `<div class="item"><div><span class="icon">🧾</span
 <button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}
 function expiryBadge(x){if(!x.expiry)return'';let days=Math.ceil((new Date(x.expiry)-new Date())/86400000);
 return days<0?'<span class="badge low">Expired</span>':days<=7?`<span class="badge wait">${days}d left</span>`:''}
-function stockRow(x){let low=x.qty<=5;return `<div class="item"><div><span class="icon">${iconFor(x)}</span><b>${esc(x.name)}</b><br>
+function stockRow(x){let low=x.qty<=5;return `<div class="item"><div><span class="icon">${iconFor(x)}</span><b>${iconFor(x)} ${esc(x.name)}</b><br>
 <span class="small">${esc(x.type)} | Sell ${M(x.price)}${x.cost?' | Buy '+M(x.cost):''}<br>${esc(x.supplier||'')} ${x.expiry?'| '+esc(x.expiry):''}</span></div>
 <div style="text-align:right"><span class="badge ${low?'low':''}">${low?'Low: ':''}${x.qty} ${esc(x.unit)}</span> ${expiryBadge(x)}<br>
 <button class="mini" onclick="editStock(${x.id})">✏️ Edit</button>
@@ -347,7 +374,6 @@ $('listStock').innerHTML=db.stock.filter(x=>(cat==='All'||x.type===cat)&&x.name.
 function sellItem(name,type){show('sales');$('saleCat').value=type;fillSaleItems();$('saleName').value=name;$('saleName').onchange()}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div>
 <div style="text-align:right">${right}<br><button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
-/* Monthly report separately like clinic */
 function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();let m=$('repMonth').value,
 ms=db.sales.filter(x=>(x.month||thisMonth())===m),me=db.exp.filter(x=>(x.month||thisMonth())===m),
 sales=ms.reduce((a,x)=>a+totalSale(x),0),paid=ms.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),
@@ -385,9 +411,9 @@ else $('report').innerHTML=`<h3>📦 Stock Report: ${m}</h3>
 <div class="stat">📋 Products<div class="num">${db.stock.length}</div></div>
 <div class="stat">⚠️ Low Stock<div class="num">${db.stock.filter(x=>x.qty<=5).length}</div></div></div>`+
 CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
-return `<h3>${icons[c]} ${c} (${it.length}) - ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}
+return `<h3>${icons[c]||'📦'} ${c} (${it.length}) - ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}
 function printReport(){$('printArea').innerHTML=`<div id="invoice"><h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas</p>${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
-function renderAll(){renderSales();renderBills();renderStock();renderCustomers();renderReports();
+function renderAll(){renderSales();renderBills();renderStock();renderCustomers();renderReports();renderIconPick();
 let oldCust=$('saleCust').value;
 $('saleCust').innerHTML=db.customers.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join('')+'<option value="Walk-in">Walk-in Customer</option>';
 if(oldCust)$('saleCust').value=oldCust;
