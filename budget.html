@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Personal Budget</title><meta name="theme-color" content="#7c3aed">
+<style>
+:root{--main:#7c3aed;--dark:#5b21b6;--bg:#f7f5ff;--text:#241b3a;--muted:#7a7390;--line:#e3dcf5;--green:#1d9d4e;--red:#e74c3c}
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
+.wrap{padding:16px 16px 110px;max-width:900px;margin:auto}h2{margin:4px 0}.small{color:var(--muted);font-size:14px}
+.card,.stat{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #7c3aed14}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:23px;font-weight:800;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+input,select,button,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
+button{background:var(--main);color:#fff;border:0;font-weight:700;cursor:pointer}
+.tiles button{background:#f0eaff;color:var(--dark);padding:16px 4px}.tiles button.active{background:var(--dark);color:#fff}
+.dark{background:var(--dark)}.green{background:var(--green)}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0}.chips button{width:auto;padding:9px 16px;border-radius:25px;background:#fff;color:var(--dark);border:1px solid #d6c8f5;white-space:nowrap}
+.chips button.active{background:var(--dark);color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #f0edf9;padding:14px 0}
+.icon{width:48px;height:48px;border-radius:14px;background:#f0eaff;display:grid;place-items:center;font-size:26px;float:left;margin-right:12px}
+.red{background:var(--red);width:auto;padding:7px 11px}.mini{width:auto;padding:8px 12px;font-size:14px}
+.hidden{display:none}.brand{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;object-fit:contain;border-radius:16px}.logoSm{width:48px;height:48px;object-fit:contain;border-radius:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;box-shadow:0 -3px 18px #0002;z-index:5}
+nav button{background:none;color:#667;margin:0;font-size:12px}nav button.active{background:#f0eaff;color:var(--dark)}
+#fab{position:fixed;right:20px;bottom:92px;width:62px;height:62px;border-radius:50%;font-size:34px;z-index:6;box-shadow:0 8px 20px #7c3aed55}
+.bar{height:14px;background:#eee7ff;border-radius:20px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:var(--green)}
+</style></head><body><main class="wrap">
+
+<section id="login" class="card">
+<div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>💰 My Personal Budget</h2>
+<div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
+<p class="small">Welcome back, Admin</p>
+<label>Username<input id="user" value="admin" autocomplete="username"></label>
+<label>Password<input id="pass" type="password" placeholder="1234" autocomplete="current-password"></label>
+<button class="dark" onclick="doLogin()">Login</button></section>
+
+<div id="app" class="hidden">
+<section id="home">
+<div class="brand"><img class="logoSm" src="logo.png" alt="Logo">
+<div style="flex:1"><h2>💰 My Personal Budget</h2><div class="small">Musthafa | R. Kinolhas</div></div>
+<button class="mini" onclick="show('reports')">📊</button></div>
+<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
+<input type="search" placeholder="🔍 Search 🏢 salary, 🚜 farm, 🩺 clinic, ☕ coffee..." oninput="globalSearch(this.value)">
+<div class="grid">
+<div class="stat">💰 Income (Month)<div class="num" id="dIncome"></div></div>
+<div class="stat">🧾 Expenses (Month)<div class="num" id="dExp"></div></div>
+<div class="stat">🏦 Balance<div class="num" id="dBalance"></div></div>
+<div class="stat">📈 Savings<div class="num" id="dSave"></div></div></div>
+<div class="card"><h3>🏦 Savings Progress</h3><div class="bar"><div id="saveBar" style="width:0%"></div></div>
+<div class="small" id="saveText"></div></div>
+<div class="card"><h3>Quick Actions</h3><p class="small">Tap button, added details open under it</p>
+<div class="tiles">
+<button data-detail="income" onclick="toggleDetail('income',this)">💰<br>Income</button>
+<button data-detail="expenses" onclick="toggleDetail('expenses',this)">🧾<br>Expenses</button>
+<button data-detail="reports" onclick="toggleDetail('reports',this)">📊<br>Report</button>
+</div><div id="detailBox"></div></div>
+<div class="card"><h3>📈 Income vs Expenses</h3><div id="chart"></div></div>
+<div class="card"><h3>🕐 Recent Entries</h3><div id="recent"></div></div></section>
+
+<section id="income" class="hidden"><h2>💰 Income</h2>
+<div class="card"><h3>➕ Add Income</h3>
+<label class="small">Category dropdown</label>
+<select id="inType">
+<option value="Salary">🏢 Salary</option>
+<option value="Farm Income">🌾 Farm Income</option>
+<option value="Clinic Income">🏥 Clinic Income</option>
+<option value="Other Income">💵 Other Income</option></select>
+<input id="inName" placeholder="Name / Note e.g. December salary">
+<input id="inAmt" type="number" placeholder="Amount MVR">
+<label class="small">📅 Date</label><input id="inDate" type="date">
+<button class="green" onclick="addIncome()">➕ Save Income</button></div>
+<input type="search" placeholder="🔍 Search income..." oninput="renderIncome(this.value)">
+<div class="chips" id="incomeChips"></div>
+<div class="card"><h3>💰 Income List</h3><div id="listIncome"></div></div></section>
+
+<section id="expenses" class="hidden"><h2>🧾 Expenses</h2>
+<div class="card"><h3>➕ Add Expense</h3>
+<label class="small">Category dropdown</label>
+<select id="exType">
+<option value="Electricity">⚡ Electricity</option>
+<option value="Water">🚰 Water</option>
+<option value="Mobile Phone">📱 Mobile Phone</option>
+<option value="Internet">🌐 Internet</option>
+<option value="Wife Salary">👩 Wife Salary</option>
+<option value="Transport">🚤 Transport</option>
+<option value="Foods">🍽️ Foods</option>
+<option value="Shops">🛒 Shops</option>
+<option value="Coffee">☕ Coffee</option>
+<option value="Donations">❤️ Donations</option>
+<option value="Farm Expenses">🚜 Farm Expenses</option>
+<option value="Clinic Expenses">🩺 Clinic Expenses</option>
+<option value="Other">📦 Other</option></select>
+<input id="exName" placeholder="Name / Note e.g. Fenaka bill">
+<input id="exAmt" type="number" placeholder="Amount MVR">
+<label class="small">📅 Date</label><input id="exDate" type="date">
+<button onclick="addExpense()">➕ Save Expense</button></div>
+<input type="search" placeholder="🔍 Search expenses..." oninput="renderExpenses(this.value)">
+<div class="chips" id="expChips"></div>
+<div class="card"><h3>🧾 Expense List</h3><div id="listExp"></div></div></section>
+
+<section id="reports" class="hidden"><h2>📊 Monthly Report</h2><div class="card">
+<label><b>📅 Month</b><input id="repMonth" type="month" onchange="renderReports()"></label>
+<div class="chips">
+<button class="rf active" onclick="repTab('Summary',this)">🏦 Summary</button>
+<button class="rf" onclick="repTab('Income',this)">💰 Income</button>
+<button class="rf" onclick="repTab('Expenses',this)">🧾 Expenses</button></div>
+<div id="report"></div>
+<button onclick="printReport()">🖨 Print This Report / PDF</button>
+<button class="green" onclick="exportCSV()">⬇ Export CSV</button>
+<button class="dark" onclick="backup()">⬇ Backup</button></div></section>
+</div></main>
+<button id="fab" class="hidden" onclick="show('expenses')">+</button>
+<nav id="nav" class="hidden">
+<button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
+<button id="t-income" onclick="show('income')">💰<br>Income</button>
+<button id="t-expenses" onclick="show('expenses')">🧾<br>Expenses</button>
+<button id="t-reports" onclick="show('reports')">📊<br>Report</button></nav>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thisMonth=()=>new Date().toISOString().slice(0,7);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const INCOME=['Salary','Farm Income','Clinic Income','Other Income'];
+const EXPENSES=['Electricity','Water','Mobile Phone','Internet','Wife Salary','Transport','Foods','Shops','Coffee','Donations','Farm Expenses','Clinic Expenses','Other'];
+const icons={Salary:'🏢','Farm Income':'🌾','Clinic Income':'🏥','Other Income':'💵',
+Electricity:'⚡',Water:'🚰','Mobile Phone':'📱',Internet:'🌐','Wife Salary':'👩',Transport:'🚤',
+Foods:'🍽️',Shops:'🛒',Coffee:'☕',Donations:'❤️','Farm Expenses':'🚜','Clinic Expenses':'🩺',Other:'📦'};
+let def={income:[],expenses:[]},db;
+try{db=JSON.parse(localStorage.budgetPro1||JSON.stringify(def))}catch{db=def}
+db.income=db.income||[];db.expenses=db.expenses||[];
+let inFilter='All',exFilter='All',rTab='Summary',openDetail='';
+function save(){localStorage.budgetPro1=JSON.stringify(db);renderAll();
+if(openDetail){let t=openDetail;openDetail='';toggleDetail(t)}}
+function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
+$('login').classList.add('hidden');$('app').classList.remove('hidden');
+$('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
+function show(id){['home','income','expenses','reports'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+['home','income','expenses','reports'].forEach(x=>$('t-'+x).classList.toggle('active',x===id));renderAll()}
+function globalSearch(q){if(q.length<2)return;
+if(db.income.some(x=>(x.name+x.type).toLowerCase().includes(q.toLowerCase()))){show('income');renderIncome(q)}
+else{show('expenses');renderExpenses(q)}}
+function toggleDetail(type,btn){document.querySelectorAll('[data-detail]').forEach(b=>b.classList.remove('active'));
+if(openDetail===type){openDetail='';$('detailBox').innerHTML='';return}
+openDetail=type;(btn||document.querySelector(`[data-detail="${type}"]`))?.classList.add('active');
+let m=thisMonth(),html='',title=type;
+if(type==='income'){title='💰 Income This Month';
+html=INCOME.map(c=>catRow(c,db.income.filter(x=>x.month===m&&x.type===c))).join('')}
+else if(type==='expenses'){title='🧾 Expenses This Month';
+html=EXPENSES.map(c=>catRow(c,db.expenses.filter(x=>x.month===m&&x.type===c))).join('')}
+else{title='📊 Monthly Report';let inc=sum(db.income,m),exp=sum(db.expenses,m);
+html=`<div class="item"><span>💰 Income</span><b>${M(inc)}</b></div>
+<div class="item"><span>🧾 Expenses</span><b>${M(exp)}</b></div>
+<div class="item"><span>🏦 Balance</span><b>${M(inc-exp)}</b></div>`}
+$('detailBox').innerHTML=`<div class="card" style="background:#faf8ff"><h3>${title}</h3>${html}
+<button onclick="toggleDetail('${type}')">Close</button>
+<button class="green" onclick="show('${type}')">Open Full Page</button></div>`}
+const sum=(list,m)=>list.filter(x=>!m||x.month===m).reduce((a,x)=>a+ +x.amt,0);
+function catRow(c,list){return `<div class="item"><div><span class="icon">${icons[c]||'📦'}</span><b>${icons[c]||''} ${esc(c)}</b><br>
+<span class="small">${list.length} entries</span></div><b>${M(sum(list))}</b></div>`}
+function entryRow(kind,x){return `<div class="item"><div><span class="icon">${icons[x.type]||'📦'}</span><b>${esc(x.name||x.type)}</b><br>
+<span class="small">${icons[x.type]||''} ${esc(x.type)} | 📅 ${esc(x.date)}</span></div>
+<div style="text-align:right"><b style="color:${kind==='income'?'#178544':'#c0392b'}">${kind==='income'?'+':'-'} ${M(x.amt)}</b><br>
+<button class="red" onclick="del('${kind}',${x.id})">🗑 Delete</button></div></div>`}
+function addIncome(){if(!+$('inAmt').value)return alert('Enter amount');
+let d=$('inDate').value||todayISO();
+db.income.unshift({id:Date.now(),type:$('inType').value,name:$('inName').value||$('inType').value,
+amt:+$('inAmt').value,date:d,month:d.slice(0,7)});
+$('inName').value='';$('inAmt').value='';save();alert((icons[$('inType').value]||'')+' Income saved ✅')}
+function addExpense(){if(!+$('exAmt').value)return alert('Enter amount');
+let d=$('exDate').value||todayISO();
+db.expenses.unshift({id:Date.now(),type:$('exType').value,name:$('exName').value||$('exType').value,
+amt:+$('exAmt').value,date:d,month:d.slice(0,7)});
+$('exName').value='';$('exAmt').value='';save();alert((icons[$('exType').value]||'')+' Expense saved ✅')}
+function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
+function renderIncome(q=''){$('incomeChips').innerHTML=['All',...INCOME].map(c=>
+`<button class="${inFilter===c?'active':''}" onclick="inFilter='${c}';renderIncome()">${c==='All'?'💰':icons[c]} ${c}</button>`).join('');
+$('listIncome').innerHTML=db.income.filter(x=>(inFilter==='All'||x.type===inFilter)&&(x.name+x.type).toLowerCase().includes(q.toLowerCase()))
+.map(x=>entryRow('income',x)).join('')||'No income yet'}
+function renderExpenses(q=''){$('expChips').innerHTML=['All',...EXPENSES].map(c=>
+`<button class="${exFilter===c?'active':''}" onclick="exFilter='${c}';renderExpenses()">${c==='All'?'🧾':icons[c]} ${c}</button>`).join('');
+$('listExp').innerHTML=db.expenses.filter(x=>(exFilter==='All'||x.type===exFilter)&&(x.name+x.type).toLowerCase().includes(q.toLowerCase()))
+.map(x=>entryRow('expenses',x)).join('')||'No expenses yet'}
+function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
+function renderReports(){if(!$('repMonth').value)$('repMonth').value=thisMonth();
+let m=$('repMonth').value,mi=db.income.filter(x=>x.month===m),me=db.expenses.filter(x=>x.month===m),
+inc=sum(mi),exp=sum(me),bal=inc-exp,pct=inc?Math.round(bal/inc*100):0;
+if(rTab==='Summary')$('report').innerHTML=`<h3>🏦 Summary Report: ${m}</h3>
+<div class="grid"><div class="stat">💰 Total Income<div class="num">${M(inc)}</div></div>
+<div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">🏦 Balance<div class="num">${M(bal)}</div></div>
+<div class="stat">📈 Savings<div class="num">${pct}%</div></div></div>
+<h3>💰 Income Summary</h3>`+INCOME.map(c=>catRow(c,mi.filter(x=>x.type===c))).join('')+
+`<h3>🧾 Expenses Summary</h3>`+EXPENSES.map(c=>catRow(c,me.filter(x=>x.type===c))).join('');
+else if(rTab==='Income')$('report').innerHTML=`<h3>💰 Income Report: ${m}</h3>
+<div class="grid"><div class="stat">💰 Total Income<div class="num">${M(inc)}</div></div>
+<div class="stat">📋 Entries<div class="num">${mi.length}</div></div></div>
+<h3>By Category</h3>`+INCOME.map(c=>catRow(c,mi.filter(x=>x.type===c))).join('')+
+`<h3>💰 Income List</h3>`+(mi.map(x=>entryRow('income',x)).join('')||'No income this month');
+else $('report').innerHTML=`<h3>🧾 Expenses Report: ${m}</h3>
+<div class="grid"><div class="stat">🧾 Total Expenses<div class="num">${M(exp)}</div></div>
+<div class="stat">📋 Entries<div class="num">${me.length}</div></div></div>
+<h3>By Category</h3>`+EXPENSES.map(c=>catRow(c,me.filter(x=>x.type===c))).join('')+
+`<h3>🧾 Expense List</h3>`+(me.map(x=>entryRow('expenses',x)).join('')||'No expenses this month')}
+function openPrint(html,title){
+let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
++'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'
++'<style>body{font-family:Arial;margin:20px;color:#241b3a}'
++'button{width:100%;padding:16px;background:#7c3aed;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
++'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}'
++'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #e3dcf5;border-radius:16px;padding:16px}'
++'.num{font-size:22px;font-weight:bold}.small{color:#7a7390}.icon{display:none}.red{display:none}'
++'@media print{button{display:none}body{margin:0}}</style></head><body>'
++'<button onclick="window.print()">🖨 Print / Save PDF</button>'+html
++'<scr'+'ipt>setTimeout(function(){window.print()},600)</scr'+'ipt></body></html>';
+let url=URL.createObjectURL(new Blob([page],{type:'text/html'})),w=window.open(url,'_blank');
+if(!w){let a=document.createElement('a');a.href=url;a.download=title+'.html';a.click();
+alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
+function printReport(){openPrint('<h2>💰 My Personal Budget</h2><p>Musthafa | 7820784 | R. Kinolhas</p>'+$('report').innerHTML,
+'budget-'+rTab+'-report-'+$('repMonth').value)}
+function renderAll(){if(!$('inDate').value)$('inDate').value=todayISO();
+if(!$('exDate').value)$('exDate').value=todayISO();
+renderIncome();renderExpenses();renderReports();
+let m=thisMonth(),inc=sum(db.income,m),exp=sum(db.expenses,m),bal=inc-exp,
+pct=inc?Math.max(0,Math.min(100,Math.round(bal/inc*100))):0;
+$('dIncome').textContent=M(inc);$('dExp').textContent=M(exp);
+$('dBalance').textContent=M(bal);$('dSave').textContent=pct+'%';
+$('saveBar').style.width=pct+'%';
+$('saveText').textContent=bal>=0?'✅ You saved '+M(bal)+' this month':'⚠️ Overspent by '+M(-bal)+' this month';
+let all=[...db.income.map(x=>({...x,kind:'income'})),...db.expenses.map(x=>({...x,kind:'expenses'}))]
+.sort((a,b)=>b.id-a.id).slice(0,6);
+$('recent').innerHTML=all.map(x=>entryRow(x.kind,x)).join('')||'No entries yet';
+let months=[...new Set([...db.income,...db.expenses].map(x=>x.month))].sort().slice(-6);
+if(!months.length)months=[m];
+let max=Math.max(1,...months.flatMap(mm=>[sum(db.income,mm),sum(db.expenses,mm)]));
+$('chart').innerHTML=months.map(mm=>`<div class="item"><div><b>📅 ${mm}</b><br>
+<span class="small">💰 ${M(sum(db.income,mm))} | 🧾 ${M(sum(db.expenses,mm))}</span>
+<div class="bar" style="width:180px"><div style="width:${sum(db.income,mm)/max*100}%"></div></div>
+<div class="bar" style="width:180px"><div style="width:${sum(db.expenses,mm)/max*100}%;background:#e74c3c"></div></div></div>
+<b>${M(sum(db.income,mm)-sum(db.expenses,mm))}</b></div>`).join('')}
+function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
+function exportCSV(){let m=$('repMonth').value||thisMonth(),rows=['Type,Category,Name,Amount,Date'];
+db.income.filter(x=>x.month===m).forEach(x=>rows.push(['Income',x.type,x.name,x.amt,x.date].join(',')));
+db.expenses.filter(x=>x.month===m).forEach(x=>rows.push(['Expense',x.type,x.name,x.amt,x.date].join(',')));
+download('budget-'+m+'.csv',rows.join('\n'))}
+function backup(){download('budget-backup.json',JSON.stringify(db,null,2))}
+</script></body></html>
