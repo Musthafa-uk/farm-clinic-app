@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 .iconPick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .iconPick button{background:#f3faf3;color:#111;padding:10px 2px;font-size:22px;border:1px solid #e1f0e1}
 .iconPick button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
-@media print{body>*{display:none!important}#printArea{display:block!important}}#printArea{display:none}
+#printArea{display:none}
 </style></head><body><main class="wrap">
 
 <section id="login" class="card">
@@ -110,10 +110,12 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <input id="cuIsland" placeholder="Island / Address">
 <textarea id="cuNote" placeholder="Note"></textarea>
 <button onclick="addCustomer()">+ Save Customer</button></div>
+<button onclick="printCustomers()">🖨 Print Customers / PDF</button>
 <input type="search" placeholder="🔍 Search customers..." oninput="renderCustomers(this.value)">
 <div class="card"><div id="listCustomers"></div></div><div id="custHistory"></div></section>
 
 <section id="stock" class="hidden"><h2>📦 Farm Stock</h2>
+<button onclick="printStock()">🖨 Print Stock List / PDF</button>
 <input type="search" placeholder="🔍 Search banana, tomato, eggs..." oninput="renderStock(this.value)">
 <div class="chips" id="stockChips"></div><div class="card"><div id="listStock"></div></div>
 <div class="card" id="stockForm"><h3 id="stockFormTitle">Add Product</h3>
@@ -157,6 +159,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <option>Fertilizer</option><option>Seeds</option><option>Tools</option><option>Electricity</option><option>Other</option></select>
 <input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR">
 <button onclick="addExp()">+ Save Expense</button></div>
+<button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
 <div class="card"><h3>Expense List</h3><div id="listExp"></div></div></section>
 
 <section id="reports" class="hidden"><h2>📊 Monthly Report</h2><div class="card">
@@ -198,7 +201,6 @@ function guessIcon(name,cat){let n=String(name||'').toLowerCase();
 for(let k in itemIcons)if(n.includes(k))return itemIcons[k];
 return icons[cat]||'📦'}
 function autoIcon(){let name=$('stName').value.trim(),cat=$('stType').value;
-if(editingStockId){/* keep picked icon while editing, only auto if name just typed */ }
 selIcon=name?guessIcon(name,cat):(icons[cat]||'📦');
 renderIconPick();$('selIcon').textContent=selIcon;$('selIconName').textContent=name||cat}
 function renderIconPick(){if(!$('iconPick'))return;
@@ -210,6 +212,29 @@ CATS.push(n);db.cats=CATS;
 ['stType','saleCat','buyCat'].forEach(id=>{let s=$(id);if(!s)return;
 let o=document.createElement('option');o.textContent=n;o.value=n;s.appendChild(o)});
 $('newCat').value='';$('stType').value=n;autoIcon();save();alert('✅ '+n+' added')}
+/* PRINT / PDF - opens clean print page, works on phone */
+function openPrint(html,title){let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
++'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+'</title>'
++'<style>body{font-family:Arial;margin:18px;color:#17324f}button{width:100%;padding:16px;background:#1d9d4e;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
++'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}'
++'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #d8ecdd;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}.small{color:#71879a}'
++'.icon{width:44px;height:44px;border-radius:12px;background:#e7f5eb;display:grid;place-items:center;font-size:24px;float:left;margin-right:10px}'
++'table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}'
++'.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700}'
++'.stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}'
++'.mini,.red,.item button,button.mini,button.red{display:none!important}'
++'@media print{button#printBtn{display:none!important}body{margin:0}}</style></head><body>'
++'<button id="printBtn" onclick="window.print()">🖨 Print / Save PDF</button>'+html
++'<scr'+'ipt>setTimeout(function(){window.print()},700)</scr'+'ipt></body></html>';
+let url=URL.createObjectURL(new Blob([page],{type:'text/html'})),w=window.open(url,'_blank');
+if(!w){let a=document.createElement('a');a.href=url;a.download=title.replace(/[^a-z0-9]+/gi,'-')+'.html';a.click();
+alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
+function printReport(){openPrint('<h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas<br>Report: '+esc(rTab)+' | Month: '+esc($('repMonth').value||thisMonth())+'</p>'+$('report').innerHTML,'farm-report-'+rTab+'-'+($('repMonth').value||thisMonth()))}
+function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;
+openPrint(invoiceHTML(x),'farm-invoice-'+invNo(x))}
+function printStock(){openPrint('<h2>🌱 Green Layer Farm - Stock List</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'farm-stock-list')}
+function printCustomers(){openPrint('<h2>🌱 Green Layer Farm - Customers</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>👥 Customers</h3>'+$('listCustomers').innerHTML,'farm-customers')}
+function printExpenses(){openPrint('<h2>🌱 Green Layer Farm - Expenses</h2><p>Musthafa | 7820784 | R. Kinolhas</p><h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'farm-expenses')}
 let def={sales:[],customers:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',note:''}],
 stock:[{id:4,name:'Banana',type:'Fruits',qty:50,unit:'bunches',price:80,cost:45,icon:'🍌'},
 {id:5,name:'Tomato',type:'Vegetables',qty:30,unit:'kg',price:90,cost:55,icon:'🍅'},
@@ -313,7 +338,6 @@ if(phone.length===7)phone='960'+phone;if(!phone)return alert('No customer phone'
 let msg=`🌱 Green Layer Farm\nInvoice ${invNo(x)}\nCustomer: ${x.cust}\n`+x.items.map(i=>`${iconFor(i)} ${i.name} x${i.qty} = ${M(i.qty*i.price)}`).join('\n')+
 `\nTotal: ${M(totalSale(x))} (${x.paid})`;
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
-function printInvoice(id){$('printArea').innerHTML=invoiceHTML(db.sales.find(s=>s.id===id));setTimeout(()=>window.print(),100)}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
 $('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';
@@ -412,7 +436,6 @@ else $('report').innerHTML=`<h3>📦 Stock Report: ${m}</h3>
 <div class="stat">⚠️ Low Stock<div class="num">${db.stock.filter(x=>x.qty<=5).length}</div></div></div>`+
 CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);
 return `<h3>${icons[c]||'📦'} ${c} (${it.length}) - ${M(it.reduce((a,x)=>a+x.qty*x.price,0))}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}
-function printReport(){$('printArea').innerHTML=`<div id="invoice"><h2>🌱 Green Layer Farm</h2><p>Musthafa | 7820784 | R. Kinolhas</p>${$('report').innerHTML}</div>`;setTimeout(()=>window.print(),100)}
 function renderAll(){renderSales();renderBills();renderStock();renderCustomers();renderReports();renderIconPick();
 let oldCust=$('saleCust').value;
 $('saleCust').innerHTML=db.customers.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}${x.phone?' - '+esc(x.phone):''}</option>`).join('')+'<option value="Walk-in">Walk-in Customer</option>';
