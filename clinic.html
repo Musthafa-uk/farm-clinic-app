@@ -30,8 +30,20 @@ nav button{background:none;color:#667;margin:0;font-size:12px}nav button.active{
 table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}
 .stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}
 .alert{background:#fff3d6;border:1px solid #f0d48a;border-radius:16px;padding:14px;margin:10px 0}
-#printArea{display:none}
-</style></head><body><main class="wrap">
+#printArea{display:none;background:#fff;min-height:100vh;padding:16px 16px 110px}
+#printArea.show{display:block}
+#printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #0b6bcb}
+@media print{
+body{background:#fff!important}
+body>*{display:none!important}
+#printArea{display:block!important;position:static!important}
+#printBar,#printArea .mini,#printArea .red,#printArea .item button{display:none!important}
+#printArea .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+#printArea .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#printArea .stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}
+#printArea .num{font-size:22px;font-weight:bold}
+}
+</style></head><body><main class="wrap" id="mainWrap">
 
 <section id="login" class="card">
 <div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>Green Layer Clinic Pro</h2>
@@ -112,6 +124,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
 <textarea id="cuNote" placeholder="Allergy / Medical history"></textarea>
 <button onclick="addPatient()">+ Save Patient</button></div>
+<button onclick="printPatients()">🖨 Print Patients / PDF</button>
 <input type="search" placeholder="🔍 Search patients..." oninput="renderPatients(this.value)">
 <div class="card"><div id="listPatients"></div></div><div id="patientHistory"></div></section>
 
@@ -136,6 +149,7 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <button onclick="addAppt()">+ Book Appointment</button>
 <button class="dark" onclick="enableReminder()">🔔 Enable 8PM Reminder</button>
 <button class="green" onclick="checkTomorrowReminder(true)">📲 WhatsApp Tomorrow Reminder to Me</button></div>
+<button onclick="printAppt()">🖨 Print Appointments / PDF</button>
 <div class="chips"><button class="af active" onclick="apptFilter('All',this)">All</button>
 <button class="af" onclick="apptFilter('Waiting',this)">Waiting</button>
 <button class="af" onclick="apptFilter('In Consultation',this)">In Consultation</button>
@@ -143,6 +157,7 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <div class="card"><div id="listAppt"></div></div></section>
 
 <section id="stock" class="hidden"><h2>📦 Inventory</h2>
+<button onclick="printStock()">🖨 Print Stock List / PDF</button>
 <input type="search" placeholder="🔍 Search lancet, hijama cup, gloves..." oninput="renderStock(this.value)">
 <div class="chips" id="stockChips"></div><div class="card"><div id="listStock"></div></div>
 <div class="card" id="stockForm"><h3 id="stockFormTitle">Add Stock</h3>
@@ -182,6 +197,7 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <option>Salary</option><option>Rent</option><option>Electricity</option><option>Other</option></select>
 <input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR">
 <button onclick="addExp()">+ Save Expense</button></div>
+<button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
 <div class="card"><h3>Expense List</h3><div id="listExp"></div></div></section>
 
 <section id="staff" class="hidden"><h2>👩‍⚕️ Staff</h2><div class="card">
@@ -202,7 +218,14 @@ style="background:#fff;color:#17324f;border:1px solid #dbe7f2;text-align:left">�
 <button onclick="printReport()">🖨 Print This Report / PDF</button>
 <button class="green" onclick="exportCSV()">⬇ Export Sales CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup</button></div></section>
-</div></main><div id="printArea"></div>
+</div></main>
+<div id="printArea"><div id="printBar">
+<button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button>
+<button class="green" onclick="openInSafari()">🌐 Open in Safari - TAP THIS ON HOMEPAGE</button>
+<button class="green" onclick="sharePrint()">📤 Share / Save File</button>
+<button class="dark" onclick="closePrint()">← Back</button>
+<p class="small" style="text-align:center">Homepage blocks Print + Open. Tap Open in Safari → Share sheet → Open in Safari.</p>
+</div><div id="printContent"></div></div>
 <button id="fab" class="hidden" onclick="show('sales')">+</button>
 <nav id="nav" class="hidden">
 <button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button>
@@ -252,7 +275,8 @@ function save(){localStorage.clinicPro2=JSON.stringify(db);renderAll();if(openDe
 function doLogin(){if($('user').value==='admin'&&$('pass').value==='1234'){
 $('login').classList.add('hidden');$('app').classList.remove('hidden');
 $('nav').classList.remove('hidden');$('fab').classList.remove('hidden');renderAll()}else alert('Wrong password')}
-function show(id){['home','sales','stock','patients','appt','more','exp','staff','reports','billing']
+function show(id){closePrint();
+['home','sales','stock','patients','appt','more','exp','staff','reports','billing']
 .forEach(x=>$(x).classList.toggle('hidden',x!==id));
 ['home','appt','sales','stock','more'].forEach(x=>$('t-'+x).classList.toggle('active',
 x===id||(x==='more'&&['patients','exp','staff','reports','billing'].includes(id))));renderAll()}
@@ -364,31 +388,46 @@ if(phone.length===7)phone='960'+phone;if(!phone)return alert('No patient phone')
 let msg=`Green Layer Clinic\nInvoice ${invNo(x)}\nPatient: ${x.cust}\n`+x.items.map(i=>`${iconFor(i)} ${i.name} x${i.qty} = ${M(i.qty*i.price)}`).join('\n')+
 `\nTotal: ${M(totalSale(x))} (${x.paid})`+(x.note?`\n\n💊 ${x.note}`:'');
 window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
-/* Print / PDF fix: open new page */
-function openPrint(html,title){
-let page='<!DOCTYPE html><html><head><meta charset="UTF-8">'
-+'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'
-+'<style>body{font-family:Arial;margin:20px;color:#17324f}'
-+'button{width:100%;padding:16px;background:#0b6bcb;color:#fff;border:0;border-radius:14px;font-size:18px;font-weight:bold;margin-bottom:16px}'
-+'table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}'
-+'.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}'
-+'.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}'
-+'.num{font-size:22px;font-weight:bold}.small{color:#71879a}.icon{display:none}'
-+'.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px}.mini,.red{display:none}'
-+'.brand{display:flex;gap:12px;align-items:center}.logo{width:64px;height:64px;object-fit:contain}'
-+'.invHead{display:flex;justify-content:space-between;border-bottom:3px solid #0b6bcb;padding-bottom:14px}'
-+'.stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:bold}'
-+'.alert{background:#fff3d6;padding:14px;border-radius:12px}'
-+'@media print{button{display:none}body{margin:0}}</style></head><body>'
-+'<button onclick="window.print()">🖨 Print / Save PDF</button>'+html
-+'<scr'+'ipt>setTimeout(function(){window.print()},600)</scr'+'ipt></body></html>';
-let url=URL.createObjectURL(new Blob([page],{type:'text/html'}));
-let w=window.open(url,'_blank');
-if(!w){let a=document.createElement('a');a.href=url;a.download=title+'.html';a.click();
-alert('Popup blocked. File downloaded, open it and tap Print / Save PDF')}}
-function printInvoice(id){openPrint(invoiceHTML(db.sales.find(s=>s.id===id)),'clinic-invoice')}
-function printReport(){openPrint('<h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas</p>'+$('report').innerHTML,
-'clinic-'+rTab+'-report-'+$('repMonth').value)}
+/* PRINT - SAFARI + HOMEPAGE - Share sheet is only way out of Homepage */
+function doRealPrint(){try{window.print()}catch(e){openInSafari()}}
+function doPrint(html){try{localStorage.clinicPrint=html}catch(e){}
+$('printContent').innerHTML=html;
+$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';
+$('printArea').classList.add('show');window.scrollTo(0,0)}
+function closePrint(){$('printArea').classList.remove('show');
+$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';
+window.scrollTo(0,0)}
+function openPrint(html,title){doPrint('<div style="padding:4px;font-family:Arial;color:#17324f"><h2>Green Layer Clinic</h2><p>Musthafa | 7820784 | R. Kinolhas<br>'+esc(title)+' | '+esc(today())+'</p>'+html+'</div>')}
+function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;
+doPrint('<div style="padding:4px;font-family:Arial;color:#17324f">'+invoiceHTML(x)+'</div>')}
+function printReport(){renderReports();openPrint($('report').innerHTML,'Report: '+rTab+' | Month: '+($('repMonth').value||thisMonth()))}
+function printPatients(){openPrint('<h3>🧑‍⚕️ Patients</h3>'+$('listPatients').innerHTML,'Patients')}
+function printAppt(){openPrint('<h3>📅 Appointments</h3>'+$('listAppt').innerHTML,'Appointments')}
+function printStock(){openPrint('<h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'Stock List')}
+function printExpenses(){openPrint('<h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'Expenses')}
+async function openInSafari(){
+try{localStorage.clinicPrint=$('printContent').innerHTML}catch(e){}
+let url=location.href.split('?')[0]+'?print=1&v=21';
+try{
+if(navigator.share){
+await navigator.share({title:'Green Layer Clinic - Print',text:'Open this link in Safari to Print',url:url});
+return}
+}catch(e){}
+try{await navigator.clipboard.writeText(url)}catch(e){}
+alert('Link copied!\n\n1. Close this Homepage app\n2. Open Safari app\n3. Paste link in address bar\n4. Login admin / 1234\n5. Your print preview will open, tap Print')}
+async function sharePrint(){
+let content=$('printContent').innerHTML;
+let full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Green Layer Clinic</title><style>body{font-family:Arial;margin:20px;color:#17324f}.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px}.stamp{border:3px solid;padding:6px 18px;border-radius:10px;font-weight:700}.mini,.red,.item button{display:none!important}</style></head><body>'+content+'</body></html>';
+let file=new File([full],'Green-Layer-Clinic.html',{type:'text/html'});
+try{
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+await navigator.share({files:[file],title:'Green Layer Clinic',text:'Green Layer Clinic Report / Bill'});
+return}
+if(navigator.share){await navigator.share({title:'Green Layer Clinic',text:content.replace(/<[^>]+>/g,' ')});
+return}
+}catch(e){}
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='Green-Layer-Clinic.html';a.click();
+alert('File downloaded. Open it in Safari, then Share > Print > Save as PDF')}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;
 $('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;
 $('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';
@@ -535,4 +574,9 @@ function exportCSV(){let rows=['Invoice,Patient,Category,Item,Qty,Price,Total,Pa
 db.sales.forEach(x=>(x.items||[]).forEach(i=>rows.push([invNo(x),x.cust,i.type,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.method||'',x.month].join(','))));
 download('clinic-sales.csv',rows.join('\n'))}
 function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
+/* Auto show print when opened from Homepage -> Safari */
+try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.clinicPrint){
+$('printContent').innerHTML=localStorage.clinicPrint;
+$('mainWrap').style.display='none';$('printArea').classList.add('show');
+setTimeout(function(){window.print()},800)}}catch(e){}
 </script></body></html>
