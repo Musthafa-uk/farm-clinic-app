@@ -1,7 +1,7 @@
-<!-- CLINIC V4009 - AUTO-SAVE ONLY - LOGIN FIXED -->
+<!-- CLINIC V4010 - NO LOGIN - AUTO-SAVE ONLY -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Clinic Pro V4009</title><meta name="theme-color" content="#0b6bcb">
+<title>Green Layer Clinic Pro V4010</title><meta name="theme-color" content="#0b6bcb">
 <style>
 :root{--blue:#0b6bcb;--dark:#084f96;--bg:#f5f9fd;--text:#17324f;--muted:#71879a;--line:#dbe7f2;--green:#1d9d4e;--red:#e74c3c}
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
@@ -38,22 +38,12 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 #printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #0b6bcb}
 @media print{body{background:#fff!important}body>*{display:none!important}#printArea{display:block!important;position:static!important}#printBar,#printArea .mini,#printArea .red,#printArea .item button{display:none!important}#printArea .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}#printArea .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#printArea .stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}#printArea .num{font-size:22px;font-weight:bold}}
 </style></head><body><main class="wrap" id="mainWrap">
-<section id="login" class="card">
-<div class="brand"><img class="logo" src="logo.png" alt="Logo" onerror="this.style.display='none'"><div><h2>Green Layer Clinic Pro V4009</h2>
-<div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
-<p class="small">Welcome back, Admin</p>
-<label>Username<input id="user" value="admin" autocomplete="username"></label>
-<label>Password<input id="pass" type="password" placeholder="1234" autocomplete="current-password"></label>
-<button class="dark" onclick="doLogin()">Login</button>
-<button onclick="forceLogin()" style="background:#fff;color:#0b6bcb;border:1px solid #0b6bcb">⚠️ Login Not Working? Tap Here - Force Open</button>
-<p class="small" id="cloudStatus">☁️ Auto-Save: Ready</p>
-<p class="small" id="loginMsg"></p></section>
-<div id="app" class="hidden">
+<div id="app">
 <section id="home">
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo" onerror="this.style.display='none'">
 <div style="flex:1"><h2>Green Layer Clinic Pro</h2><div class="small">Musthafa | R. Kinolhas</div></div>
 <button class="mini" onclick="show('appt')">🔔</button></div>
-<p class="small">Good day 👋 <a href="index.html">← Platforms</a> | <button class="mini" onclick="logoutClinic()" style="width:auto">🔒 Lock</button></p>
+<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
 <div class="autoSave">☁️ Auto-Save: <span id="cloudStatus2">ON - Ready</span></div>
 <input type="search" placeholder="🔍 Search patient, medicine, hijama, invoice..." oninput="globalSearch(this.value)">
 <div id="alerts"></div>
@@ -148,10 +138,9 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('patients')">🧑‍⚕️<br>Patients</button>
 <button onclick="show('appt')">📅<br>Appointments</button><button onclick="show('exp')">🧾<br>Expenses</button>
 <button onclick="show('staff')">👩‍⚕️<br>Staff</button><button onclick="show('reports')">📊<br>Reports</button></div>
-<div class="card"><h3>☁️ Cloud Sync - Auto-Save V4009</h3><p class="small" id="cloudStatus3">Auto-Save ON</p><div class="autoSave">☁️ Status: <span id="cloudStatus4">Ready - Auto-Save ON</span></div>
+<div class="card"><h3>☁️ Cloud Sync - Auto-Save V4010</h3><p class="small" id="cloudStatus3">Auto-Save ON</p><div class="autoSave">☁️ Status: <span id="cloudStatus4">Ready - Auto-Save ON</span></div>
 <button class="green" onclick="cloudPush()">☁️ Upload All to Cloud Now</button><button class="dark" onclick="cloudPull()">⬇ Download All from Cloud</button><button onclick="cloudPush(true)">🔄 Force Upload - Overwrite Cloud</button>
-<p class="small">You don't need to tap Upload - App saves automatically after every Save / Edit / Sell / Buy / Delete.</p></div>
-<div class="card"><h3>🔒 Lock</h3><button onclick="logoutClinic()">🔒 Logout / Lock App</button></div></section>
+<p class="small">You don't need to tap Upload - App saves automatically after every Save / Edit / Sell / Buy / Delete.</p></div></section>
 <section id="exp" class="hidden"><h2>🧾 Expenses</h2>
 <div class="card"><h3>🛒 Buy Stock Items</h3><p class="small">Stock qty auto increase + expense auto add + auto-save</p>
 <label class="small">Category dropdown</label><select id="buyCat" onchange="fillBuyItems()"><option value="All">All Categories</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
@@ -171,8 +160,8 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div id="report"></div><button onclick="printReport()">🖨 Print This Report / PDF</button><button class="green" onclick="exportCSV()">⬇ Export Sales CSV</button><button class="dark" onclick="backup()">⬇ Backup</button></div></section>
 </div></main>
 <div id="printArea"><div id="printBar"><button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button><button class="green" onclick="openInSafari()">🌐 Open in Safari</button><button class="green" onclick="sharePrint()">📤 Share / Save File</button><button class="dark" onclick="closePrint()">← Back</button><p class="small" style="text-align:center">Homepage blocks Print. Tap Open in Safari.</p></div><div id="printContent"></div></div>
-<button id="fab" class="hidden" onclick="show('sales')">+</button>
-<nav id="nav" class="hidden"><button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button><button id="t-appt" onclick="show('appt')">📅<br>Queue</button><button id="t-sales" onclick="show('sales')">💰<br>Bill</button><button id="t-stock" onclick="show('stock')">📦<br>Stock</button><button id="t-more" onclick="show('more')">☰<br>More</button></nav>
+<button id="fab" onclick="show('sales')">+</button>
+<nav id="nav"><button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button><button id="t-appt" onclick="show('appt')">📅<br>Queue</button><button id="t-sales" onclick="show('sales')">💰<br>Bill</button><button id="t-stock" onclick="show('stock')">📦<br>Stock</button><button id="t-more" onclick="show('more')">☰<br>More</button></nav>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -182,7 +171,7 @@ const SB_URL="https://vtoqttzuwhnsouqazicv.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3F0dHp1d2huc291cWF6aWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTI0NTcsImV4cCI6MjExMzI2ODQ1N30.LdbOQZlwnQvWhSS5HhB2oWu9YIbwSv20UUw9GjwMWuM";
 const SB_ON=SB_URL.startsWith("http")&&SB_KEY.length>20;
 let autoSaveEnabled=true,cloudBusy=false,cloudDirty=false,cloudTimer=null,lastCloudSave=0;
-function sbSetStatus(t){['cloudStatus','cloudStatus2','cloudStatus3','cloudStatus4'].forEach(id=>{if($(id))$(id).textContent=t});document.querySelectorAll('.autoStatus').forEach(e=>e.textContent=t)}
+function sbSetStatus(t){['cloudStatus2','cloudStatus3','cloudStatus4'].forEach(id=>{if($(id))$(id).textContent=t});document.querySelectorAll('.autoStatus').forEach(e=>e.textContent=t)}
 async function sbReq(table,method,body,query){if(!SB_ON)throw new Error("Supabase not configured");let url=SB_URL+"/rest/v1/"+table+"?select=*"+(query||"");let r=await fetch(url,{method:method||"GET",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:method==="POST"?"resolution=merge-duplicates,return=representation":"return=representation"},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(await r.text());return r.json()}
 const clean=x=>{let o={};for(let k in x){let v=x[k];if(v===""||v===undefined)v=null;o[k]=v}return o};
 const num=v=>{let n=Number(v||0);return isNaN(n)?0:n};
@@ -212,10 +201,6 @@ const originalSale=x=>{try{return (x.items?x.items.reduce((a,i)=>a+i.qty*i.price
 const totalSale=x=>x.paid==='Free-Donation'?0:originalSale(x);
 const badgeFor=x=>x.paid==='Free-Donation'?'free':x.paid==='Unpaid'?'low':'';
 function save(){try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}try{renderAll()}catch(e){}queueCloudPush();if(openDetail){let t=openDetail;openDetail='';try{toggleDetail(t)}catch(e){}}}
-function enterApp(){try{$('login').classList.add('hidden');$('app').classList.remove('hidden');$('nav').classList.remove('hidden');$('fab').classList.remove('hidden');}catch(e){}try{renderAll()}catch(e){alert('Opened but render error: '+e.message)}if(SB_ON)sbSetStatus("☁️ Auto-Save ON - Connected")}
-function doLogin(){let u=($('user').value||'').trim().toLowerCase();let p=($('pass').value||'').trim();if(u==='admin'&&p==='1234'){enterApp()}else{$('loginMsg').textContent='❌ Wrong - Username: admin | Password: 1234 | You typed: '+u+' / '+p;alert('Wrong password\n\nUsername: admin\nPassword: 1234\n\nYou typed: '+u+' / '+p+'\n\nIf still fails, tap Force Open below.');}}
-function forceLogin(){enterApp();alert('Force Opened ✅\n\nIf your data is missing, go to More > Download from Cloud')}
-function logoutClinic(){$('app').classList.add('hidden');$('nav').classList.add('hidden');$('fab').classList.add('hidden');$('login').classList.remove('hidden');window.scrollTo(0,0)}
 function show(id){closePrint();['home','sales','stock','patients','appt','more','exp','staff','reports','billing'].forEach(x=>{let e=$(x);if(e)e.classList.toggle('hidden',x!==id)});['home','appt','sales','stock','more'].forEach(x=>{let b=$('t-'+x);if(b)b.classList.toggle('active',x===id||(x==='more'&&['patients','exp','staff','reports','billing'].includes(id)))});try{renderAll()}catch(e){}}
 function openStock(c){cat=c;show('stock')}
 function globalSearch(q){if(q.length<2)return;if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}else if(db.sales.some(x=>(invNo(x)+x.cust).toLowerCase().includes(q.toLowerCase())))show('billing');else{show('stock');renderStock(q)}}
@@ -253,7 +238,7 @@ function printPatients(){openPrint('<h3>🧑‍⚕️ Patients</h3>'+$('listPati
 function printAppt(){openPrint('<h3>📅 Appointments</h3>'+$('listAppt').innerHTML,'Appointments')}
 function printStock(){openPrint('<h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'Stock List')}
 function printExpenses(){openPrint('<h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'Expenses')}
-async function openInSafari(){try{localStorage.clinicPrint=$('printContent').innerHTML}catch(e){}let url=location.href.split('?')[0]+'?print=1&v=4009';try{if(navigator.share){await navigator.share({title:'Green Layer Clinic - Print',text:'Open this link in Safari to Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url)}catch(e){}alert('Link copied! Open in Safari')}
+async function openInSafari(){try{localStorage.clinicPrint=$('printContent').innerHTML}catch(e){}let url=location.href.split('?')[0]+'?print=1&v=4010';try{if(navigator.share){await navigator.share({title:'Green Layer Clinic - Print',text:'Open this link in Safari to Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url)}catch(e){}alert('Link copied! Open in Safari')}
 async function sharePrint(){let content=$('printContent').innerHTML;let full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Green Layer Clinic</title><style>body{font-family:Arial;margin:20px;color:#17324f}.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #dbe7f2;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px}.stamp{border:3px solid;padding:6px 18px;border-radius:10px;font-weight:700}.mini,.red,.item button{display:none!important}</style></head><body>'+content+'</body></html>';let file=new File([full],'Green-Layer-Clinic.html',{type:'text/html'});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Green Layer Clinic',text:'Green Layer Clinic Report'});return}if(navigator.share){await navigator.share({title:'Green Layer Clinic',text:content.replace(/<[^>]+>/g,' ')});return}}catch(e){}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='Green-Layer-Clinic.html';a.click();alert('File downloaded. Open in Safari > Share > Print')}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;$('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;$('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';$('stockFormTitle').textContent='✏️ Edit: '+iconFor(x)+' '+x.name;$('stockSaveBtn').textContent='✅ Update Stock';$('stockCancelBtn').classList.remove('hidden');show('stock');$('stockForm').scrollIntoView({behavior:'smooth'})}
 function cancelEditStock(){editingStockId=null;['stName','stQty','stPrice','stCost','stExpiry','stSupplier'].forEach(id=>$(id).value='');$('stockFormTitle').textContent='Add Stock';$('stockSaveBtn').textContent='+ Save Stock';$('stockCancelBtn').classList.add('hidden')}
@@ -288,7 +273,7 @@ function renderAll(){try{fillDates();renderSales();renderBills();renderStock();r
 function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
 function exportCSV(){let rows=['Invoice,Patient,Category,Item,Qty,Price,Total,Paid,Method,Month'];db.sales.forEach(x=>(x.items||[]).forEach(i=>rows.push([invNo(x),x.cust,i.type,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.method||'',x.month].join(','))));download('clinic-sales.csv',rows.join('\n'))}
 function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
-if(SB_ON)sbSetStatus("☁️ Auto-Save ON - Ready - Login admin / 1234");
-$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+if(SB_ON)sbSetStatus("☁️ Auto-Save ON - Ready");
+renderAll();
 try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.clinicPrint){$('printContent').innerHTML=localStorage.clinicPrint;$('mainWrap').style.display='none';$('printArea').classList.add('show');setTimeout(function(){window.print()},800)}}catch(e){}
 </script></body></html>
