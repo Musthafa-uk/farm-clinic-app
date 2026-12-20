@@ -1,6 +1,7 @@
+<!-- FARM V3000 CLOUD READY - If you see V3000, it's NEW -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Farm Pro</title><meta name="theme-color" content="#1d9d4e">
+<title>Green Layer Farm Pro V3000</title><meta name="theme-color" content="#1d9d4e">
 <style>
 :root{--green:#1d9d4e;--dark:#147a3a;--bg:#f4fbf6;--text:#17324f;--muted:#71879a;--line:#d8ecdd;--red:#e74c3c;--blue:#0b6bcb}
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
@@ -49,18 +50,18 @@ body>*{display:none!important}
 </style></head><body><main class="wrap" id="mainWrap">
 
 <section id="login" class="card">
-<div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>🌱 Green Layer Farm Pro</h2>
+<div class="brand"><img class="logo" src="logo.png" alt="Logo"><div><h2>🌱 Green Layer Farm Pro V3000</h2>
 <div class="small">Musthafa | 7820784<br>R. Kinolhas</div></div></div>
 <p class="small">Welcome back, Admin</p>
 <label>Username<input id="user" value="admin" autocomplete="username"></label>
 <label>Password<input id="pass" type="password" placeholder="1234" autocomplete="current-password"></label>
 <button class="dark" onclick="doLogin()">Login</button>
-<p class="small" id="cloudStatus">☁️ Cloud: Not configured</p></section>
+<p class="small" id="cloudStatus">☁️ Cloud Ready V3000</p></section>
 
 <div id="app" class="hidden">
 <section id="home">
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo">
-<div style="flex:1"><h2>🌱 Green Layer Farm Pro</h2><div class="small">Musthafa | R. Kinolhas</div></div>
+<div style="flex:1"><h2>🌱 Green Layer Farm Pro V3000</h2><div class="small">Musthafa | R. Kinolhas</div></div>
 <button class="mini" onclick="show('exp')">🛒</button></div>
 <p class="small">Good day 👋 <a href="index.html">← Platforms</a> | <span id="cloudStatus2">☁️ Cloud: Off</span></p>
 <input type="search" placeholder="🔍 Search customer, banana, eggs, invoice..." oninput="globalSearch(this.value)">
@@ -155,8 +156,8 @@ body>*{display:none!important}
 <section id="more" class="hidden"><h2>More</h2><div class="more">
 <button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('customers')">👥<br>Customers</button>
 <button onclick="show('exp')">🛒<br>Buy / Expenses</button><button onclick="show('reports')">📊<br>Reports</button></div>
-<div class="card"><h3>☁️ Cloud Sync - Supabase</h3>
-<p class="small" id="cloudStatus3">Not configured. Paste URL + Key in code.</p>
+<div class="card"><h3>☁️ Cloud Sync - Supabase V3000</h3>
+<p class="small" id="cloudStatus3">Cloud Ready V3000</p>
 <button class="dark" onclick="cloudPush()">☁️ Upload All to Cloud Now</button>
 <button onclick="cloudPull()">⬇ Download All from Cloud</button>
 <button class="blue" onclick="cloudPush(true)">🔄 Force Upload - Overwrite Cloud</button></div></section>
@@ -220,11 +221,11 @@ body>*{display:none!important}
 
 <script>
 "use strict";
-/* ===== SUPABASE - green-layer ===== */
+/* ===== SUPABASE - green-layer V3000 ===== */
 const SB_URL = "https://vtoqttzuwhnsouqazicv.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3F0dHp1d2huc291cWF6aWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTI0NTcsImV4cCI6MjExMzI2ODQ1N30.LdbOQZlwnQvWhSS5HhB2oWu9YIbwSv20UUw9GjwMWuM";
 const SB_ON = SB_URL.startsWith("http") && SB_KEY.length > 20;
-function sbSetStatus(t){['cloudStatus','cloudStatus2','cloudStatus3'].forEach(id=>{if($(id))$(id).textContent=t})}
+function sbSetStatus(t){['cloudStatus','cloudStatus2','cloudStatus3'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=t})}
 async function sbReq(table,method,body,query){
 if(!SB_ON) throw new Error("Supabase not configured");
 let url=SB_URL+"/rest/v1/"+table+"?select=*"+(query||"");
@@ -587,7 +588,7 @@ function exportCSV(){let rows=['Invoice,Customer,Category,Product,Qty,Price,Tota
 db.sales.forEach(x=>(x.items||[]).forEach(i=>rows.push([invNo(x),x.cust,i.type,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.method||'',x.month].join(','))));
 download('farm-sales.csv',rows.join('\n'))}
 function backup(){download('farm-backup.json',JSON.stringify(db,null,2))}
-if(SB_ON) sbSetStatus("☁️ Cloud Ready - Login then More > Download");
+if(SB_ON) sbSetStatus("☁️ Cloud Ready V3000 - Login then More > Download");
 try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.farmPrint){
 $('printContent').innerHTML=localStorage.farmPrint;
 $('mainWrap').style.display='none';$('printArea').classList.add('show');
