@@ -1,7 +1,7 @@
-<!-- FARM V4003 - ALL PRINT + CLOUD BUTTONS -->
+<!-- FARM V4005 - AUTO-SAVE TO SUPABASE -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Farm Pro V4003</title><meta name="theme-color" content="#1d9d4e">
+<title>Green Layer Farm Pro V4005 Auto-Save</title><meta name="theme-color" content="#1d9d4e">
 <style>
 :root{--green:#1d9d4e;--dark:#147a3a;--bg:#f4fbf6;--text:#17324f;--muted:#71879a;--line:#d8ecdd;--red:#e74c3c;--blue:#0b6bcb;--orange:#f39c12}
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
@@ -32,6 +32,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 .stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}
 .alert{background:#fff3d6;border:1px solid #f0d48a;border-radius:16px;padding:14px;margin:10px 0}
 .autoBox{background:#eaf7ee;border:1px solid #bfe3ca;border-radius:16px;padding:14px;margin:8px 0}
+.autoSave{background:#e7f5eb;border:1px solid #bfe3ca;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:#147a3a}
 .iconPick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .iconPick button{background:#f3faf3;color:#111;padding:10px 2px;font-size:22px;border:1px solid #e1f0e1}
 .iconPick button.active{background:var(--dark);color:#fff;border-color:var(--dark)}
@@ -43,9 +44,10 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div id="app">
 <section id="home">
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo" onerror="this.style.display='none'">
-<div style="flex:1"><h2>🌱 Green Layer Farm V4003</h2><div class="small">Musthafa | 7820784 | R. Kinolhas</div></div>
+<div style="flex:1"><h2>🌱 Green Layer Farm V4005</h2><div class="small">Musthafa | 7820784 | R. Kinolhas</div></div>
 <button class="mini" onclick="show('exp')">🛒</button></div>
-<p class="small">Good day 👋 <a href="index.html">← Platforms</a> | <span id="cloudStatus2">☁️ Cloud Ready</span></p>
+<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
+<div class="autoSave">☁️ Auto-Save: <span id="cloudStatus2">ON - Ready</span></div>
 <input type="search" placeholder="🔍 Search customer, banana, eggs, invoice..." oninput="globalSearch(this.value)">
 <div id="alerts"></div>
 <div class="grid">
@@ -67,6 +69,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="card"><h3>🧾 Recent Bills</h3><div id="recent"></div></div></section>
 
 <section id="sales" class="hidden"><h2>💰 Sell Products</h2>
+<div class="autoSave">☁️ Auto-Save: <span class="autoStatus">ON</span></div>
 <div class="card"><h3>New Bill - Customer Auto-Fill</h3>
 <label class="small">👥 Select Customer - rest auto-fills</label><select id="saleCust" onchange="onCustomerChange()"></select>
 <div id="custAutoBox" class="autoBox hidden"></div>
@@ -81,7 +84,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="grid"><input id="saleDel" type="number" value="0" placeholder="Delivery" oninput="renderCart()"><input id="saleDiscount" type="number" value="0" placeholder="Discount" oninput="renderCart()"></div>
 <textarea id="saleNote" placeholder="Bill Note"></textarea>
 <div class="grid"><select id="salePaid"><option>Paid</option><option>Unpaid</option><option>Free-Donation</option></select><select id="saleMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select></div>
-<h3>Total: <span id="saleTotal">MVR 0</span></h3><button onclick="addSale()">✅ Save Full Bill</button></div>
+<h3>Total: <span id="saleTotal">MVR 0</span></h3><button onclick="addSale()">✅ Save Full Bill - Auto-Saves to Cloud</button></div>
 <div class="card"><div id="listSales"></div></div></section>
 
 <section id="billing" class="hidden"><h2>🧾 Billing</h2>
@@ -92,7 +95,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <section id="customers" class="hidden"><h2>👥 Customers - Editable</h2>
 <div class="card"><h3 id="custFormTitle">➕ Add Customer</h3>
 <input id="cuName" placeholder="Customer name *"><input id="cuPhone" placeholder="Phone"><input id="cuIsland" placeholder="Island / Address"><textarea id="cuNote" placeholder="Note"></textarea>
-<button id="custSaveBtn" onclick="saveCustomer()">+ Save Customer</button>
+<button id="custSaveBtn" onclick="saveCustomer()">+ Save Customer - Auto-Saves to Cloud</button>
 <button id="custCancelBtn" class="dark hidden" onclick="cancelEditCust()">Cancel Edit</button></div>
 <button onclick="printCustomers()">🖨 Print Customers / PDF</button>
 <input type="search" placeholder="🔍 Search customers..." oninput="renderCustomers(this.value)">
@@ -112,27 +115,29 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="grid"><input id="stQty" type="number" placeholder="Quantity"><select id="stUnit"><option>pcs</option><option>kg</option><option>bunches</option><option>packets</option><option>boxes</option><option>bags</option><option>trays</option><option>plants</option></select></div>
 <div class="grid"><input id="stPrice" type="number" placeholder="Sell price MVR"><input id="stCost" type="number" placeholder="Buy cost MVR"></div>
 <label class="small">Expiry / Harvest date</label><input id="stExpiry" type="date"><input id="stSupplier" placeholder="Supplier / Farm">
-<button id="stockSaveBtn" onclick="saveStock()">+ Save Product</button>
+<button id="stockSaveBtn" onclick="saveStock()">+ Save Product - Auto-Saves to Cloud</button>
 <button id="stockCancelBtn" class="dark hidden" onclick="cancelEditStock()">Cancel Edit</button></div></section>
 
 <section id="more" class="hidden"><h2>More</h2><div class="more">
 <button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('customers')">👥<br>Customers</button>
 <button onclick="show('exp')">🛒<br>Buy / Expenses</button><button onclick="show('reports')">📊<br>Reports</button></div>
-<div class="card"><h3>☁️ Cloud Sync - Supabase V4003</h3><p class="small" id="cloudStatus3">Cloud Ready V4003</p>
+<div class="card"><h3>☁️ Cloud Sync - Auto-Save V4005</h3><p class="small" id="cloudStatus3">Auto-Save ON - Every change saves automatically</p>
+<div class="autoSave">☁️ Status: <span id="cloudStatus4">Ready - Auto-Save ON</span></div>
 <button class="dark" onclick="cloudPush()">☁️ Upload All to Cloud</button>
 <button onclick="cloudPull()">⬇ Download All from Cloud</button>
-<button class="blue" onclick="cloudPush(true)">🔄 Force Upload - Overwrite Cloud</button></div></section>
+<button class="blue" onclick="cloudPush(true)">🔄 Force Upload - Overwrite Cloud</button>
+<p class="small">You don't need to tap Upload - App saves automatically after every Save / Edit / Sell / Buy / Delete. Upload buttons are only for backup.</p></div></section>
 
 <section id="exp" class="hidden"><h2>🛒 Buy / Expenses</h2>
-<div class="card"><h3>🛒 Buy Stock</h3><p class="small">Stock qty auto increase + expense auto add</p>
+<div class="card"><h3>🛒 Buy Stock</h3><p class="small">Stock qty auto increase + expense auto add + auto-save to cloud</p>
 <label class="small">Category</label><select id="buyCat" onchange="fillBuyItems()"><option value="All">All Categories</option><option>Vegetables</option><option>Fruits</option><option>Plants</option><option>Seeds</option><option>Fertilizer</option><option>Eggs</option><option>Tools</option><option>Other</option></select>
 <label class="small">Product - Cost auto</label><select id="buyName" onchange="onBuyProductChange()"></select>
 <div id="buyAutoBox" class="autoBox hidden"></div>
 <div class="grid"><input id="buyQty" type="number" placeholder="Qty bought"><input id="buyCost" type="number" placeholder="Cost each - auto"></div>
 <input id="buySupplier" placeholder="Supplier - auto"><h3>Total: <span id="buyTotal">MVR 0</span></h3>
-<button class="dark" onclick="buyStock()">🛒 Buy + Add Expense</button></div>
+<button class="dark" onclick="buyStock()">🛒 Buy + Add Expense - Auto-Saves</button></div>
 <div class="card"><h3>🧾 Other Expense</h3><select id="exType"><option>Transport</option><option>Salary</option><option>Fertilizer</option><option>Seeds</option><option>Tools</option><option>Electricity</option><option>Other</option></select>
-<input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR"><button onclick="addExp()">+ Save Expense</button></div>
+<input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount MVR"><button onclick="addExp()">+ Save Expense - Auto-Saves</button></div>
 <button onclick="printExpenses()">🖨 Print Expenses / PDF</button>
 <div class="card"><h3>Expense List</h3><div id="listExp"></div></div></section>
 
@@ -171,16 +176,22 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 const SB_URL="https://vtoqttzuwhnsouqazicv.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3F0dHp1d2huc291cWF6aWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTI0NTcsImV4cCI6MjExMzI2ODQ1N30.LdbOQZlwnQvWhSS5HhB2oWu9YIbwSv20UUw9GjwMWuM";
 const SB_ON=SB_URL.startsWith("http")&&SB_KEY.length>20;
-function sbSetStatus(t){['cloudStatus2','cloudStatus3'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=t})}
+// ===== AUTO-SAVE ENGINE =====
+let autoSaveEnabled=true, cloudBusy=false, cloudDirty=false, cloudTimer=null, lastCloudSave=0;
+function sbSetStatus(t){['cloudStatus2','cloudStatus3','cloudStatus4'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=t});document.querySelectorAll('.autoStatus').forEach(e=>e.textContent=t)}
 async function sbReq(table,method,body,query){if(!SB_ON)throw new Error("Not configured");let url=SB_URL+"/rest/v1/"+table+"?select=*"+(query||"");let r=await fetch(url,{method:method||"GET",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:method==="POST"?"resolution=merge-duplicates,return=representation":"return=representation"},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(await r.text());return r.json()}
 const clean=x=>{let o={};for(let k in x){let v=x[k];if(v===""||v===undefined)v=null;o[k]=v}return o};
 const num=v=>{let n=Number(v||0);return isNaN(n)?0:n};
-function toCloud(t,x){if(t==="farm_customers")return clean({name:x.name,phone:x.phone,island:x.island||null,note:x.note||null});if(t==="farm_stock")return clean({name:x.name,type:x.type,icon:x.icon||null,qty:num(x.qty),unit:x.unit,price:num(x.price),cost:num(x.cost),expiry:x.expiry||null,supplier:x.supplier||null});if(t==="farm_sales")return clean({inv:x.inv,cust:x.cust,phone:x.phone,items:x.items||[],name:x.name,type:x.type,del:num(x.del),discount:num(x.discount),note:x.note||null,paid:x.paid,method:x.method||null,date:x.date,month:x.month,island:x.island||null});if(t==="farm_expenses")return clean({name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month});return x}
+function toCloud(t,x){if(t==="farm_customers")return clean({name:x.name,phone:x.phone,island:x.island||null,note:x.note||null});if(t==="farm_stock")return clean({name:x.name,type:x.type,icon:x.icon||null,qty:num(x.qty),unit:x.unit,price:num(x.price),cost:num(x.cost),expiry:x.expiry||null,supplier:x.supplier||null});if(t==="farm_sales")return clean({inv:x.inv,cust:x.cust,phone:x.phone,items:x.items||[],name:x.name,type:x.type,del:num(x.del),discount:num(x.discount),note:x.note||null,paid:x.paid,method:x.method||null,date:x.date,month:x.month});if(t==="farm_expenses")return clean({name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month});return x}
 function fromCloud(t,x){if(t==="farm_customers")return{id:x.id,name:x.name,phone:x.phone||"",island:x.island||"",note:x.note||""};if(t==="farm_stock")return{id:x.id,name:x.name,type:x.type,icon:x.icon||"",qty:num(x.qty),unit:x.unit||"pcs",price:num(x.price),cost:num(x.cost),expiry:x.expiry||"",supplier:x.supplier||""};if(t==="farm_sales")return{id:x.id,inv:x.inv,cust:x.cust,phone:x.phone||"",items:x.items||[],name:x.name||"",type:x.type||"",del:num(x.del),discount:num(x.discount),note:x.note||"",paid:x.paid,method:x.method||"",date:x.date,month:x.month,island:x.island||""};if(t==="farm_expenses")return{id:x.id,name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month};return x}
-const MAP={farm_customers:"customers",farm_stock:"stock",farm_sales:"sales",farm_expenses:"exp"};let cloudTimer=null;
-function queueCloudPush(){if(!SB_ON)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(true),2000)}
-async function cloudPush(silent){if(!SB_ON){if(!silent)alert("Cloud not configured");return}try{sbSetStatus("☁️ Uploading...");for(let t in MAP){try{await sbReq(t,"DELETE",null,"&id=gt.0")}catch(e){}let rows=db[MAP[t]].map(x=>toCloud(t,x));if(rows.length)await sbReq(t,"POST",rows)}sbSetStatus("☁️ Synced ✅ "+new Date().toLocaleTimeString());if(!silent)alert("☁️ Uploaded ✅ - Overwrote Cloud")}catch(e){sbSetStatus("☁️ Upload failed: "+e.message);if(!silent)alert("Cloud error: "+e.message)}}
-async function cloudPull(){if(!SB_ON){alert("Cloud not configured");return}try{sbSetStatus("☁️ Downloading...");let any=false;for(let t in MAP){let rows=await sbReq(t,"GET");if(rows&&rows.length){db[MAP[t]]=rows.map(x=>fromCloud(t,x));any=true}}if(any){localStorage.farmPro4=JSON.stringify(db);renderAll();sbSetStatus("☁️ Downloaded ✅");alert("☁️ Downloaded ✅")}else{sbSetStatus("☁️ Cloud empty");alert("Cloud empty - tap Upload first")}}catch(e){sbSetStatus("☁️ Download failed");alert("Cloud error: "+e.message)}}
+const MAP={farm_customers:"customers",farm_stock:"stock",farm_sales:"sales",farm_expenses:"exp"};
+function queueCloudPush(){if(!SB_ON||!autoSaveEnabled)return;cloudDirty=true;sbSetStatus("☁️ Auto-Saving...");clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(true),800)}
+async function cloudPush(silent){if(!SB_ON)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;try{sbSetStatus("☁️ Auto-Saving...");for(let t in MAP){try{await sbReq(t,"DELETE",null,"&id=gt.0")}catch(e){}let rows=db[MAP[t]].map(x=>toCloud(t,x));if(rows.length)await sbReq(t,"POST",rows)}lastCloudSave=Date.now();cloudDirty=false;sbSetStatus("☁️ Auto-Saved ✅ "+new Date().toLocaleTimeString());if(!silent)alert("☁️ Uploaded ✅ - Auto-Save ON")}catch(e){sbSetStatus("☁️ Auto-Save Failed - Will Retry");cloudDirty=true;setTimeout(()=>{cloudBusy=false;cloudPush(true)},5000);if(!silent)alert("Cloud error: "+e.message)}cloudBusy=false;if(cloudDirty){cloudDirty=false;queueCloudPush()}}
+async function cloudPull(){if(!SB_ON){alert("Cloud not configured");return}try{sbSetStatus("☁️ Downloading...");let any=false;for(let t in MAP){let rows=await sbReq(t,"GET");if(rows&&rows.length){db[MAP[t]]=rows.map(x=>fromCloud(t,x));any=true}}if(any){localStorage.farmPro4=JSON.stringify(db);renderAll();sbSetStatus("☁️ Downloaded ✅ - Auto-Save ON");alert("☁️ Downloaded ✅")}else{sbSetStatus("☁️ Cloud empty - Auto-Save ON");alert("Cloud empty - tap Upload first")}}catch(e){sbSetStatus("☁️ Download failed");alert("Cloud error: "+e.message)}}
+// Auto-save every 30 sec + when app closes / hides
+setInterval(()=>{if(cloudDirty||Date.now()-lastCloudSave>30000)cloudPush(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudPush(true)});
+window.addEventListener('beforeunload',()=>{if(cloudDirty){try{localStorage.farmPro4=JSON.stringify(db)}catch(e){}}});
 const $=id=>document.getElementById(id),M=n=>'MVR '+Number(n||0).toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
@@ -197,7 +208,6 @@ const badgeFor=x=>x.paid==='Free-Donation'?'free':x.paid==='Unpaid'?'low':'';
 function save(){try{localStorage.farmPro4=JSON.stringify(db)}catch(e){}renderAll();queueCloudPush()}
 function show(id){closePrint();['home','sales','stock','customers','more','exp','reports','billing'].forEach(x=>{let e=$(x);if(e)e.classList.toggle('hidden',x!==id)});['home','exp','sales','stock','more'].forEach(x=>{let b=$('t-'+x);if(b)b.classList.toggle('active',x===id||(x==='more'&&['customers','reports','billing'].includes(id)))});renderAll();window.scrollTo(0,0)}
 function globalSearch(q){if(q.length<2)return;if(db.customers.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('customers');renderCustomers(q)}else if(db.sales.some(x=>(invNo(x)+x.cust).toLowerCase().includes(q.toLowerCase())))show('billing');else{show('stock');renderStock(q)}}
-// ===== PRINT SYSTEM =====
 function doRealPrint(){try{window.print()}catch(e){openInSafari()}}
 function doPrint(html){try{localStorage.farmPrint=html}catch(e){}$('printContent').innerHTML=html;$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';$('printArea').classList.add('show');window.scrollTo(0,0)}
 function closePrint(){$('printArea').classList.remove('show');$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';window.scrollTo(0,0)}
@@ -207,9 +217,8 @@ function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;doPrint
 function printStock(){openPrint('<h3>📦 Stock List</h3>'+db.stock.map(stockRow).join(''),'Stock List')}
 function printCustomers(){openPrint('<h3>👥 Customers</h3>'+$('listCustomers').innerHTML,'Customers')}
 function printExpenses(){openPrint('<h3>🧾 Expenses</h3>'+$('listExp').innerHTML,'Expenses')}
-async function openInSafari(){try{localStorage.farmPrint=$('printContent').innerHTML}catch(e){}let url=location.href.split('?')[0]+'?print=1&v=4003';try{if(navigator.share){await navigator.share({title:'Green Layer Farm - Print',text:'Open this link in Safari to Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url)}catch(e){}alert('Link copied!\n\n1. Close Homepage app\n2. Open Safari app\n3. Paste link\n4. Print preview will open, tap Print')}
+async function openInSafari(){try{localStorage.farmPrint=$('printContent').innerHTML}catch(e){}let url=location.href.split('?')[0]+'?print=1&v=4005';try{if(navigator.share){await navigator.share({title:'Green Layer Farm - Print',text:'Open this link in Safari to Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url)}catch(e){}alert('Link copied!\n\n1. Close Homepage app\n2. Open Safari app\n3. Paste link\n4. Print preview will open, tap Print')}
 async function sharePrint(){let content=$('printContent').innerHTML;let full='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Green Layer Farm</title><style>body{font-family:Arial;margin:20px;color:#17324f}.item{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eee}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{border:1px solid #d8ecdd;border-radius:16px;padding:16px}.num{font-size:22px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}.badge{background:#e7f5eb;padding:5px 10px;border-radius:20px}.stamp{border:3px solid;padding:6px 18px;border-radius:10px;font-weight:700}.mini,.red,.item button{display:none!important}</style></head><body>'+content+'</body></html>';let file=new File([full],'Green-Layer-Farm.html',{type:'text/html'});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Green Layer Farm',text:'Green Layer Farm Report / Bill'});return}if(navigator.share){await navigator.share({title:'Green Layer Farm',text:content.replace(/<[^>]+>/g,' ')});return}}catch(e){}let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([full],{type:'text/html'}));a.download='Green-Layer-Farm.html';a.click();alert('File downloaded. Open in Safari > Share > Print > Save as PDF')}
-// ===== AUTO-FILL =====
 function onCustomerChange(){let name=$('saleCust').value;let c=db.customers.find(x=>x.name===name);if(!c||name==='Walk-in'){$('salePhone').value='';$('saleIsland').value='';$('saleCustNote').value='';$('custAutoBox').classList.add('hidden');$('custAutoBox').innerHTML='';return}$('salePhone').value=c.phone||'';$('saleIsland').value=c.island||'';$('saleCustNote').value=c.note||'';let bal=db.sales.filter(s=>s.cust===name&&s.paid==='Unpaid').reduce((a,s)=>a+totalSale(s),0);let totalBills=db.sales.filter(s=>s.cust===name).length;let last=db.sales.find(s=>s.cust===name);$('custAutoBox').classList.remove('hidden');$('custAutoBox').innerHTML=`<b>👤 ${esc(c.name)}</b> &nbsp; <span class="badge ${bal?'low':''}">Balance ${M(bal)}</span><br><span class="small">📞 ${esc(c.phone||'-')} &nbsp;|&nbsp; 📍 ${esc(c.island||'-')} &nbsp;|&nbsp; 🧾 ${totalBills} bills ${last?'| Last: '+esc(last.date)+' - '+M(totalSale(last)):''}<br>${c.note?'📝 '+esc(c.note):''}</span>`}
 function onProductChange(){let s=db.stock.find(x=>x.name===$('saleName').value);if(!s)return;$('salePrice').value=s.price;$('prodAutoBox').classList.remove('hidden');$('prodAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b> &nbsp; <span class="badge">${s.qty} ${esc(s.unit)} in stock</span><br><span class="small">${esc(s.type)} | Sell ${M(s.price)} | Buy ${M(s.cost||0)} | ${esc(s.supplier||'No supplier')} ${s.expiry?'| Exp '+esc(s.expiry):''}</span>`}
 function onBuyProductChange(){let s=db.stock.find(x=>x.name===$('buyName').value);if(!s)return;$('buyCost').value=s.cost||'';$('buySupplier').value=s.supplier||'';$('buyAutoBox').classList.remove('hidden');$('buyAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b> - Stock ${s.qty} ${esc(s.unit)} | Cost ${M(s.cost||0)} | Sell ${M(s.price)} | Supplier ${esc(s.supplier||'-')}`;buyCalc()}
@@ -220,15 +229,15 @@ function pickIcon(e){selIcon=e;$('selIcon').textContent=e;$('selIconName').textC
 function addCategory(){let n=$('newCat').value.trim();if(!n)return alert('Enter category');if(CATS.some(c=>c.toLowerCase()===n.toLowerCase()))return alert('Exists');CATS.push(n);db.cats=CATS;['stType','saleCat','buyCat'].forEach(id=>{let s=$(id);if(!s)return;let o=document.createElement('option');o.textContent=n;o.value=n;s.appendChild(o)});$('newCat').value='';$('stType').value=n;autoIcon();save();alert('✅ '+n+' added')}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;$('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;$('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';selIcon=x.icon||iconFor(x);renderIconPick();$('selIcon').textContent=selIcon;$('selIconName').textContent=x.name;$('stockFormTitle').textContent='✏️ Edit Stock: '+iconFor(x)+' '+x.name;$('stockSaveBtn').textContent='✅ Update Product';$('stockCancelBtn').classList.remove('hidden');show('stock');setTimeout(()=>$('stockForm').scrollIntoView({behavior:'smooth'}),100)}
 function cancelEditStock(){editingStockId=null;selIcon='🍅';renderIconPick();['stName','stQty','stPrice','stCost','stExpiry','stSupplier'].forEach(id=>$(id).value='');$('stockFormTitle').textContent='➕ Add Product';$('stockSaveBtn').textContent='+ Save Product';$('stockCancelBtn').classList.add('hidden')}
-function saveStock(){if(!$('stName').value.trim())return alert('Enter product name');let data={name:$('stName').value.trim(),type:$('stType').value,icon:selIcon||guessIcon($('stName').value,$('stType').value),qty:+$('stQty').value||0,unit:$('stUnit').value,price:+$('stPrice').value||0,cost:+$('stCost').value||0,expiry:$('stExpiry').value,supplier:$('stSupplier').value};if(db.stock.some(x=>x.name.toLowerCase()===data.name.toLowerCase()&&x.id!==editingStockId))return alert('Product name already exists');if(editingStockId){Object.assign(db.stock.find(s=>s.id===editingStockId),data);alert('✅ Product updated')}else{db.stock.unshift({id:Date.now(),...data});alert('✅ Product added')}cat=data.type;cancelEditStock();save()}
+function saveStock(){if(!$('stName').value.trim())return alert('Enter product name');let data={name:$('stName').value.trim(),type:$('stType').value,icon:selIcon||guessIcon($('stName').value,$('stType').value),qty:+$('stQty').value||0,unit:$('stUnit').value,price:+$('stPrice').value||0,cost:+$('stCost').value||0,expiry:$('stExpiry').value,supplier:$('stSupplier').value};if(db.stock.some(x=>x.name.toLowerCase()===data.name.toLowerCase()&&x.id!==editingStockId))return alert('Product name already exists');if(editingStockId){Object.assign(db.stock.find(s=>s.id===editingStockId),data);alert('✅ Product updated - Auto-Saving to Cloud...')}else{db.stock.unshift({id:Date.now(),...data});alert('✅ Product added - Auto-Saving to Cloud...')}cat=data.type;cancelEditStock();save()}
 function editCust(id){let x=db.customers.find(c=>c.id===id);if(!x)return;editingCustId=id;$('cuName').value=x.name;$('cuPhone').value=x.phone||'';$('cuIsland').value=x.island||'';$('cuNote').value=x.note||'';$('custFormTitle').textContent='✏️ Edit Customer: '+x.name;$('custSaveBtn').textContent='✅ Update Customer';$('custCancelBtn').classList.remove('hidden');show('customers');window.scrollTo(0,0)}
 function cancelEditCust(){editingCustId=null;['cuName','cuPhone','cuIsland','cuNote'].forEach(id=>$(id).value='');$('custFormTitle').textContent='➕ Add Customer';$('custSaveBtn').textContent='+ Save Customer';$('custCancelBtn').classList.add('hidden')}
-function saveCustomer(){if(!$('cuName').value.trim())return alert('Enter customer name');let data={name:$('cuName').value.trim(),phone:$('cuPhone').value,island:$('cuIsland').value,note:$('cuNote').value};if(editingCustId){Object.assign(db.customers.find(c=>c.id===editingCustId),data);alert('✅ Customer updated')}else{db.customers.unshift({id:Date.now(),...data});alert('✅ Customer added')}cancelEditCust();save()}
+function saveCustomer(){if(!$('cuName').value.trim())return alert('Enter customer name');let data={name:$('cuName').value.trim(),phone:$('cuPhone').value,island:$('cuIsland').value,note:$('cuNote').value};if(editingCustId){Object.assign(db.customers.find(c=>c.id===editingCustId),data);alert('✅ Customer updated - Auto-Saving...')}else{db.customers.unshift({id:Date.now(),...data});alert('✅ Customer added - Auto-Saving...')}cancelEditCust();save()}
 function custHistory(name){$('custHistory').innerHTML=`<div class="card"><h3>📋 History: ${esc(name)}</h3>${db.sales.filter(x=>x.cust===name).map(billRow).join('')||'No bills'}</div>`;$('custHistory').scrollIntoView()}
 function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c],old=$('saleName').value;$('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${icons[g]||'📦'} ${g}">`+it.map(x=>`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old)$('saleName').value=old;onProductChange()}
 function fillBuyItems(){let c=$('buyCat').value,groups=c==='All'?CATS:[c];$('buyName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${icons[g]||'📦'} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';onBuyProductChange()}
 function buyCalc(){$('buyTotal').textContent=M((+$('buyQty').value||0)*(+$('buyCost').value||0))}
-function buyStock(){let s=db.stock.find(x=>x.name===$('buyName').value);let qty=+$('buyQty').value,cost=+$('buyCost').value;if(!s||!qty)return alert('Select product + qty');s.qty+=qty;s.cost=cost;if($('buySupplier').value)s.supplier=$('buySupplier').value;db.exp.unshift({id:Date.now(),name:'Buy '+iconFor(s)+' '+s.name+' x'+qty+' '+s.unit,type:'Stock Purchase',amt:qty*cost,date:today(),month:thisMonth()});$('buyQty').value='';save();alert('Stock increased ✅ '+s.name+' now '+s.qty)}
+function buyStock(){let s=db.stock.find(x=>x.name===$('buyName').value);let qty=+$('buyQty').value,cost=+$('buyCost').value;if(!s||!qty)return alert('Select product + qty');s.qty+=qty;s.cost=cost;if($('buySupplier').value)s.supplier=$('buySupplier').value;db.exp.unshift({id:Date.now(),name:'Buy '+iconFor(s)+' '+s.name+' x'+qty+' '+s.unit,type:'Stock Purchase',amt:qty*cost,date:today(),month:thisMonth()});$('buyQty').value='';save();alert('Stock increased ✅ '+s.name+' now '+s.qty+' - Auto-Saving...')}
 function addToCart(){let st=db.stock.find(x=>x.name===$('saleName').value);if(!st)return alert('Select product');let qty=+$('saleQty').value||1,inCart=cart.filter(i=>i.name===st.name).reduce((a,i)=>a+i.qty,0);if(qty+inCart>st.qty)return alert('Only '+st.qty+' in stock');let old=cart.find(i=>i.name===st.name&&i.price===+$('salePrice').value);if(old)old.qty+=qty;else cart.push({name:st.name,type:st.type,icon:iconFor(st),qty,price:+$('salePrice').value});renderCart()}
 function renderCart(){let sub=cart.reduce((a,i)=>a+i.qty*i.price,0),total=sub+(+$('saleDel').value||0)-( +$('saleDiscount').value||0);$('cartBox').innerHTML=cart.length?`<h3>🛒 Bill Items (${cart.length})</h3>`+cart.map((i,n)=>`<div class="item"><div><b>${iconFor(i)} ${esc(i.name)}</b><br><span class="small">${esc(i.type)} | ${i.qty} x ${M(i.price)}</span></div><div style="text-align:right"><b>${M(i.qty*i.price)}</b><br><button class="red" onclick="cart.splice(${n},1);renderCart()">Remove</button></div></div>`).join('')+`<p>Subtotal <b>${M(sub)}</b></p>`:'<p class="small">Add Vegetables, Fruits, Eggs together.</p>';$('saleTotal').textContent=M(total)}
 function addSale(){if(!cart.length)addToCart();if(!cart.length)return;let s={id:Date.now(),inv:(db.sales[0]?.inv||0)+1,cust:$('saleCust').value,phone:$('salePhone').value,island:$('saleIsland').value,items:[...cart],name:cart.map(i=>i.name).join(', '),type:[...new Set(cart.map(i=>i.type))].join(', '),del:+$('saleDel').value||0,discount:+$('saleDiscount').value||0,note:$('saleNote').value,paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth()};cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});cart=[];$('saleNote').value='';db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
@@ -237,7 +246,7 @@ function invoiceHTML(x){let isFree=x.paid==='Free-Donation';return `<div id="inv
 function showInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;$('invoiceBox').innerHTML=invoiceHTML(x)+`<button onclick="printInvoice(${id})">🖨 Print / PDF</button><button class="dark" onclick="whatsappBill(${id})">📲 WhatsApp Bill</button>${x.paid==='Unpaid'?`<button class="dark" onclick="markPaid(${id})">✅ Mark Paid</button>`:''}`;$('invoiceBox').scrollIntoView()}
 function whatsappBill(id){let x=db.sales.find(s=>s.id===id),phone=(x.phone||'').replace(/\D/g,'');if(phone.length===7)phone='960'+phone;if(!phone)return alert('No phone');let msg=`🌱 Green Layer Farm\nInvoice ${invNo(x)}\nCustomer: ${x.cust}\n📍 ${x.island||''}\n`+x.items.map(i=>`${iconFor(i)} ${i.name} x${i.qty} = ${M(i.qty*i.price)}`).join('\n')+`\nTotal: ${M(totalSale(x))} (${x.paid})`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank')}
 function addExp(){if(!$('exName').value.trim()||!+$('exAmt').value)return alert('Enter name + amount');db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});$('exName').value='';$('exAmt').value='';save()}
-function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
+function del(t,id){if(confirm('Delete? - Will auto-delete from Cloud too')){db[t]=db[t].filter(x=>x.id!==id);save()}}
 function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
 function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
 function repStatusFilter(f,b){repStatus=f;document.querySelectorAll('.pf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
@@ -259,6 +268,6 @@ let def={sales:[],customers:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinol
 let db;try{db=JSON.parse(localStorage.farmPro4||JSON.stringify(def))}catch(e){db=JSON.parse(JSON.stringify(def))}
 ['sales','customers','stock','exp'].forEach(k=>db[k]=db[k]||[]);if(db.cats&&db.cats.length)CATS=db.cats;
 try{$('buyQty').oninput=buyCalc;$('buyCost').oninput=buyCalc}catch(e){}
-renderAll();if(SB_ON)sbSetStatus("☁️ Cloud Ready V4003");
+renderAll();sbSetStatus("☁️ Auto-Save ON - Ready");
 try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.farmPrint){$('printContent').innerHTML=localStorage.farmPrint;$('mainWrap').style.display='none';$('printArea').classList.add('show');setTimeout(function(){window.print()},800)}}catch(e){}
 </script></body></html>
