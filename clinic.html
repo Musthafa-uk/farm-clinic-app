@@ -1,7 +1,7 @@
-<!-- CLINIC V4016 - BUY INVOICE LIKE SALES INVOICE -->
+<!-- CLINIC V4017 - FIXED HOME APP TO SAFARI PRINT + BUY INVOICE -->
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Clinic Pro V4016</title><meta name="theme-color" content="#0b6bcb">
+<title>Green Layer Clinic Pro V4017</title><meta name="theme-color" content="#0b6bcb">
 <style>
 :root{--blue:#0b6bcb;--dark:#084f96;--bg:#f5f9fd;--text:#17324f;--muted:#71879a;--line:#dbe7f2;--green:#1d9d4e;--red:#e74c3c}
 *{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div id="app">
 <section id="home">
 <div class="brand"><img class="logoSm" src="logo.png" alt="Logo" onerror="this.style.display='none'">
-<div style="flex:1"><h2>Green Layer Clinic Pro V4016</h2><div class="small">Musthafa | R. Kinolhas | Buy Invoice Like Sales</div></div>
+<div style="flex:1"><h2>Green Layer Clinic Pro V4017</h2><div class="small">Musthafa | R. Kinolhas | Safari Print Fixed</div></div>
 <button class="mini" onclick="show('appt')">🔔</button></div>
 <p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
 <div class="autoSave">☁️ Auto-Save: <span id="cloudStatus2">ON - Ready</span></div>
@@ -170,7 +170,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('patients')">🧑‍⚕️<br>Patients</button>
 <button onclick="show('appt')">📅<br>Appointments</button><button onclick="show('exp')">🧾<br>Expenses</button>
 <button onclick="show('staff')">👩‍⚕️<br>Staff</button><button onclick="show('reports')">📊<br>Reports</button></div>
-<div class="card"><h3>☁️ Cloud V4016</h3><div class="autoSave">☁️ <span id="cloudStatus4">Ready</span></div>
+<div class="card"><h3>☁️ Cloud V4017</h3><div class="autoSave">☁️ <span id="cloudStatus4">Ready</span></div>
 <button class="green" onclick="cloudPush()">☁️ Upload Now</button><button class="dark" onclick="cloudPull()">⬇ Download</button></div></section>
 <section id="exp" class="hidden"><h2>🧾 Expenses</h2>
 <div class="card"><h3>Other Expenses</h3><select id="exType"><option>Stock Purchase</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Salary</option><option>Rent</option><option>Electricity</option><option>Other</option></select><input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount"><button onclick="addExp()">+ Save Expense</button></div>
@@ -188,7 +188,7 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <button class="green" onclick="exportSellCSV()">⬇ Export Sell CSV</button>
 <button class="dark" onclick="backup()">⬇ Backup</button></div></section>
 </div></main>
-<div id="printArea"><div id="printBar"><button onclick="doRealPrint()">🖨 Print / PDF</button><button class="green" onclick="openInSafari()">🌐 Open in Safari</button><button class="green" onclick="sharePrint()">📤 Share</button><button class="dark" onclick="closePrint()">← Back</button></div><div id="printContent"></div></div>
+<div id="printArea"><div id="printBar"><button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button><button class="green" onclick="openInSafari()">🌐 Open in Safari - Fixed V4017</button><button class="green" onclick="sharePrint()">📤 Share / Save File</button><button class="dark" onclick="closePrint()">← Back</button></div><div id="printContent"></div></div>
 <button id="fab" onclick="show('sellProd')">+</button>
 <nav id="nav"><button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button><button id="t-appt" onclick="show('appt')">📅<br>Queue</button><button id="t-sellProd" onclick="show('sellProd')">💰<br>Sell</button><button id="t-stock" onclick="show('stock')">📦<br>Stock</button><button id="t-more" onclick="show('more')">☰<br>More</button></nav>
 <script>
@@ -221,7 +221,6 @@ const iconFor=x=>itemIcons[String(x.name||'').toLowerCase().trim()]||icons[x.typ
 let def={sales:[],patients:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',age:'30',gender:'Male',blood:'O+',note:''}],appt:[],stock:[{id:4,name:'Consultation',type:'Consultation',qty:999,unit:'visits',price:150,cost:0},{id:5,name:'Paracetamol',type:'Medicine',qty:100,unit:'pcs',price:5,cost:2},{id:6,name:'Amoxicillin',type:'Medicine',qty:40,unit:'packets',price:85,cost:50},{id:7,name:'Thermometer',type:'Tools',qty:10,unit:'pcs',price:250,cost:150},{id:8,name:'BP Monitor',type:'Equipment',qty:3,unit:'pcs',price:1200,cost:800},{id:9,name:'Blood Test',type:'Lab Test',qty:50,unit:'tests',price:250,cost:100},{id:10,name:'Vitamin Injection',type:'Injection',qty:3,unit:'pcs',price:200,cost:90}],exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,status:'Present'}]};
 let db;try{db=JSON.parse(localStorage.clinicPro2||JSON.stringify(def));if(!db||typeof db!=='object'||!Array.isArray(db.patients))throw new Error('bad')}catch(e){db=JSON.parse(JSON.stringify(def));try{localStorage.removeItem('clinicPro2')}catch(_){}}
 ['sales','patients','appt','stock','exp','staff'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
-// MIGRATE OLD BUYS -> Add buy invoice fields if missing
 db.exp.forEach(x=>{if(x.type==='Stock Purchase'&&!x.buyInv){let m=x.name.match(/x(\d+)/);x.buyQty=m?+m[1]:1;x.buyCost=x.buyQty?Math.round(x.amt/x.buyQty):x.amt;x.buyItem=x.name.replace(/^🛒 Buy /,'').replace(/ x\d+.*$/,'').trim();x.buyInv='BUY-'+String(x.id).slice(-5);x.buyNote='';x.buyPay=x.pay||'Cash';}});
 try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}
 [['Lancet Needle','Tools',100,'pcs',10,5],['Hijama Cup','Tools',20,'pcs',50,30],['Surgical Gloves','Tools',5,'boxes',180,110],['Surgical Spirit','Medicine',20,'bottles',60,35],['Tissue','Other',50,'packets',25,15],['Plastic Bag','Other',200,'pcs',2,1]].forEach(([name,type,qty,unit,price,cost],i)=>{if(!db.stock.some(x=>x.name&&x.name.toLowerCase()===name.toLowerCase()))db.stock.push({id:9000+i,name,type,qty,unit,price,cost,expiry:'',supplier:''})});
@@ -234,24 +233,10 @@ const totalSale=x=>x.paid==='Free-Donation'?0:originalSale(x);
 function save(){try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}try{renderAll()}catch(e){}queueCloudPush()}
 function show(id){closePrint();['home','sales','stock','patients','appt','more','exp','staff','reports','billing','buyProd','sellProd'].forEach(x=>{let e=$(x);if(e)e.classList.toggle('hidden',x!==id)});['home','appt','sales','stock','more','sellProd'].forEach(x=>{let b=$('t-'+x);if(b)b.classList.toggle('active',x===id||(x==='more'&&['patients','exp','staff','reports','billing','buyProd'].includes(id)))});try{renderAll()}catch(e){}}
 function globalSearch(q){if(q.length<2)return;if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}else if(db.sales.some(x=>(invNo(x)+x.cust).toLowerCase().includes(q.toLowerCase())))show('billing');else{show('stock');renderStock(q)}}
-// ===== BUY INVOICE LIKE SALES INVOICE =====
-function buyInvoiceHTML(x){
-let qty=x.buyQty||1,cost=x.buyCost|| (qty?Math.round(x.amt/qty):0),total=x.amt;
-let itemName=x.buyItem||x.name.replace(/^🛒 Buy /,'').replace(/ x\d+.*$/,'');
-let st=db.stock.find(s=>s.name===itemName);
-let unit=st?st.unit:'pcs';
-let note=x.buyNote||x.note||'';
-return `<div id="buyInvoice"><div class="invHead"><div><h2 style="margin:0;color:#0b6bcb">🌿 Green Layer Clinic</h2><p style="margin:4px 0" class="small">R. Kinolhas | Musthafa | 7820784</p></div><div style="text-align:right"><div class="stamp" style="color:#1d9d4e;border-color:#1d9d4e">🛒 PURCHASE</div><br><span class="small">Invoice ${buyInvNo(x)}</span></div></div>
-<p><b>Date:</b> ${esc(x.date)}<br><b>Supplier:</b> ${esc(x.supplier||'-')}<br><b>Payment:</b> ${esc(x.buyPay||x.pay||'Cash')}<br><b>Supplier Bill No:</b> ${esc(note||'-')}<br><b>Month:</b> ${esc(x.month||'')}</p>
-<table><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Total</th></tr><tr><td>${iconFor({name:itemName})} ${esc(itemName)}</td><td>${qty} ${esc(unit)}</td><td>${M(cost)}</td><td><b>${M(total)}</b></td></tr></table>
-<table><tr><td>Subtotal</td><td style="text-align:right">${M(total)}</td></tr><tr><td>Discount</td><td style="text-align:right">MVR 0</td></tr><tr><td><b>Grand Total</b></td><td style="text-align:right"><b>${M(total)}</b></td></tr></table>
-<p class="small">Received by: Green Layer Clinic - Stock added to inventory ✅<br>Supplier signature: ___________________ &nbsp; Clinic signature: ___________________</p>
-<p style="text-align:center" class="small">Thank you! - Green Layer Clinic</p></div>`;
-}
+function buyInvoiceHTML(x){let qty=x.buyQty||1,cost=x.buyCost||(qty?Math.round(x.amt/qty):0),total=x.amt;let itemName=x.buyItem||x.name.replace(/^🛒 Buy /,'').replace(/ x\d+.*$/,'');let st=db.stock.find(s=>s.name===itemName);let unit=st?st.unit:'pcs';let note=x.buyNote||x.note||'';return `<div id="buyInvoice"><div class="invHead"><div><h2 style="margin:0;color:#0b6bcb">🌿 Green Layer Clinic</h2><p style="margin:4px 0" class="small">R. Kinolhas | Musthafa | 7820784</p></div><div style="text-align:right"><div class="stamp" style="color:#1d9d4e;border-color:#1d9d4e">🛒 PURCHASE</div><br><span class="small">Invoice ${buyInvNo(x)}</span></div></div><p><b>Date:</b> ${esc(x.date)}<br><b>Supplier:</b> ${esc(x.supplier||'-')}<br><b>Payment:</b> ${esc(x.buyPay||x.pay||'Cash')}<br><b>Supplier Bill No:</b> ${esc(note||'-')}<br><b>Month:</b> ${esc(x.month||'')}</p><table><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Total</th></tr><tr><td>${iconFor({name:itemName})} ${esc(itemName)}</td><td>${qty} ${esc(unit)}</td><td>${M(cost)}</td><td><b>${M(total)}</b></td></tr></table><table><tr><td>Subtotal</td><td style="text-align:right">${M(total)}</td></tr><tr><td>Discount</td><td style="text-align:right">MVR 0</td></tr><tr><td><b>Grand Total</b></td><td style="text-align:right"><b>${M(total)}</b></td></tr></table><p class="small">Received by: Green Layer Clinic - Stock added ✅<br>Supplier signature: ___________________ &nbsp; Clinic signature: ___________________</p><p style="text-align:center" class="small">Thank you! - Green Layer Clinic</p></div>`}
 function showBuyInvoice(id){let x=db.exp.find(e=>e.id===id);if(!x)return;$('buyInvoiceBox').innerHTML=buyInvoiceHTML(x)+`<div style="display:flex;gap:8px"><button onclick="printBuyInvoice(${id})">🖨 Print Buy Invoice</button><button class="green" onclick="whatsappBuy(${id})">📲 WhatsApp Supplier</button><button class="dark" onclick="document.getElementById('buyInvoiceBox').innerHTML=''">Close</button></div>`;$('buyInvoiceBox').scrollIntoView({behavior:'smooth'})}
 function printBuyInvoice(id){let x=db.exp.find(e=>e.id===id);if(!x)return;doPrint(buyInvoiceHTML(x)+`<p style="text-align:center">Green Layer Clinic - Purchase Invoice ${buyInvNo(x)}</p>`)}
 function whatsappBuy(id){let x=db.exp.find(e=>e.id===id);if(!x)return;let msg=`Green Layer Clinic - Purchase Invoice ${buyInvNo(x)}\nDate: ${x.date}\nSupplier: ${x.supplier||'-'}\nItem: ${x.buyItem||x.name}\nQty: ${x.buyQty||''}\nTotal: ${M(x.amt)}\nPayment: ${x.buyPay||x.pay||'Cash'}`;window.open('https://wa.me/9607820784?text='+encodeURIComponent(msg),'_blank')}
-// ===== FARM STYLE BUY =====
 function fillBuyProdItems(){let c=$('buyPCat').value,groups=c==='All'?CATS:[c],old=$('buyPName').value;$('buyPName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - Stock ${x.qty} - Cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old&&db.stock.some(x=>x.name===old))$('buyPName').value=old;onBuyProdChange()}
 function onBuyProdChange(){let s=db.stock.find(x=>x.name===$('buyPName').value);if(!s)return;$('buyPCost').value=s.cost||'';$('buyPSupplier').value=s.supplier||'';$('buyPAutoBox').classList.remove('hidden');$('buyPAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b><br><span class="small">${esc(s.type)} | Stock ${s.qty} ${esc(s.unit)} | Cost ${M(s.cost||0)} | Sell ${M(s.price)}</span>`;buyProdCalc()}
 function buyProdCalc(){let q=+$('buyPQty').value||0,c=+$('buyPCost').value||0;$('buyPTotal').textContent=M(q*c);let s=db.stock.find(x=>x.name===$('buyPName').value);if(s)$('buyPProfitHint').textContent=`If sell all ${q} at ${M(s.price)}, profit ${M((s.price-c)*q)}`}
@@ -278,7 +263,6 @@ function tomorrowLabel(){let d=new Date();d.setDate(d.getDate()+1);return labelD
 function enableReminder(){if('Notification' in window)Notification.requestPermission();alert('8PM reminder enabled ✅')}
 function checkTomorrowReminder(manual){let tmr=tomorrowLabel(),list=db.appt.filter(x=>x.date.startsWith(tmr)&&x.status!=='Done');if(!list.length){if(manual)alert('No appointments tomorrow: '+tmr);return}let msg='Tomorrow: '+tmr+'\n'+list.map((x,i)=>(i+1)+'. '+x.name).join('\n');if(manual)window.open('https://wa.me/9607820784?text='+encodeURIComponent(msg),'_blank')}
 function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c],old=$('saleName').value;$('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old)$('saleName').value=old;onSaleProductChange()}
-function buyCalc(){}
 function addToCart(){let st=db.stock.find(x=>x.name===$('saleName').value);if(!st)return alert('Select item');let qty=+$('saleQty').value;let old=cart.find(i=>i.name===st.name);if(old)old.qty+=qty;else cart.push({name:st.name,type:st.type,qty,price:+$('salePrice').value});renderCart()}
 function renderCart(){let sub=cart.reduce((a,i)=>a+i.qty*i.price,0),total=sub+ +$('saleDel').value- +$('saleDiscount').value;$('cartBox').innerHTML=cart.length?cart.map((i,n)=>`<div class="item"><div><b>${esc(i.name)}</b> ${i.qty} x ${M(i.price)}</div><div><b>${M(i.qty*i.price)}</b> <button class="red" onclick="cart.splice(${n},1);renderCart()">Remove</button></div></div>`).join(''):'<p class="small">Add items.</p>';$('saleTotal').textContent=M(total)}
 function addSale(){if(!cart.length)addToCart();if(!cart.length)return;let s={id:Date.now(),inv:(db.sales[0]?.inv||0)+1,cust:$('saleCust').value,phone:$('salePhone').value,island:$('saleIsland').value,items:[...cart],name:cart.map(i=>i.name).join(', '),type:'',del:+$('saleDel').value,discount:+$('saleDiscount').value,note:$('saleNote').value,paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth()};cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});cart=[];$('saleNote').value='';db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
@@ -287,7 +271,8 @@ function invoiceHTML(x){let p=db.patients.find(p=>p.name===x.cust);return `<div 
 function showInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;$('invoiceBox').innerHTML=invoiceHTML(x)+`<button onclick="printInvoice(${id})">🖨 Print</button><button class="green" onclick="whatsappBill(${id})">📲 WhatsApp</button>${x.paid==='Unpaid'?`<button class="green" onclick="markPaid(${id})">✅ Mark Paid</button>`:''}`}
 function whatsappBill(id){let x=db.sales.find(s=>s.id===id),phone=(x.phone||'').replace(/\D/g,'');if(phone.length===7)phone='960'+phone;if(!phone)return alert('No phone');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent('Green Layer Clinic Invoice '+invNo(x)+' Total '+M(totalSale(x))),'_blank')}
 function doRealPrint(){try{window.print()}catch(e){}}
-function doPrint(html){try{localStorage.clinicPrint=html}catch(e){}$('printContent').innerHTML=html;$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';$('printArea').classList.add('show');window.scrollTo(0,0)}
+// ===== FIXED PRINT V4017 - HOME APP TO SAFARI =====
+function doPrint(html){window._lastPrintHtml=html;try{sessionStorage.setItem('clinicPrint',html)}catch(e){}$('printContent').innerHTML=html;$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';$('printArea').classList.add('show');window.scrollTo(0,0)}
 function closePrint(){$('printArea').classList.remove('show');$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';window.scrollTo(0,0)}
 function openPrint(html,title){doPrint('<div><h2>Green Layer Clinic</h2><p>'+esc(title)+' | '+esc(today())+'</p>'+html+'</div>')}
 function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;doPrint(invoiceHTML(x))}
@@ -298,8 +283,8 @@ function printStock(){openPrint(db.stock.map(stockRow).join(''),'Stock')}
 function printExpenses(){openPrint($('listExp').innerHTML,'Expenses')}
 function printBuys(){let html=db.exp.filter(x=>x.type==='Stock Purchase').map(x=>buyInvoiceHTML(x)+'<hr>').join('');openPrint(html||'No buys','Buy Invoices - All')}
 function printSells(){openPrint($('listSells').innerHTML,'Sell History')}
-async function openInSafari(){let url=location.href.split('?')[0]+'?print=1&v=4016';try{await navigator.share({title:'Print',url:url});return}catch(e){}alert('Copy link and open in Safari')}
-async function sharePrint(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('printContent').innerHTML],{type:'text/html'}));a.download='Clinic.html';a.click()}
+async function openInSafari(){let html=$('printContent').innerHTML||window._lastPrintHtml||'';if(!html)return alert('Tap Print first, then Open in Safari');let encoded='';try{encoded=btoa(unescape(encodeURIComponent(html)))}catch(e){encoded=btoa(html)}let url=location.href.split('?')[0].split('#')[0]+'?print=1&v=4017#P='+encoded;try{if(navigator.share){await navigator.share({title:'Clinic Print - Green Layer Clinic',text:'Tap to open Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url);alert('Link copied ✅\nNow open Safari and Paste - Print will open')}catch(e){prompt('Copy this link and paste in Safari:',url)}}
+async function sharePrint(){let html=$('printContent').innerHTML||window._lastPrintHtml||'';if(!html)return alert('Tap Print first');let blob=new Blob(['<html><head><meta charset="utf-8"></head><body>'+html+'</body></html>'],{type:'text/html'});let file=new File([blob],'Clinic-Print.html',{type:'text/html'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'Clinic Print',files:[file]});return}}catch(e){}let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Clinic-Print.html';a.click()}
 function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;$('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;$('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';$('stockFormTitle').textContent='Edit: '+x.name;$('stockSaveBtn').textContent='✅ Update';$('stockCancelBtn').classList.remove('hidden');show('stock')}
 function cancelEditStock(){editingStockId=null;['stName','stQty','stPrice','stCost','stExpiry','stSupplier'].forEach(id=>$(id).value='');$('stockFormTitle').textContent='Add Stock';$('stockSaveBtn').textContent='+ Save Stock';$('stockCancelBtn').classList.add('hidden')}
 function addStock(){if(!$('stName').value.trim())return alert('Enter name');let data={name:$('stName').value.trim(),type:$('stType').value,qty:+$('stQty').value,unit:$('stUnit').value,price:+$('stPrice').value,cost:+$('stCost').value,expiry:$('stExpiry').value,supplier:$('stSupplier').value};if(editingStockId){Object.assign(db.stock.find(s=>s.id===editingStockId),data)}else db.stock.unshift({id:Date.now(),...data});cat=data.type;cancelEditStock();save()}
@@ -327,7 +312,7 @@ function renderAppt(){$('listAppt').innerHTML=db.appt.filter(x=>aFilter==='All'|
 function renderStock(q=''){$('stockChips').innerHTML=['All',...CATS].map(c=>`<button class="${cat===c?'active':''}" onclick="cat='${c}';renderStock()">${c}</button>`).join('');$('listStock').innerHTML=db.stock.filter(x=>cat==='All'||x.type===cat).map(stockRow).join('')||'No stock'}
 function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div><div>${right} <button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
 function getRepPeriod(){if(!$('repMonth').value)$('repMonth').value=thisMonth();if(!$('repYear').value)$('repYear').value=new Date().getFullYear();let isYear=repPeriod==='Yearly',label=isYear?String($('repYear').value):$('repMonth').value;let inPeriod=x=>isYear?(x.month||'').startsWith(label):(x.month||'')===label;return{isYear,label,inPeriod}}
-function renderReports(){let {isYear,label,inPeriod}=getRepPeriod();let allSales=db.sales.filter(inPeriod);let allBuys=db.exp.filter(x=>x.type==='Stock Purchase'&&inPeriod(x));let otherExp=db.exp.filter(x=>x.type!=='Stock Purchase'&&inPeriod(x));let allExp=db.exp.filter(inPeriod);let paidSales=allSales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0);let unpaidSales=allSales.filter(x=>x.paid==='Unpaid').reduce((a,x)=>a+totalSale(x),0);let freeVal=allSales.filter(x=>x.paid==='Free-Donation').reduce((a,x)=>a+originalSale(x),0);let totalBuy=allBuys.reduce((a,x)=>a+ +x.amt,0);let totalExp=allExp.reduce((a,x)=>a+ +x.amt,0);let otherExpTotal=otherExp.reduce((a,x)=>a+ +x.amt,0);let ms=allSales.filter(x=>repStatus==='All'||x.paid===repStatus);let msTotal=ms.reduce((a,x)=>a+totalSale(x),0);let sellCost=ms.reduce((a,x)=>a+(x.items||[]).reduce((aa,i)=>{let st=db.stock.find(s=>s.name===i.name);return aa+i.qty*(st?st.cost||0:0)},0),0);let sellProfit=msTotal-sellCost;let head=`<h3>📊 ${isYear?'Yearly':'Monthly'} Report: ${label} | Tab: ${rTab} | Bill Status: ${repStatus}</h3>`;
+function renderReports(){let {isYear,label,inPeriod}=getRepPeriod();let allSales=db.sales.filter(inPeriod);let allBuys=db.exp.filter(x=>x.type==='Stock Purchase'&&inPeriod(x));let otherExp=db.exp.filter(x=>x.type!=='Stock Purchase'&&inPeriod(x));let allExp=db.exp.filter(inPeriod);let paidSales=allSales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0);let unpaidSales=allSales.filter(x=>x.paid==='Unpaid').reduce((a,x)=>a+totalSale(x),0);let totalBuy=allBuys.reduce((a,x)=>a+ +x.amt,0);let totalExp=allExp.reduce((a,x)=>a+ +x.amt,0);let otherExpTotal=otherExp.reduce((a,x)=>a+ +x.amt,0);let ms=allSales.filter(x=>repStatus==='All'||x.paid===repStatus);let msTotal=ms.reduce((a,x)=>a+totalSale(x),0);let sellCost=ms.reduce((a,x)=>a+(x.items||[]).reduce((aa,i)=>{let st=db.stock.find(s=>s.name===i.name);return aa+i.qty*(st?st.cost||0:0)},0),0);let sellProfit=msTotal-sellCost;let head=`<h3>📊 ${isYear?'Yearly':'Monthly'} Report: ${label} | Tab: ${rTab} | Bill Status: ${repStatus}</h3>`;
 if(rTab==='Profit'){$('report').innerHTML=head+`<div class="grid"><div class="stat">💰 Sell Total<div class="num">${M(allSales.reduce((a,x)=>a+totalSale(x),0))}</div></div><div class="stat">✅ Paid<div class="num">${M(paidSales)}</div></div><div class="stat">⏳ Unpaid<div class="num">${M(unpaidSales)}</div></div><div class="stat">🛒 Buy Cost<div class="num">${M(totalBuy)}</div></div><div class="stat">🧾 Other<div class="num">${M(otherExpTotal)}</div></div><div class="stat">📈 Net Profit<div class="num">${M(paidSales-totalExp)}</div></div></div>`}
 else if(rTab==='Buy'){let byProd={},bySup={};allBuys.forEach(x=>{byProd[x.buyItem||x.name]=(byProd[x.buyItem||x.name]||0)+ +x.amt;bySup[x.supplier||'No Supplier']=(bySup[x.supplier||'No Supplier']||0)+ +x.amt});$('report').innerHTML=head+`<div class="grid"><div class="stat">🛒 Total Bought<div class="num">${M(totalBuy)}</div></div><div class="stat">📦 Entries<div class="num">${allBuys.length}</div></div></div><h3>🛒 By Product</h3>`+(Object.entries(byProd).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No buys')+`<h3>🏭 By Supplier</h3>`+(Object.entries(bySup).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+`<h3>🛒 Buy Invoices - ${label}</h3>`+(allBuys.map(x=>`<div class="item"><div><b>${buyInvNo(x)} ${esc(x.buyItem||x.name)}</b><br><span class="small">${esc(x.date)} | ${esc(x.supplier||'')} | Qty ${x.buyQty||''} @ ${M(x.buyCost||0)}</span></div><div><b>${M(x.amt)}</b><br><button class="mini" onclick="showBuyInvoice(${x.id});show('buyProd')">🧾 Invoice</button><button class="mini green" onclick="printBuyInvoice(${x.id})">🖨 Print</button></div></div>`).join('')||'No buys')}
 else if(rTab==='Sell'){let byProd={},byCust={},byMethod={};ms.forEach(x=>{(x.items||[]).forEach(i=>{byProd[i.name]=(byProd[i.name]||{qty:0,total:0});byProd[i.name].qty+=i.qty;byProd[i.name].total+=i.qty*i.price});byCust[x.cust]=(byCust[x.cust]||0)+totalSale(x);byMethod[x.method||'Cash']=(byMethod[x.method||'Cash']||0)+totalSale(x)});$('report').innerHTML=head+`<div class="grid"><div class="stat">💰 Sell Total<div class="num">${M(msTotal)}</div></div><div class="stat">📈 Profit<div class="num">${M(sellProfit)}</div></div><div class="stat">🛒 Cost<div class="num">${M(sellCost)}</div></div><div class="stat">🧾 Bills<div class="num">${ms.length}</div></div></div><h3>💰 By Product</h3>`+(Object.entries(byProd).map(([n,v])=>`<div class="item"><span>${esc(n)} - Qty ${v.qty}</span><b>${M(v.total)}</b></div>`).join('')||'No sells')+`<h3>🧑‍⚕️ By Patient</h3>`+(Object.entries(byCust).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+`<h3>💰 Sell List</h3>`+(ms.map(x=>billRow(x)).join('')||'No sells')}
@@ -341,5 +326,26 @@ function exportSellCSV(){let {inPeriod}=getRepPeriod();let rows=['Invoice,Patien
 function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
 if(SB_ON)sbSetStatus("☁️ Auto-Save ON - Ready");
 try{renderAll();}catch(e){}
-try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.clinicPrint){$('printContent').innerHTML=localStorage.clinicPrint;$('mainWrap').style.display='none';$('printArea').classList.add('show');}}catch(e){}
+// FIXED V4017 - READ PRINT FROM URL HASH, NOT LOCALSTORAGE
+try{
+  let params=new URLSearchParams(location.search);
+  let hash=location.hash||'';
+  if(params.get('print')==='1'){
+    let html='';
+    if(hash.startsWith('#P=')){
+      try{ html=decodeURIComponent(escape(atob(hash.slice(3)))); }catch(e){ html=''; }
+    } else {
+      try{ html=sessionStorage.getItem('clinicPrint')||localStorage.getItem('clinicPrint')||''; }catch(e){}
+    }
+    if(html){
+      $('printContent').innerHTML=html;
+      $('mainWrap').style.display='none';
+      $('nav').style.display='none';
+      $('fab').style.display='none';
+      $('printArea').classList.add('show');
+    } else {
+      setTimeout(()=>alert('Print data not found - Go back to Home App, Tap Print again, then Share -> Safari'),500);
+    }
+  }
+}catch(e){}
 </script></body></html>
