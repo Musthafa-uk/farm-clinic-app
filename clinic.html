@@ -1,213 +1,351 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Clinic V4030</title>
+<!-- CLINIC V4017 - FIXED HOME APP TO SAFARI PRINT + BUY INVOICE -->
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green Layer Clinic Pro V4017</title><meta name="theme-color" content="#0b6bcb">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eaf7ee;color:#0f2a1d;padding-bottom:90px}
-.top{padding:16px 16px 8px}.top h1{margin:0;font-size:26px;color:#123a2a;line-height:1.1}.top p{margin:4px 0;color:#5b6b62;font-size:14px}
-.top small{color:#5b6b62}.auto{background:#d9f2e0;border-radius:12px;padding:10px 12px;margin:12px 16px;font-weight:800;color:#166534}
-.search{margin:0 16px;background:#fff;border-radius:12px;padding:12px;display:flex;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-.search input{border:none;outline:none;width:100%;font-size:15px}
-.low{margin:12px 16px;background:#fef3c7;border-radius:12px;padding:12px;font-weight:700}
-.page{display:none;padding:0 16px}.page.active{display:block}
-.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-h3{margin:0 0 10px;color:#123a2a}label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#334155}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
-.row{display:flex;gap:8px}.row>div{flex:1}
-.btn{width:100%;background:#15803d;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:16px;margin-top:10px}
-.btn-blue{width:100%;background:#0284c7;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:800;margin-top:10px}
-.btn-add{width:100%;background:#e0f2fe;border:1px dashed #0284c7;color:#0369a1;padding:12px;border-radius:12px;font-weight:800;margin-top:8px}
-.btn-ghost{width:100%;background:#fff;border:1px solid #cbd5e1;padding:11px;border-radius:12px;font-weight:700;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#fff;border-radius:14px;padding:14px}.stat span{font-size:14px}.stat b{font-size:22px;display:block;color:#123a2a}
-.qa{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.qa button{background:#eaf7ee;border:none;border-radius:12px;padding:16px 6px;font-weight:800;color:#166534;font-size:14px}
-.item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:8px 0}
-.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.x{color:#dc2626;background:none;border:none;font-size:20px;font-weight:800}.small{font-size:13px;color:#64748b}
-.total{font-size:19px;font-weight:800;display:flex;justify-content:space-between;margin-top:10px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 12px;border-top:1px solid #e2e8f0;z-index:20}
-.bottom button{background:none;border:none;font-size:13px;font-weight:700;color:#64748b}.bottom button.active{color:#15803d;background:#eaf7ee;border-radius:12px;padding:4px 12px}
-.fab{position:fixed;right:16px;bottom:84px;width:58px;height:58px;border-radius:50%;background:#16a34a;color:#fff;font-size:32px;border:none;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:21}
-.pill{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}.paid{background:#dcfce7;color:#166534}.unpaid{background:#fee2e2;color:#991b1b}
-.inv{background:#15803d;color:#fff;border:none;padding:7px 12px;border-radius:999px;font-weight:700}.del{background:#dc2626;color:#fff;border:none;padding:7px 10px;border-radius:999px;font-weight:700}
-</style></head><body>
-<div class="top"><h1>🌱 Green Layer Farm<br>Clinic V4030</h1><p>Musthafa | 7820784 | R. Kinolhas</p><small>Good day 👋 ← Platforms</small></div>
-<div class="auto">☁️ Auto-Save: ☁️ Auto-Save ON - Ready <span id="autoTime"></span></div>
-<div class="search">🔍 <input id="globalSearch" placeholder="Search patient, medicine, eggs, invoice..." oninput="renderAll()"></div>
-<div class="low" id="lowBanner">⚠️ Checking stock...</div>
-
-<!-- HOME -->
-<div id="page-home" class="page active">
-<div class="grid2">
-<div class="stat">💰 Sales<br><b id="hSales">MVR 0</b></div>
-<div class="stat">📈 Profit<br><b id="hProfit">MVR 0</b></div>
-<div class="stat">🛒 Buying<br><b id="hBuying">MVR 0</b></div>
-<div class="stat">⚠️ Low Stock<br><b id="hLow">0</b></div>
-<div class="stat">👥 Patients<br><b id="hPatients">0</b></div>
-<div class="stat">🧾 Unpaid<br><b id="hUnpaid">MVR 0</b></div>
-</div>
-<div class="card"><h3>Quick Actions</h3><div class="qa">
-<button onclick="showPage('patients')">👥<br>Patients</button>
-<button onclick="showPage('stock')">💊<br>Medicines</button>
-<button onclick="showPage('visits')">🩺<br>Visits</button>
-<button onclick="showPage('stock')">🌱<br>Plants</button>
-<button onclick="showPage('sell')">💰<br>Sell</button>
-<button onclick="showPage('bill')">🧾<br>Billing</button>
+:root{--blue:#0b6bcb;--dark:#084f96;--bg:#f5f9fd;--text:#17324f;--muted:#71879a;--line:#dbe7f2;--green:#1d9d4e;--red:#e74c3c}
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:var(--bg);color:var(--text)}
+.wrap{padding:16px 16px 110px;max-width:900px;margin:auto}h2{margin:4px 0}.small{color:var(--muted);font-size:14px}
+.card,.stat{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #0b6bcb14}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:23px;font-weight:800;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+input,select,button,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid var(--line);border-radius:14px;font-size:16px;background:#fff}
+button{background:var(--blue);color:#fff;border:0;font-weight:700;cursor:pointer}
+.tiles button,.more button{background:#eef6fe;color:var(--dark);padding:16px 4px}
+.tiles button.active{background:var(--dark);color:#fff}.dark{background:var(--dark)}.green{background:var(--green)}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0}.chips button{width:auto;padding:9px 16px;border-radius:25px;background:#fff;color:var(--dark);border:1px solid #c9dff5;white-space:nowrap}
+.chips button.active{background:var(--dark);color:#fff}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #edf3f9;padding:14px 0}
+.icon{width:48px;height:48px;border-radius:14px;background:#e8f3fe;display:grid;place-items:center;font-size:26px;float:left;margin-right:12px}
+.badge{background:#e7f5eb;color:#178544;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700}
+.low{background:#fde8e8;color:#c0392b}.wait{background:#fff3d6;color:#9a6b00}.free{background:#eef6fe;color:#084f96}
+.red{background:var(--red);width:auto;padding:7px 11px}.mini{width:auto;padding:8px 12px;font-size:14px}
+.hidden{display:none}.brand{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;object-fit:contain;border-radius:16px}.logoSm{width:48px;height:48px;object-fit:contain;border-radius:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px;box-shadow:0 -3px 18px #0002;z-index:5}
+nav button{background:none;color:#667;margin:0;font-size:12px}nav button.active{background:#e8f3fe;color:var(--dark)}
+#fab{position:fixed;right:20px;bottom:92px;width:62px;height:62px;border-radius:50%;font-size:34px;z-index:6;box-shadow:0 8px 20px #0b6bcb55}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#invoice,#buyInvoice{background:#fff;border-radius:20px;padding:24px;margin:12px 0;box-shadow:0 4px 18px #0b6bcb14}
+.invHead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--blue);padding-bottom:14px}
+table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;border-bottom:1px solid #eee;text-align:left}
+.stamp{border:3px solid;display:inline-block;padding:6px 18px;border-radius:10px;font-weight:700;transform:rotate(-4deg)}
+.alert{background:#fff3d6;border:1px solid #f0d48a;border-radius:16px;padding:14px;margin:10px 0}
+.autoBox{background:#eef6fe;border:1px solid #c9dff5;border-radius:16px;padding:14px;margin:8px 0}
+.autoSave{background:#e7f5eb;border:1px solid #bfe3ca;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:#147a3a}
+#printArea{display:none;background:#fff;min-height:100vh;padding:16px 16px 110px}
+#printArea.show{display:block}
+#printBar{position:sticky;top:0;background:#fff;padding:10px 0;z-index:10;border-bottom:2px solid #0b6bcb}
+@media print{body{background:#fff!important}body>*{display:none!important}#printArea{display:block!important;position:static!important}#printBar,#printArea .mini,#printArea .red,#printArea .item button{display:none!important}}
+</style></head><body><main class="wrap" id="mainWrap">
+<div id="app">
+<section id="home">
+<div class="brand"><img class="logoSm" src="logo.png" alt="Logo" onerror="this.style.display='none'">
+<div style="flex:1"><h2>Green Layer Clinic Pro V4017</h2><div class="small">Musthafa | R. Kinolhas | Safari Print Fixed</div></div>
+<button class="mini" onclick="show('appt')">🔔</button></div>
+<p class="small">Good day 👋 <a href="index.html">← Platforms</a></p>
+<div class="autoSave">☁️ Auto-Save: <span id="cloudStatus2">ON - Ready</span></div>
+<input type="search" placeholder="🔍 Search patient, medicine, hijama, invoice..." oninput="globalSearch(this.value)">
+<div class="grid">
+<div class="stat">💰 Income<div class="num" id="dSales">-</div></div>
+<div class="stat">📈 Profit<div class="num" id="dProfit">-</div></div>
+<div class="stat">🛒 Bought<div class="num" id="dBought">-</div></div>
+<div class="stat">💰 Sold<div class="num" id="dSold">-</div></div>
+<div class="stat">🧑‍⚕️ Patients<div class="num" id="dPatients">-</div></div>
+<div class="stat">🧾 Unpaid<div class="num" id="dUnpaid">-</div></div></div>
+<div class="card"><h3>Quick Actions</h3>
+<div class="tiles">
+<button onclick="show('buyProd')">🛒<br>Buy Products</button>
+<button onclick="show('sellProd')">💰<br>Sell Products</button>
+<button onclick="show('sales')">🧾<br>Full Bill</button>
+<button onclick="show('patients')">🧑‍⚕️<br>Patients</button>
+<button onclick="show('appt')">📅<br>Appointments</button>
+<button onclick="show('stock')">📦<br>Stock</button>
 </div></div>
-<div class="card"><h3>🧾 Recent Bills</h3><div id="recentBills"></div></div>
-</div>
-
-<!-- PATIENTS -->
-<div id="page-patients" class="page"><div class="card"><h3>👥 Patients</h3>
-<label>Patient / Farm Name *</label><input id="patName" placeholder="e.g. Ahmed - Farm">
-<label>Owner</label><input id="patOwner" placeholder="Owner">
-<div class="row"><div><label>Phone</label><input id="patPhone"></div><div><label>Type</label><select id="patType"><option>Chicken - Layer</option><option>Chicken - Broiler</option><option>Goat</option><option>Cow</option><option>Other</option></select></div></div>
-<div class="row"><div><label>Count</label><input id="patCount" type="number" value="0"></div><div><label>Location</label><input id="patLoc" placeholder="Kulhudhuffushi"></div></div>
-<label>Notes</label><textarea id="patNotes"></textarea>
-<button class="btn" onclick="addPatient()">+ Save Patient</button></div><div id="patientList"></div></div>
-
-<!-- VISITS -->
-<div id="page-visits" class="page"><div class="card"><h3>🩺 Farm Visit</h3>
-<label>Select Patient</label><select id="visitPatient"></select>
-<label>Date</label><input id="visitDate" type="date">
-<label>Symptoms</label><textarea id="visitSymptoms"></textarea>
-<label>Diagnosis</label><input id="visitDiag">
-<label>Treatment</label><textarea id="visitTreat"></textarea>
-<label>Next Visit</label><input id="visitNext" type="date">
-<button class="btn" onclick="addVisit()">+ Save Visit</button>
-<button class="btn-blue" onclick="goToBillFromVisit()">🧾 Create Bill for this Visit →</button></div><div id="visitList"></div></div>
-
-<!-- BILL -->
-<div id="page-bill" class="page"><div class="card"><h3>🧾 Bill to Patient</h3>
-<label>Select Patient</label><select id="billPatientSelect" onchange="fillBillPatient()"><option value="">-- Walk-in --</option></select>
-<label>Patient / Farm Name</label><input id="billCustomer" placeholder="Patient name">
-<label>Phone</label><input id="billPhone">
-<label>Notes / Diagnosis</label><input id="billNote">
-<div id="billItemsBox"></div>
-<button class="btn-add" onclick="addBillItem()">+ Add More Items</button>
-<div class="total"><span>Total:</span><span id="billTotal">MVR 0</span></div>
-<label>Payment</label><select id="billPay"><option>Cash</option><option>Transfer</option><option>Credit</option></select>
-<button class="btn" onclick="completeBill()">✅ Complete Bill & Save</button>
-<button class="btn-ghost" onclick="clearBill()">Clear</button></div></div>
-
-<!-- SELL -->
-<div id="page-sell" class="page"><div class="card"><h3>🛒 Sell Products</h3>
-<label>Customer</label><input id="sellCustomer" placeholder="Customer">
-<label>Phone</label><input id="sellPhone">
-<div id="sellItemsBox"></div>
-<button class="btn-add" onclick="addSellItem()">+ Add More Items</button>
-<div class="total"><span>Total:</span><span id="sellTotal">MVR 0</span></div>
-<label>Payment</label><select id="sellPay"><option>Cash</option><option>Transfer</option><option>Credit</option></select>
-<button class="btn-blue" onclick="completeSell()">✅ Complete Sale & Save</button>
-<button class="btn-ghost" onclick="clearSell()">Clear</button></div></div>
-
-<!-- BUY -->
-<div id="page-buy" class="page"><div class="card"><h3>🛒 Buy / Expenses</h3>
-<label>Item Bought</label><input id="buyName" placeholder="e.g. Feed, Medicine">
-<div class="row"><div><label>Cost (MVR)</label><input id="buyCost" type="number" value="0"></div><div><label>Qty</label><input id="buyQty" type="number" value="1"></div></div>
-<label>Supplier</label><input id="buySupplier" placeholder="Supplier">
-<button class="btn" onclick="addBuy()">+ Save Buying</button></div><div id="buyList"></div></div>
-
-<!-- STOCK -->
-<div id="page-stock" class="page"><div class="card"><h3>📦 Stock</h3>
-<label>Product Name</label><input id="pName" placeholder="e.g. Amoxicillin, Vitamin, Feed">
-<div class="row"><div><label>Price</label><input id="pPrice" type="number" value="0"></div><div><label>Cost Price</label><input id="pCost" type="number" value="0"></div></div>
-<div class="row"><div><label>Stock Qty</label><input id="pStock" type="number" value="0"></div></div>
-<button class="btn" onclick="addProduct()">+ Add Product</button></div><div id="stockList"></div></div>
-
-<!-- MORE -->
-<div id="page-more" class="page"><h3 style="padding:10px 4px 0">More</h3>
-<div class="card"><div class="qa">
-<button onclick="showPage('bill')">🧾<br>Billing</button>
-<button onclick="showPage('patients')">👥<br>Patients</button>
-<button onclick="showPage('buy')">🛒<br>Buy / Expenses</button>
-<button onclick="showPage('history')">📊<br>Reports</button>
-</div></div>
-<div class="card"><h3>☁️ Cloud Sync - Auto-Save V4030</h3>
-<div class="small">☁️ Auto-Saved ✅ <span id="autoTime2"></span></div>
-<div class="auto">☁️ Status: ☁️ Auto-Saved ✅ <span id="autoTime3"></span></div>
-<button class="btn" onclick="alert('Uploaded to Cloud (Auto-Save ON)')">☁️ Upload All to Cloud</button>
-<button class="btn" onclick="alert('Downloaded from Cloud')">⬇️ Download All from Cloud</button>
-<button class="btn-blue" onclick="alert('Force Upload Done')">🔄 Force Upload - Overwrite Cloud</button>
-<p class="small">You don't need to tap Upload - App saves automatically after every Save / Edit / Sell / Buy / Delete. Upload buttons are only for backup.</p>
-</div>
-<div class="card"><h3>📋 All History / Reports</h3><div id="historyList"></div>
-<button class="btn-ghost" onclick="if(confirm('Clear all?')){localStorage.removeItem('gc_sales');localStorage.removeItem('gc_buys');renderAll()}">Clear History</button></div>
-</div>
-
-<!-- HISTORY (for Reports button) -->
-<div id="page-history" class="page"><div class="card"><h3>📊 Reports</h3><div id="reportBox"></div><div id="historyList2"></div></div></div>
-
-<button class="fab" onclick="showPage('sell')">+</button>
-<div class="bottom">
-<button onclick="showPage('home')" id="b-home" class="active">🏠<br>Home</button>
-<button onclick="showPage('buy')" id="b-buy">🛒<br>Buy</button>
-<button onclick="showPage('sell')" id="b-sell">💰<br>Sell</button>
-<button onclick="showPage('stock')" id="b-stock">📦<br>Stock</button>
-<button onclick="showPage('more')" id="b-more">☰<br>More</button>
-</div>
-
+<div class="card"><h3>⏳ Today Queue</h3><div id="todayQueue"></div></div>
+<div class="card"><h3>🛒 Recent Buys</h3><div id="homeBuys"></div></div>
+<div class="card"><h3>💰 Recent Sells</h3><div id="homeSells"></div></div>
+<div class="card"><h3>🧾 Recent Bills</h3><div id="recent"></div></div></section>
+<section id="buyProd" class="hidden"><h2>🛒 Buy Products - Invoice Like Sales</h2>
+<div class="autoSave">☁️ Auto-Save ON - Buy Invoice Auto</div>
+<div class="grid"><div class="stat">🛒 Total Bought<div class="num" id="buyTotalStat">-</div></div><div class="stat">📦 Items Bought<div class="num" id="buyCountStat">-</div></div></div>
+<div class="card"><h3>Buy New Stock</h3>
+<label class="small">Category</label><select id="buyPCat" onchange="fillBuyProdItems()"><option value="All">All Categories</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
+<label class="small">Product - Cost + Stock auto</label><select id="buyPName" onchange="onBuyProdChange()"></select>
+<div id="buyPAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="buyPQty" type="number" value="1" oninput="buyProdCalc()"><input id="buyPCost" type="number" placeholder="Buy Cost each - auto" oninput="buyProdCalc()"></div>
+<input id="buyPSupplier" placeholder="Supplier - auto">
+<div class="grid"><input id="buyPDate" type="date"><select id="buyPPay"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Credit</option></select></div>
+<input id="buyPNote" placeholder="Note / Bill No / Supplier Invoice No">
+<h3>Total Buy Cost: <span id="buyPTotal">MVR 0</span></h3><p class="small" id="buyPProfitHint"></p>
+<button class="green" onclick="doBuyProd()">🛒 Buy Now - Show Invoice</button></div>
+<div id="buyInvoiceBox"></div>
+<input type="search" placeholder="🔍 Search buys..." oninput="renderBuyHistory(this.value)">
+<div class="card"><h3>🛒 Buy History - Tap Invoice to Print</h3><div id="listBuys"></div></div>
+<button onclick="printBuys()">🖨 Print Buy History List</button></section>
+<section id="sellProd" class="hidden"><h2>💰 Sell Products</h2>
+<div class="autoSave">☁️ Auto-Save ON</div>
+<div class="grid"><div class="stat">💰 Total Sold<div class="num" id="sellTotalStat">-</div></div><div class="stat">📈 Sell Profit<div class="num" id="sellProfitStat">-</div></div></div>
+<div class="card"><h3>Quick Sell - Patient Auto-Fill</h3>
+<select id="sellCust" onchange="onSellPatientChange()"></select><div id="sellPatAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="sellPhone" placeholder="Phone - auto" readonly><input id="sellIsland" placeholder="Island - auto" readonly></div>
+<select id="sellCat" onchange="fillSellProdItems()"><option value="All">All Categories</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
+<select id="sellName" onchange="onSellProdChange()"></select><div id="sellProdAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="sellQty" type="number" value="1" oninput="sellProdCalc()"><input id="sellPrice" type="number" placeholder="Sell Price - auto" oninput="sellProdCalc()"></div>
+<div class="grid"><input id="sellDiscount" type="number" value="0" placeholder="Discount" oninput="sellProdCalc()"><select id="sellPaid"><option>Paid</option><option>Unpaid</option><option>Free-Donation</option></select></div>
+<div class="grid"><select id="sellMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select><input id="sellDate" type="date"></div>
+<textarea id="sellNote" placeholder="Note / Prescription"></textarea>
+<h3>Total: <span id="sellTotal">MVR 0</span> | Profit: <span id="sellProfit">MVR 0</span></h3>
+<button onclick="doSellProd()">💰 Sell Now</button></div>
+<input type="search" placeholder="🔍 Search sells..." oninput="renderSellHistory(this.value)">
+<div class="card"><h3>💰 Sell History</h3><div id="listSells"></div></div>
+<button onclick="printSells()">🖨 Print Sell History</button></section>
+<section id="sales" class="hidden"><h2>💰 Full Bill</h2>
+<div class="card"><h3>New Bill - Patient Auto-Fill</h3>
+<select id="saleCust" onchange="onPatientChange()"></select><div id="patAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="salePhone" placeholder="Phone - auto" readonly><input id="saleIsland" placeholder="Island - auto" readonly></div>
+<div class="grid"><input id="saleAge" placeholder="Age - auto" readonly><input id="saleBlood" placeholder="Blood - auto" readonly></div>
+<input id="saleNotePat" placeholder="Allergy - auto" readonly><input id="saleGender" placeholder="Gender - auto" readonly>
+<button class="mini green" onclick="editPatientFromBill()">✏️ Edit This Patient</button>
+<select id="saleCat" onchange="fillSaleItems()"><option value="All">All Categories</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
+<select id="saleName" onchange="onSaleProductChange()"></select><div id="prodAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="saleQty" type="number" value="1"><input id="salePrice" type="number" placeholder="Price"></div>
+<button class="dark" onclick="addToCart()">➕ Add Item</button><div id="cartBox"></div>
+<div class="grid"><input id="saleDel" type="number" value="0" placeholder="Other charge" oninput="renderCart()"><input id="saleDiscount" type="number" value="0" placeholder="Discount" oninput="renderCart()"></div>
+<textarea id="saleNote" placeholder="Prescription"></textarea>
+<div class="grid"><select id="salePaid"><option>Paid</option><option>Unpaid</option><option>Free-Donation</option></select><select id="saleMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select></div>
+<h3>Total: <span id="saleTotal">MVR 0</span></h3><button onclick="addSale()">✅ Save Full Bill</button></div>
+<div class="chips"><button class="sf active" onclick="saleFilter('All',this)">All</button><button class="sf" onclick="saleFilter('Paid',this)">Paid</button><button class="sf" onclick="saleFilter('Unpaid',this)">Unpaid</button><button class="sf" onclick="saleFilter('Free-Donation',this)">Free</button></div>
+<div class="card"><div id="listSales"></div></div></section>
+<section id="billing" class="hidden"><h2>🧾 Billing</h2>
+<div class="grid"><div class="stat">✅ Paid<div class="num" id="bPaid"></div></div><div class="stat">⏳ Unpaid<div class="num" id="bUnpaid"></div></div></div>
+<div class="chips"><button class="bf active" onclick="billFilter('All',this)">All Bills</button><button class="bf" onclick="billFilter('Paid',this)">Paid</button><button class="bf" onclick="billFilter('Unpaid',this)">Unpaid</button><button class="bf" onclick="billFilter('Free-Donation',this)">Free</button></div>
+<div class="card"><div id="listBills"></div></div><div id="invoiceBox"></div></section>
+<section id="patients" class="hidden"><h2>🧑‍⚕️ Patients</h2>
+<div class="card" id="patientForm"><h3 id="patientFormTitle">Add Patient</h3>
+<input id="cuName" placeholder="Patient name"><input id="cuPhone" placeholder="Phone">
+<div class="grid"><input id="cuAge" placeholder="Age"><select id="cuGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+<input id="cuIsland" placeholder="Island / Address">
+<select id="cuBlood"><option value="">Blood group</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
+<textarea id="cuNote" placeholder="Allergy / Medical history"></textarea>
+<button id="patientSaveBtn" onclick="addPatient()">+ Save Patient</button>
+<button id="patientCancelBtn" class="dark hidden" onclick="cancelEditPatient()">Cancel Edit</button></div>
+<button onclick="printPatients()">🖨 Print Patients</button>
+<input type="search" placeholder="🔍 Search patients..." oninput="renderPatients(this.value)">
+<div class="card"><div id="listPatients"></div></div><div id="patientHistory"></div></section>
+<section id="appt" class="hidden"><h2>📅 Appointments</h2>
+<div class="card"><h3>Book Appointment</h3>
+<select id="apPatient" onchange="onApptPatientChange()"></select><div id="apptAutoBox" class="autoBox hidden"></div>
+<div class="grid"><input id="apPhone" placeholder="Phone - auto" readonly><input id="apIsland" placeholder="Island - auto" readonly></div>
+<div class="grid"><input id="apAge" placeholder="Age - auto" readonly><input id="apBlood" placeholder="Blood - auto" readonly></div>
+<input id="apNotePat" placeholder="Allergy - auto" readonly>
+<button class="mini green" onclick="editPatientFromAppt()">✏️ Edit This Patient</button>
+<select id="apDoctor"></select><select id="apService"></select>
+<button type="button" id="apDateBtn" onclick="toggleCalendar()" style="background:#fff;color:#17324f;text-align:left">📅 Select date ▾</button>
+<input id="apDate" type="hidden"><div id="calendar" class="hidden card"></div>
+<select id="apTime"><option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option><option>07:00 PM</option><option>08:00 PM</option></select>
+<input id="apReason" placeholder="Reason">
+<div class="grid"><input id="apTemp" placeholder="Temp"><input id="apBP" placeholder="BP"></div>
+<div class="grid"><input id="apWeight" placeholder="Weight"><input id="apPulse" placeholder="Pulse"></div>
+<button onclick="addAppt()">+ Book Appointment</button>
+<button class="dark" onclick="enableReminder()">🔔 Enable 8PM Reminder</button>
+<button class="green" onclick="checkTomorrowReminder(true)">📲 WhatsApp Tomorrow</button></div>
+<button onclick="printAppt()">🖨 Print Appointments</button>
+<div class="chips"><button class="af active" onclick="apptFilter('All',this)">All</button><button class="af" onclick="apptFilter('Waiting',this)">Waiting</button><button class="af" onclick="apptFilter('In Consultation',this)">In Consultation</button><button class="af" onclick="apptFilter('Done',this)">Done</button></div>
+<div class="card"><div id="listAppt"></div></div></section>
+<section id="stock" class="hidden"><h2>📦 Inventory</h2>
+<button onclick="printStock()">🖨 Print Stock</button>
+<input type="search" placeholder="🔍 Search stock..." oninput="renderStock(this.value)">
+<div class="chips" id="stockChips"></div><div class="card"><div id="listStock"></div></div>
+<div class="card" id="stockForm"><h3 id="stockFormTitle">Add Stock</h3>
+<select id="stType"><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Consultation</option><option>Lab Test</option><option>Injection</option><option>Dressing</option><option>Other</option></select>
+<input id="stName" placeholder="Name e.g. Hijama Cup">
+<div class="grid"><input id="stQty" type="number" placeholder="Quantity"><select id="stUnit"><option>pcs</option><option>packets</option><option>bottles</option><option>boxes</option><option>visits</option><option>tests</option></select></div>
+<div class="grid"><input id="stPrice" type="number" placeholder="Sell price"><input id="stCost" type="number" placeholder="Cost"></div>
+<input id="stExpiry" type="date"><input id="stSupplier" placeholder="Supplier">
+<button id="stockSaveBtn" onclick="addStock()">+ Save Stock</button>
+<button id="stockCancelBtn" class="dark hidden" onclick="cancelEditStock()">Cancel Edit</button></div></section>
+<section id="more" class="hidden"><h2>More</h2><div class="more">
+<button onclick="show('buyProd')">🛒<br>Buy Products</button><button onclick="show('sellProd')">💰<br>Sell Products</button>
+<button onclick="show('billing')">🧾<br>Billing</button><button onclick="show('patients')">🧑‍⚕️<br>Patients</button>
+<button onclick="show('appt')">📅<br>Appointments</button><button onclick="show('exp')">🧾<br>Expenses</button>
+<button onclick="show('staff')">👩‍⚕️<br>Staff</button><button onclick="show('reports')">📊<br>Reports</button></div>
+<div class="card"><h3>☁️ Cloud V4017</h3><div class="autoSave">☁️ <span id="cloudStatus4">Ready</span></div>
+<button class="green" onclick="cloudPush()">☁️ Upload Now</button><button class="dark" onclick="cloudPull()">⬇ Download</button></div></section>
+<section id="exp" class="hidden"><h2>🧾 Expenses</h2>
+<div class="card"><h3>Other Expenses</h3><select id="exType"><option>Stock Purchase</option><option>Medicine</option><option>Tools</option><option>Equipment</option><option>Salary</option><option>Rent</option><option>Electricity</option><option>Other</option></select><input id="exName" placeholder="Expense name"><input id="exAmt" type="number" placeholder="Amount"><button onclick="addExp()">+ Save Expense</button></div>
+<button onclick="printExpenses()">🖨 Print Expenses</button><div class="card"><div id="listExp"></div></div></section>
+<section id="staff" class="hidden"><h2>👩‍⚕️ Staff</h2><div class="card"><input id="emName" placeholder="Name"><select id="emRole"><option>Doctor</option><option>Nurse</option><option>Pharmacist</option><option>Receptionist</option><option>Lab Technician</option><option>Other</option></select><input id="emPhone" placeholder="Phone"><input id="emAmt" type="number" placeholder="Salary"><button onclick="addStaff()">+ Save Staff</button></div><div class="card"><div id="listStaff"></div></div></section>
+<section id="reports" class="hidden"><h2>📊 Report - Buy & Sell Separate</h2><div class="card">
+<label><b>Period</b><select id="repPeriod" onchange="repPeriodChange()"><option value="Monthly">Monthly</option><option value="Yearly">Yearly</option></select></label>
+<div id="repMonthWrap"><label><b>📅 Month</b><input id="repMonth" type="month" onchange="renderReports()"></label></div>
+<div id="repYearWrap" class="hidden"><label><b>📅 Year</b><input id="repYear" type="number" value="2026" onchange="renderReports()"></label></div>
+<div class="chips"><button class="pf active" onclick="repStatusFilter('All',this)">All Bills</button><button class="pf" onclick="repStatusFilter('Paid',this)">✅ Paid Only</button><button class="pf" onclick="repStatusFilter('Unpaid',this)">⏳ Unpaid Only</button><button class="pf" onclick="repStatusFilter('Free-Donation',this)">💙 Free Only</button></div>
+<div class="chips"><button class="rf active" onclick="repTab('Profit',this)">📈 Profit</button><button class="rf" onclick="repTab('Buy',this)">🛒 Buy Report</button><button class="rf" onclick="repTab('Sell',this)">💰 Sell Report</button><button class="rf" onclick="repTab('Expenses',this)">🧾 Expenses</button><button class="rf" onclick="repTab('Stock',this)">📦 Stock</button></div>
+<div id="report"></div>
+<button onclick="printReport()">🖨 Print This Report</button>
+<button class="green" onclick="exportBuyCSV()">⬇ Export Buy CSV</button>
+<button class="green" onclick="exportSellCSV()">⬇ Export Sell CSV</button>
+<button class="dark" onclick="backup()">⬇ Backup</button></div></section>
+</div></main>
+<div id="printArea"><div id="printBar"><button onclick="doRealPrint()">🖨 Print / Save PDF - Safari Only</button><button class="green" onclick="openInSafari()">🌐 Open in Safari - Fixed V4017</button><button class="green" onclick="sharePrint()">📤 Share / Save File</button><button class="dark" onclick="closePrint()">← Back</button></div><div id="printContent"></div></div>
+<button id="fab" onclick="show('sellProd')">+</button>
+<nav id="nav"><button id="t-home" class="active" onclick="show('home')">🏠<br>Home</button><button id="t-appt" onclick="show('appt')">📅<br>Queue</button><button id="t-sellProd" onclick="show('sellProd')">💰<br>Sell</button><button id="t-stock" onclick="show('stock')">📦<br>Stock</button><button id="t-more" onclick="show('more')">☰<br>More</button></nav>
 <script>
-let products=JSON.parse(localStorage.getItem('gc_products')||'[]');
-if(!products.length){products=[{name:'Amoxicillin 500mg',price:25,cost:15,stock:50},{name:'Vitamin AD3E',price:35,cost:20,stock:40},{name:'Deworming Tablet',price:15,cost:8,stock:100},{name:'Layer Feed 25kg',price:450,cost:380,stock:20},{name:'Consultation',price:100,cost:0,stock:999}];saveProducts();}
-let patients=JSON.parse(localStorage.getItem('gc_patients')||'[]');
-let visits=JSON.parse(localStorage.getItem('gc_visits')||'[]');
-let buys=JSON.parse(localStorage.getItem('gc_buys')||'[]');
-let billItems=[{product:'',qty:1,price:0}]; let sellItems=[{product:'',qty:1,price:0}];
-function saveProducts(){localStorage.setItem('gc_products',JSON.stringify(products));autoSave();}
-function savePatients(){localStorage.setItem('gc_patients',JSON.stringify(patients));autoSave();}
-function saveVisits(){localStorage.setItem('gc_visits',JSON.stringify(visits));autoSave();}
-function getSales(){return JSON.parse(localStorage.getItem('gc_sales')||'[]');}
-function saveSales(s){localStorage.setItem('gc_sales',JSON.stringify(s));autoSave();}
-function autoSave(){let t=new Date().toLocaleTimeString();['autoTime','autoTime2','autoTime3'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=t;});}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');let btn=document.getElementById('b-'+id);if(btn)btn.classList.add('active');window.scrollTo(0,0);renderAll();}
-// PATIENTS
-function addPatient(){let n=document.getElementById('patName').value.trim();if(!n)return alert('Enter patient');patients.unshift({id:Date.now(),name:n,owner:document.getElementById('patOwner').value,phone:document.getElementById('patPhone').value,type:document.getElementById('patType').value,count:document.getElementById('patCount').value,loc:document.getElementById('patLoc').value,notes:document.getElementById('patNotes').value});savePatients();['patName','patOwner','patPhone','patCount','patLoc','patNotes'].forEach(i=>document.getElementById(i).value='');renderAll();alert('Patient Saved');}
-function delPatient(id){if(confirm('Delete?')){patients=patients.filter(p=>p.id!==id);savePatients();renderAll();}}
-function renderPatients(){let q=(document.getElementById('globalSearch').value||'').toLowerCase();let list=patients.filter(p=>(p.name+' '+p.owner).toLowerCase().includes(q));document.getElementById('patientList').innerHTML=list.map(p=>`<div class="card"><div class="flex"><b>${p.name}</b><button class="x" onclick="delPatient(${p.id})">✕</button></div><div class="small">${p.type} • ${p.count||0} • ${p.loc||''} • ${p.phone||''}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn-ghost" style="margin:0" onclick="startVisitFor(${p.id})">🩺 Visit</button><button class="btn-ghost" style="margin:0" onclick="startBillFor(${p.id})">🧾 Bill</button></div></div>`).join('')||'<p class="small">No patients</p>';}
-// VISITS
-function startVisitFor(id){showPage('visits');document.getElementById('visitPatient').value=id;}
-function addVisit(){let pid=+document.getElementById('visitPatient').value;let pat=patients.find(p=>p.id===pid);if(!pat)return alert('Select patient');visits.unshift({id:Date.now(),patient:pat.name,pid:pid,date:document.getElementById('visitDate').value||new Date().toLocaleDateString(),symptoms:document.getElementById('visitSymptoms').value,diag:document.getElementById('visitDiag').value,treat:document.getElementById('visitTreat').value,next:document.getElementById('visitNext').value});saveVisits();renderAll();alert('Visit Saved');}
-function delVisit(id){if(confirm('Delete?')){visits=visits.filter(v=>v.id!==id);saveVisits();renderAll();}}
-function renderVisits(){document.getElementById('visitList').innerHTML=visits.map(v=>`<div class="card"><div class="flex"><b>🩺 ${v.patient}</b><button class="x" onclick="delVisit(${v.id})">✕</button></div><div class="small">${v.date} ${v.next?('• Next: '+v.next):''}</div><div class="small"><b>Symptoms:</b> ${v.symptoms||''}</div><div class="small"><b>Diag:</b> ${v.diag||''}</div><div class="small"><b>Treat:</b> ${v.treat||''}</div></div>`).join('')||'<p class="small">No visits</p>';}
-function goToBillFromVisit(){let pid=+document.getElementById('visitPatient').value;if(pid)startBillFor(pid);else showPage('bill');}
-// BILL + SELL MULTI
-function productOptions(){return products.map(p=>`<option value="${p.name}">${p.name} - MVR ${p.price} (Stock ${p.stock})</option>`).join('');}
-function findPrice(n){let p=products.find(x=>x.name===n);return p?p.price:0;}
-function renderItems(boxId,items,type){let box=document.getElementById(boxId);if(!box)return;box.innerHTML=items.map((it,i)=>`<div class="item"><div class="flex"><b>Item ${i+1}</b>${items.length>1?`<button class="x" onclick="removeItem('${type}',${i})">✕</button>`:''}</div><label>Select Item</label><select onchange="changeItem('${type}',${i},this.value)"><option value="">-- Select --</option>${productOptions()}</select><div class="row"><div><label>Qty</label><input type="number" min="1" value="${it.qty}" onchange="changeQty('${type}',${i},this.value)"></div><div><label>Price</label><input type="number" value="${it.price}" onchange="changePrice('${type}',${i},this.value)"></div></div><div style="text-align:right;font-weight:800;margin-top:6px">MVR ${(it.qty*it.price).toFixed(0)}</div></div>`).join('');box.querySelectorAll('select').forEach((s,idx)=>{s.value=items[idx].product;});let total=items.reduce((a,it)=>a+(it.qty*it.price),0);let tEl=document.getElementById(type==='bill'?'billTotal':'sellTotal');if(tEl)tEl.textContent='MVR '+total.toFixed(0);}
-function changeItem(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].product=v;a[i].price=findPrice(v);renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
-function changeQty(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].qty=+v||1;renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
-function changePrice(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].price=+v||0;renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
-function removeItem(t,i){let a=t==='bill'?billItems:sellItems;if(a.length<=1)return;a.splice(i,1);renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
-function addBillItem(){billItems.push({product:'',qty:1,price:0});renderItems('billItemsBox',billItems,'bill');}
-function addSellItem(){sellItems.push({product:'',qty:1,price:0});renderItems('sellItemsBox',sellItems,'sell');}
-function clearBill(){billItems=[{product:'',qty:1,price:0}];['billCustomer','billPhone','billNote'].forEach(id=>document.getElementById(id).value='');renderItems('billItemsBox',billItems,'bill');}
-function clearSell(){sellItems=[{product:'',qty:1,price:0}];['sellCustomer','sellPhone'].forEach(id=>document.getElementById(id).value='');renderItems('sellItemsBox',sellItems,'sell');}
-function startBillFor(id){let p=patients.find(x=>x.id===id);showPage('bill');if(p){document.getElementById('billCustomer').value=p.name;document.getElementById('billPhone').value=p.phone||'';document.getElementById('billPatientSelect').value=id;}}
-function fillBillPatient(){let id=+document.getElementById('billPatientSelect').value;if(!id)return;let p=patients.find(x=>x.id===id);if(p){document.getElementById('billCustomer').value=p.name;document.getElementById('billPhone').value=p.phone||'';}}
-function doSale(items,customer,phone,method,type,note){let total=items.reduce((a,it)=>a+(it.qty*it.price),0);let cost=0;items.forEach(it=>{let p=products.find(x=>x.name===it.product);if(p){p.stock=Math.max(0,p.stock-it.qty);cost+=it.qty*(p.cost||0);}});saveProducts();let all=getSales();let inv='#CL'+String(all.length+1).padStart(3,'0');all.unshift({id:Date.now(),inv:inv,date:new Date().toLocaleDateString(),customer,phone,method,type,note:note||'',items,total,profit:total-cost,paid:method!=='Credit'});saveSales(all);return total;}
-function completeBill(){let items=billItems.filter(x=>x.product);if(!items.length)return alert('Select 1 item');let t=doSale(items,document.getElementById('billCustomer').value||'Walk-in',document.getElementById('billPhone').value,document.getElementById('billPay').value,'BILL',document.getElementById('billNote').value);alert('Bill Saved! MVR '+t);clearBill();showPage('home');}
-function completeSell(){let items=sellItems.filter(x=>x.product);if(!items.length)return alert('Select 1 product');let t=doSale(items,document.getElementById('sellCustomer').value||'Walk-in',document.getElementById('sellPhone').value,document.getElementById('sellPay').value,'SELL','');alert('Sale Saved! MVR '+t);clearSell();showPage('home');}
-// BUY
-function addBuy(){let n=document.getElementById('buyName').value.trim();if(!n)return alert('Enter item');let c=+document.getElementById('buyCost').value||0;let q=+document.getElementById('buyQty').value||1;buys.unshift({id:Date.now(),name:n,cost:c,qty:q,supplier:document.getElementById('buySupplier').value,date:new Date().toLocaleDateString()});localStorage.setItem('gc_buys',JSON.stringify(buys));autoSave();renderAll();alert('Buying Saved');}
-function renderBuy(){document.getElementById('buyList').innerHTML=buys.map(b=>`<div class="card"><b>${b.name}</b><div class="small">${b.date} • ${b.supplier||''} • Qty ${b.qty} • MVR ${b.cost*b.qty}</div></div>`).join('')||'<p class="small">No buying</p>';}
-// STOCK
-function addProduct(){let n=document.getElementById('pName').value.trim();if(!n)return alert('Enter product');let ex=products.find(p=>p.name.toLowerCase()===n.toLowerCase());if(ex){ex.price=+document.getElementById('pPrice').value||0;ex.cost=+document.getElementById('pCost').value||0;ex.stock+=+document.getElementById('pStock').value||0;}else products.push({name:n,price:+document.getElementById('pPrice').value||0,cost:+document.getElementById('pCost').value||0,stock:+document.getElementById('pStock').value||0});saveProducts();document.getElementById('pName').value='';renderAll();alert('Product Saved');}
-function delProduct(i){if(confirm('Delete?')){products.splice(i,1);saveProducts();renderAll();}}
-function renderStock(){document.getElementById('stockList').innerHTML=products.map((p,i)=>`<div class="card flex"><div><b>${p.name}</b><div class="small">MVR ${p.price} • Stock: ${p.stock} ${p.stock<=5?'⚠️ LOW':''}</div></div><button class="x" onclick="delProduct(${i})">✕</button></div>`).join('')||'<p class="small">No products</p>';}
-// HISTORY / REPORTS
-function delSale(id){if(confirm('Delete bill?')){let all=getSales().filter(s=>s.id!==id);saveSales(all);renderAll();}}
-function renderHistory(){let q=(document.getElementById('globalSearch').value||'').toLowerCase();let list=getSales().filter(s=>(s.customer+' '+s.inv).toLowerCase().includes(q));let html=list.map(s=>`<div class="card"><div class="flex"><b>${s.inv} ${s.customer}</b><b>MVR ${s.total}</b></div><div class="small">${s.items.map(it=>it.product).join(', ')}<br>${s.date} | ${s.method}</div><div class="flex" style="margin-top:8px"><span class="pill ${s.paid?'paid':'unpaid'}">${s.paid?'Paid':'Unpaid'}</span><span><button class="inv" onclick="alert('Invoice ${s.inv} - ${s.customer} - MVR ${s.total}')">Invoice</button> <button class="del" onclick="delSale(${s.id})">Delete</button></span></div></div>`).join('')||'<p class="small">No bills yet</p>';document.getElementById('recentBills').innerHTML=list.slice(0,5).map(s=>`<div class="card"><div class="flex"><b>${s.inv} ${s.customer}</b><b>MVR ${s.total}</b></div><div class="small">${s.items.map(it=>it.product).join(', ')}<br>${s.date} | ${s.method}</div><div class="flex" style="margin-top:8px"><span class="pill ${s.paid?'paid':'unpaid'}">${s.paid?'Paid':'Unpaid'}</span><span><button class="inv" onclick="alert('Invoice ${s.inv}')">Invoice</button> <button class="del" onclick="delSale(${s.id})">Delete</button></span></div></div>`).join('')||'<p class="small">No bills yet</p>';document.getElementById('historyList').innerHTML=html;let h2=document.getElementById('historyList2');if(h2)h2.innerHTML=html;let rb=document.getElementById('reportBox');if(rb){let tot=list.reduce((a,s)=>a+s.total,0);let prof=list.reduce((a,s)=>a+(s.profit||0),0);rb.innerHTML=`<div class="grid2"><div class="stat">Total Sales<br><b>MVR ${tot}</b></div><div class="stat">Profit<br><b>MVR ${prof}</b></div></div>`;}}
-function renderAll(){renderItems('billItemsBox',billItems,'bill');renderItems('sellItemsBox',sellItems,'sell');renderPatients();renderVisits();renderStock();renderBuy();renderHistory();
-document.getElementById('visitPatient').innerHTML='<option value="">-- Select Patient --</option>'+patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-document.getElementById('billPatientSelect').innerHTML='<option value="">-- Walk-in --</option>'+patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-let sales=getSales();let low=products.filter(p=>p.stock<=5);
-document.getElementById('lowBanner').innerHTML=low.length?`⚠️ ${low.length} low stock: ${low.map(p=>p.name).join(', ')}`:'✅ All stock OK';
-document.getElementById('hSales').textContent='MVR '+sales.reduce((a,s)=>a+s.total,0).toLocaleString();
-document.getElementById('hProfit').textContent='MVR '+sales.reduce((a,s)=>a+(s.profit||0),0).toLocaleString();
-document.getElementById('hBuying').textContent='MVR '+buys.reduce((a,b)=>a+b.cost*b.qty,0).toLocaleString();
-document.getElementById('hLow').textContent=low.length;
-document.getElementById('hPatients').textContent=patients.length;
-document.getElementById('hUnpaid').textContent='MVR '+sales.filter(s=>!s.paid).reduce((a,s)=>a+s.total,0).toLocaleString();
-document.getElementById('visitDate').valueAsDate=new Date();autoSave();}
-renderAll();
+"use strict";
+const $=id=>document.getElementById(id);
+const M=n=>'MVR '+Number(n||0).toLocaleString();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SB_URL="https://vtoqttzuwhnsouqazicv.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ0b3F0dHp1d2huc291cWF6aWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2OTI0NTcsImV4cCI6MjExMzI2ODQ1N30.LdbOQZlwnQvWhSS5HhB2oWu9YIbwSv20UUw9GjwMWuM";
+const SB_ON=SB_URL.startsWith("http")&&SB_KEY.length>20;
+let autoSaveEnabled=true,cloudBusy=false,cloudDirty=false,cloudTimer=null,lastCloudSave=0;
+function sbSetStatus(t){['cloudStatus2','cloudStatus3','cloudStatus4'].forEach(id=>{if($(id))$(id).textContent=t});document.querySelectorAll('.autoStatus').forEach(e=>e.textContent=t)}
+async function sbReq(table,method,body,query){if(!SB_ON)throw new Error("no supabase");let url=SB_URL+"/rest/v1/"+table+"?select=*"+(query||"");let r=await fetch(url,{method:method||"GET",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:method==="POST"?"resolution=merge-duplicates,return=representation":"return=representation"},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(await r.text());return r.json()}
+const clean=x=>{let o={};for(let k in x){let v=x[k];if(v===""||v===undefined)v=null;o[k]=v}return o};
+const num=v=>{let n=Number(v||0);return isNaN(n)?0:n};
+function toCloud(table,x){if(table==="clinic_patients")return clean({name:x.name,phone:x.phone,age:x.age||null,gender:x.gender||null,island:x.island||null,blood:x.blood||null,note:x.note||null});if(table==="clinic_stock")return clean({name:x.name,type:x.type,qty:num(x.qty),unit:x.unit,price:num(x.price),cost:num(x.cost),expiry:x.expiry||null,supplier:x.supplier||null});if(table==="clinic_sales")return clean({inv:x.inv,cust:x.cust,phone:x.phone,items:x.items||[],name:x.name,type:x.type,del:num(x.del),discount:num(x.discount),note:x.note||null,paid:x.paid,method:x.method||null,date:x.date,month:x.month});if(table==="clinic_expenses")return clean({name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month});if(table==="clinic_appt")return clean({name:x.name,doctor:x.doctor,service:x.service,date:x.date,reason:x.reason||null,vitals:x.vitals||null,status:x.status});if(table==="clinic_staff")return clean({name:x.name,role:x.role,phone:x.phone,amt:num(x.amt),status:x.status});return x}
+function fromCloud(table,x){if(table==="clinic_patients")return{id:x.id,name:x.name,phone:x.phone||"",age:x.age||"",gender:x.gender||"",island:x.island||"",blood:x.blood||"",note:x.note||""};if(table==="clinic_stock")return{id:x.id,name:x.name,type:x.type,qty:num(x.qty),unit:x.unit||"pcs",price:num(x.price),cost:num(x.cost),expiry:x.expiry||"",supplier:x.supplier||""};if(table==="clinic_sales")return{id:x.id,inv:x.inv,cust:x.cust,phone:x.phone||"",items:x.items||[],name:x.name||"",type:x.type||"",del:num(x.del),discount:num(x.discount),note:x.note||"",paid:x.paid,method:x.method||"",date:x.date,month:x.month};if(table==="clinic_expenses")return{id:x.id,name:x.name,type:x.type,amt:num(x.amt),date:x.date,month:x.month};if(table==="clinic_appt")return{id:x.id,name:x.name,doctor:x.doctor,service:x.service,date:x.date,reason:x.reason||"",vitals:x.vitals||"",status:x.status};if(table==="clinic_staff")return{id:x.id,name:x.name,role:x.role,phone:x.phone||"",amt:num(x.amt),status:x.status};return x}
+const MAP={clinic_patients:"patients",clinic_stock:"stock",clinic_sales:"sales",clinic_expenses:"exp",clinic_appt:"appt",clinic_staff:"staff"};
+function queueCloudPush(){if(!SB_ON||!autoSaveEnabled)return;cloudDirty=true;sbSetStatus("☁️ Auto-Saving...");clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>cloudPush(true),800)}
+async function cloudPush(silent){if(!SB_ON)return;if(cloudBusy){cloudDirty=true;return}cloudBusy=true;try{sbSetStatus("☁️ Auto-Saving...");for(let t in MAP){try{await sbReq(t,"DELETE",null,"&id=gt.0")}catch(e){}let rows=db[MAP[t]].map(x=>toCloud(t,x));if(rows.length)await sbReq(t,"POST",rows)}lastCloudSave=Date.now();cloudDirty=false;sbSetStatus("☁️ Auto-Saved ✅ "+new Date().toLocaleTimeString());if(!silent)alert("☁️ Uploaded ✅")}catch(e){sbSetStatus("☁️ Auto-Save Failed");cloudDirty=true;setTimeout(()=>{cloudBusy=false;cloudPush(true)},5000);if(!silent)alert("Cloud error: "+e.message)}cloudBusy=false;if(cloudDirty){cloudDirty=false;queueCloudPush()}}
+async function cloudPull(){if(!SB_ON)return alert("No cloud");try{sbSetStatus("☁️ Downloading...");let any=false;for(let t in MAP){let rows=await sbReq(t,"GET");if(rows&&rows.length){db[MAP[t]]=rows.map(x=>fromCloud(t,x));any=true}}if(any){localStorage.clinicPro2=JSON.stringify(db);renderAll();alert("☁️ Downloaded ✅")}else alert("Cloud empty")}catch(e){alert("Cloud error: "+e.message)}}
+setInterval(()=>{if(cloudDirty||Date.now()-lastCloudSave>30000)cloudPush(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudDirty)cloudPush(true)});
+const thisMonth=()=>new Date().toISOString().slice(0,7),today=()=>new Date().toLocaleDateString();
+const labelDate=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const CATS=['Medicine','Tools','Equipment','Consultation','Lab Test','Injection','Dressing','Other'];
+const icons={Medicine:'💊',Tools:'🛠',Equipment:'🩺',Consultation:'👨‍⚕️','Lab Test':'🧪',Injection:'💉',Dressing:'🩹',Other:'🏥'};
+const itemIcons={'lancet needle':'💉','hijama cup':'🫙','cup':'🫙','surgical gloves':'🧤','gloves':'🧤','surgical spirit':'🧴','paracetamol':'💊','amoxicillin':'💊','thermometer':'🌡️','bp monitor':'🩺','blood test':'🧪','vitamin injection':'💉','consultation':'👨‍⚕️','hijama':'🫙'};
+const iconFor=x=>itemIcons[String(x.name||'').toLowerCase().trim()]||icons[x.type]||'📦';
+let def={sales:[],patients:[{id:2,name:'Ahmed',phone:'7777777',island:'R. Kinolhas',age:'30',gender:'Male',blood:'O+',note:''}],appt:[],stock:[{id:4,name:'Consultation',type:'Consultation',qty:999,unit:'visits',price:150,cost:0},{id:5,name:'Paracetamol',type:'Medicine',qty:100,unit:'pcs',price:5,cost:2},{id:6,name:'Amoxicillin',type:'Medicine',qty:40,unit:'packets',price:85,cost:50},{id:7,name:'Thermometer',type:'Tools',qty:10,unit:'pcs',price:250,cost:150},{id:8,name:'BP Monitor',type:'Equipment',qty:3,unit:'pcs',price:1200,cost:800},{id:9,name:'Blood Test',type:'Lab Test',qty:50,unit:'tests',price:250,cost:100},{id:10,name:'Vitamin Injection',type:'Injection',qty:3,unit:'pcs',price:200,cost:90}],exp:[],staff:[{id:12,name:'Dr. Sample',role:'Doctor',phone:'7777777',amt:15000,status:'Present'}]};
+let db;try{db=JSON.parse(localStorage.clinicPro2||JSON.stringify(def));if(!db||typeof db!=='object'||!Array.isArray(db.patients))throw new Error('bad')}catch(e){db=JSON.parse(JSON.stringify(def));try{localStorage.removeItem('clinicPro2')}catch(_){}}
+['sales','patients','appt','stock','exp','staff'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+db.exp.forEach(x=>{if(x.type==='Stock Purchase'&&!x.buyInv){let m=x.name.match(/x(\d+)/);x.buyQty=m?+m[1]:1;x.buyCost=x.buyQty?Math.round(x.amt/x.buyQty):x.amt;x.buyItem=x.name.replace(/^🛒 Buy /,'').replace(/ x\d+.*$/,'').trim();x.buyInv='BUY-'+String(x.id).slice(-5);x.buyNote='';x.buyPay=x.pay||'Cash';}});
+try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}
+[['Lancet Needle','Tools',100,'pcs',10,5],['Hijama Cup','Tools',20,'pcs',50,30],['Surgical Gloves','Tools',5,'boxes',180,110],['Surgical Spirit','Medicine',20,'bottles',60,35],['Tissue','Other',50,'packets',25,15],['Plastic Bag','Other',200,'pcs',2,1]].forEach(([name,type,qty,unit,price,cost],i)=>{if(!db.stock.some(x=>x.name&&x.name.toLowerCase()===name.toLowerCase()))db.stock.push({id:9000+i,name,type,qty,unit,price,cost,expiry:'',supplier:''})});
+try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}
+let cat='All',sFilter='All',bFilter='All',aFilter='All',rTab='Profit',repStatus='All',repPeriod='Monthly',cart=[],calDate=new Date(),selectedDate='',editingStockId=null,editingPatientId=null;
+const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0');
+const buyInvNo=x=>'#BUY-'+String(x.buyInv||x.id).replace('BUY-','').slice(-5).padStart(3,'0');
+const originalSale=x=>{try{return (x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):0)+( +x.del||0)-( +x.discount||0)}catch(e){return 0}};
+const totalSale=x=>x.paid==='Free-Donation'?0:originalSale(x);
+function save(){try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}try{renderAll()}catch(e){}queueCloudPush()}
+function show(id){closePrint();['home','sales','stock','patients','appt','more','exp','staff','reports','billing','buyProd','sellProd'].forEach(x=>{let e=$(x);if(e)e.classList.toggle('hidden',x!==id)});['home','appt','sales','stock','more','sellProd'].forEach(x=>{let b=$('t-'+x);if(b)b.classList.toggle('active',x===id||(x==='more'&&['patients','exp','staff','reports','billing','buyProd'].includes(id)))});try{renderAll()}catch(e){}}
+function globalSearch(q){if(q.length<2)return;if(db.patients.some(x=>x.name.toLowerCase().includes(q.toLowerCase()))){show('patients');renderPatients(q)}else if(db.sales.some(x=>(invNo(x)+x.cust).toLowerCase().includes(q.toLowerCase())))show('billing');else{show('stock');renderStock(q)}}
+function buyInvoiceHTML(x){let qty=x.buyQty||1,cost=x.buyCost||(qty?Math.round(x.amt/qty):0),total=x.amt;let itemName=x.buyItem||x.name.replace(/^🛒 Buy /,'').replace(/ x\d+.*$/,'');let st=db.stock.find(s=>s.name===itemName);let unit=st?st.unit:'pcs';let note=x.buyNote||x.note||'';return `<div id="buyInvoice"><div class="invHead"><div><h2 style="margin:0;color:#0b6bcb">🌿 Green Layer Clinic</h2><p style="margin:4px 0" class="small">R. Kinolhas | Musthafa | 7820784</p></div><div style="text-align:right"><div class="stamp" style="color:#1d9d4e;border-color:#1d9d4e">🛒 PURCHASE</div><br><span class="small">Invoice ${buyInvNo(x)}</span></div></div><p><b>Date:</b> ${esc(x.date)}<br><b>Supplier:</b> ${esc(x.supplier||'-')}<br><b>Payment:</b> ${esc(x.buyPay||x.pay||'Cash')}<br><b>Supplier Bill No:</b> ${esc(note||'-')}<br><b>Month:</b> ${esc(x.month||'')}</p><table><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Total</th></tr><tr><td>${iconFor({name:itemName})} ${esc(itemName)}</td><td>${qty} ${esc(unit)}</td><td>${M(cost)}</td><td><b>${M(total)}</b></td></tr></table><table><tr><td>Subtotal</td><td style="text-align:right">${M(total)}</td></tr><tr><td>Discount</td><td style="text-align:right">MVR 0</td></tr><tr><td><b>Grand Total</b></td><td style="text-align:right"><b>${M(total)}</b></td></tr></table><p class="small">Received by: Green Layer Clinic - Stock added ✅<br>Supplier signature: ___________________ &nbsp; Clinic signature: ___________________</p><p style="text-align:center" class="small">Thank you! - Green Layer Clinic</p></div>`}
+function showBuyInvoice(id){let x=db.exp.find(e=>e.id===id);if(!x)return;$('buyInvoiceBox').innerHTML=buyInvoiceHTML(x)+`<div style="display:flex;gap:8px"><button onclick="printBuyInvoice(${id})">🖨 Print Buy Invoice</button><button class="green" onclick="whatsappBuy(${id})">📲 WhatsApp Supplier</button><button class="dark" onclick="document.getElementById('buyInvoiceBox').innerHTML=''">Close</button></div>`;$('buyInvoiceBox').scrollIntoView({behavior:'smooth'})}
+function printBuyInvoice(id){let x=db.exp.find(e=>e.id===id);if(!x)return;doPrint(buyInvoiceHTML(x)+`<p style="text-align:center">Green Layer Clinic - Purchase Invoice ${buyInvNo(x)}</p>`)}
+function whatsappBuy(id){let x=db.exp.find(e=>e.id===id);if(!x)return;let msg=`Green Layer Clinic - Purchase Invoice ${buyInvNo(x)}\nDate: ${x.date}\nSupplier: ${x.supplier||'-'}\nItem: ${x.buyItem||x.name}\nQty: ${x.buyQty||''}\nTotal: ${M(x.amt)}\nPayment: ${x.buyPay||x.pay||'Cash'}`;window.open('https://wa.me/9607820784?text='+encodeURIComponent(msg),'_blank')}
+function fillBuyProdItems(){let c=$('buyPCat').value,groups=c==='All'?CATS:[c],old=$('buyPName').value;$('buyPName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - Stock ${x.qty} - Cost ${M(x.cost||0)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old&&db.stock.some(x=>x.name===old))$('buyPName').value=old;onBuyProdChange()}
+function onBuyProdChange(){let s=db.stock.find(x=>x.name===$('buyPName').value);if(!s)return;$('buyPCost').value=s.cost||'';$('buyPSupplier').value=s.supplier||'';$('buyPAutoBox').classList.remove('hidden');$('buyPAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b><br><span class="small">${esc(s.type)} | Stock ${s.qty} ${esc(s.unit)} | Cost ${M(s.cost||0)} | Sell ${M(s.price)}</span>`;buyProdCalc()}
+function buyProdCalc(){let q=+$('buyPQty').value||0,c=+$('buyPCost').value||0;$('buyPTotal').textContent=M(q*c);let s=db.stock.find(x=>x.name===$('buyPName').value);if(s)$('buyPProfitHint').textContent=`If sell all ${q} at ${M(s.price)}, profit ${M((s.price-c)*q)}`}
+function doBuyProd(){let s=db.stock.find(x=>x.name===$('buyPName').value);let qty=+$('buyPQty').value,cost=+$('buyPCost').value;if(!s||!qty)return alert('Select product, qty');let total=qty*cost;let d=$('buyPDate').value?new Date($('buyPDate').value).toLocaleDateString():today();let m=$('buyPDate').value?$('buyPDate').value.slice(0,7):thisMonth();let buyId=Date.now();let buyInv='BUY-'+String(buyId).slice(-5);s.qty+=qty;s.cost=cost;if($('buyPSupplier').value)s.supplier=$('buyPSupplier').value;let rec={id:buyId,buyInv,name:'🛒 Buy '+iconFor(s)+' '+s.name+' x'+qty+' '+s.unit+' @ '+M(cost),buyItem:s.name,buyQty:qty,buyCost:cost,buyNote:$('buyPNote').value||'',buyPay:$('buyPPay').value,supplier:$('buyPSupplier').value||'',pay:$('buyPPay').value,type:'Stock Purchase',amt:total,date:d,month:m};db.exp.unshift(rec);$('buyPQty').value='1';$('buyPNote').value='';save();showBuyInvoice(buyId);alert('✅ Bought! Invoice shown below - Tap Print Buy Invoice')}
+function fillSellProdItems(){let c=$('sellCat').value,groups=c==='All'?CATS:[c],old=$('sellName').value;$('sellName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${icons[g]} ${g}">`+it.map(x=>`<option value="${esc(x.name)}" ${x.qty<=0?'disabled':''}>${iconFor(x)} ${esc(x.name)} - ${x.qty} ${esc(x.unit)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old&&db.stock.some(x=>x.name===old))$('sellName').value=old;onSellProdChange()}
+function onSellPatientChange(){let p=db.patients.find(x=>x.name===$('sellCust').value);if(!p||$('sellCust').value==='Walk-in'){$('sellPhone').value='';$('sellIsland').value='';$('sellPatAutoBox').classList.add('hidden');return}$('sellPhone').value=p.phone||'';$('sellIsland').value=p.island||'';$('sellPatAutoBox').classList.remove('hidden');$('sellPatAutoBox').innerHTML=`<b>${esc(p.name)}</b> - 📞 ${esc(p.phone||'-')} | 📍 ${esc(p.island||'-')} | 🩸 ${esc(p.blood||'-')}<br>${p.note?'⚠️ '+esc(p.note):''}`}
+function onSellProdChange(){let s=db.stock.find(x=>x.name===$('sellName').value);if(!s)return;$('sellPrice').value=s.price;$('sellProdAutoBox').classList.remove('hidden');$('sellProdAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b> - Stock <b>${s.qty}</b> | Sell ${M(s.price)} | Cost ${M(s.cost||0)}`;sellProdCalc()}
+function sellProdCalc(){let s=db.stock.find(x=>x.name===$('sellName').value);let q=+$('sellQty').value||0,p=+$('sellPrice').value||0,d=+$('sellDiscount').value||0;$('sellTotal').textContent=M(q*p-d);$('sellProfit').textContent=M(s? q*(p-(s.cost||0))-d : q*p-d)}
+function doSellProd(){let s=db.stock.find(x=>x.name===$('sellName').value);let qty=+$('sellQty').value,price=+$('sellPrice').value,disc=+$('sellDiscount').value||0;if(!s)return alert('Select product');if(!qty)return alert('Enter qty');if(qty>s.qty)return alert('Only '+s.qty+' in stock!');let cust=$('sellCust').value||'Walk-in';let d=$('sellDate').value?new Date($('sellDate').value).toLocaleDateString():today();let m=$('sellDate').value?$('sellDate').value.slice(0,7):thisMonth();let sale={id:Date.now(),inv:(db.sales[0]?.inv||0)+1,cust,phone:$('sellPhone').value,island:$('sellIsland').value,items:[{name:s.name,type:s.type,qty,price}],name:s.name,type:s.type,del:0,discount:disc,note:$('sellNote').value,paid:$('sellPaid').value,method:$('sellMethod').value,date:d,month:m};s.qty-=qty;db.sales.unshift(sale);$('sellQty').value='1';$('sellNote').value='';save();show('billing');showInvoice(sale.id);alert('✅ Sold! Stock left: '+s.qty)}
+function renderBuyHistory(q=''){let list=db.exp.filter(x=>x.type==='Stock Purchase'&&(x.name||'').toLowerCase().includes((q||'').toLowerCase()));$('listBuys').innerHTML=list.map(x=>`<div class="item"><div><b>${buyInvNo(x)} ${esc(x.buyItem||x.name)}</b><br><span class="small">${esc(x.date)} | Supplier: ${esc(x.supplier||'-')} | ${esc(x.buyPay||x.pay||'Cash')} | Qty ${x.buyQty||''}</span></div><div style="text-align:right"><b>${M(x.amt)}</b><br><button class="mini" onclick="showBuyInvoice(${x.id});show('buyProd')">🧾 Invoice</button><button class="mini green" onclick="printBuyInvoice(${x.id})">🖨 Print</button><br><button class="red" onclick="del('exp',${x.id})">Delete</button></div></div>`).join('')||'No buys yet';$('homeBuys').innerHTML=db.exp.filter(x=>x.type==='Stock Purchase').slice(0,3).map(x=>`<div class="item"><div><b>${buyInvNo(x)} ${esc(x.buyItem||x.name)}</b><br><span class="small">${esc(x.date)}</span></div><b>${M(x.amt)}</b></div>`).join('')||'No buys yet';$('buyTotalStat').textContent=M(list.reduce((a,x)=>a+ +x.amt,0));$('buyCountStat').textContent=list.length}
+function renderSellHistory(q=''){let list=db.sales.filter(x=>(x.name+x.cust).toLowerCase().includes((q||'').toLowerCase()));$('listSells').innerHTML=list.map(x=>{let cost=(x.items||[]).reduce((a,i)=>{let st=db.stock.find(s=>s.name===i.name);return a+i.qty*(st?st.cost||0:0)},0);return `<div class="item"><div><b>${esc(x.cust)} - ${esc(x.name)}</b><br><span class="small">${esc(x.date)} | ${x.paid}</span></div><div><b>${M(totalSale(x))}</b><br><span class="small">Profit ${M(totalSale(x)-cost)}</span><br><button class="mini" onclick="showInvoice(${x.id});show('billing')">Invoice</button><button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}).join('')||'No sells yet';$('homeSells').innerHTML=db.sales.slice(0,3).map(billRow).join('')||'No sells yet';$('sellTotalStat').textContent=M(list.reduce((a,x)=>a+totalSale(x),0));let profit=list.reduce((a,x)=>{let cost=(x.items||[]).reduce((aa,i)=>{let st=db.stock.find(s=>s.name===i.name);return aa+i.qty*(st?st.cost||0:0)},0);return a+(totalSale(x)-cost)},0);$('sellProfitStat').textContent=M(profit)}
+function editPatient(id){let p=db.patients.find(x=>x.id===id);if(!p)return;editingPatientId=id;$('cuName').value=p.name||'';$('cuPhone').value=p.phone||'';$('cuAge').value=p.age||'';$('cuGender').value=p.gender||'Male';$('cuIsland').value=p.island||'';$('cuBlood').value=p.blood||'';$('cuNote').value=p.note||'';$('patientFormTitle').textContent='✏️ Edit: '+p.name;$('patientSaveBtn').textContent='✅ Update Patient';$('patientCancelBtn').classList.remove('hidden');show('patients');$('patientForm').scrollIntoView({behavior:'smooth'})}
+function cancelEditPatient(){editingPatientId=null;['cuName','cuPhone','cuAge','cuIsland','cuNote'].forEach(id=>$(id).value='');$('cuBlood').value='';$('patientFormTitle').textContent='Add Patient';$('patientSaveBtn').textContent='+ Save Patient';$('patientCancelBtn').classList.add('hidden')}
+function editPatientFromBill(){let p=db.patients.find(x=>x.name===$('saleCust').value);if(!p)return alert('Select patient');editPatient(p.id)}
+function editPatientFromAppt(){let p=db.patients.find(x=>x.name===$('apPatient').value);if(!p)return alert('Select patient');editPatient(p.id)}
+function onPatientChange(){let p=db.patients.find(x=>x.name===$('saleCust').value);if(!p||$('saleCust').value==='Walk-in'){$('salePhone').value='';$('saleIsland').value='';$('saleAge').value='';$('saleBlood').value='';$('saleNotePat').value='';$('saleGender').value='';$('patAutoBox').classList.add('hidden');return}$('salePhone').value=p.phone||'';$('saleIsland').value=p.island||'';$('saleAge').value=p.age||'';$('saleBlood').value=p.blood||'';$('saleNotePat').value=p.note||'';$('saleGender').value=p.gender||'';let bal=db.sales.filter(s=>s.cust===p.name&&s.paid==='Unpaid').reduce((a,s)=>a+totalSale(s),0);$('patAutoBox').classList.remove('hidden');$('patAutoBox').innerHTML=`<b>${esc(p.name)}</b> - Balance ${M(bal)}<br><span class="small">📞 ${esc(p.phone||'-')} | 📍 ${esc(p.island||'-')} | 🩸 ${esc(p.blood||'-')}<br>${p.note?'⚠️ '+esc(p.note):''}</span>`}
+function onApptPatientChange(){let p=db.patients.find(x=>x.name===$('apPatient').value);if(!p){$('apptAutoBox').classList.add('hidden');return}$('apPhone').value=p.phone||'';$('apIsland').value=p.island||'';$('apAge').value=p.age||'';$('apBlood').value=p.blood||'';$('apNotePat').value=p.note||'';$('apptAutoBox').classList.remove('hidden');$('apptAutoBox').innerHTML=`<b>${esc(p.name)}</b><br><span class="small">📞 ${esc(p.phone||'-')} | 📍 ${esc(p.island||'-')} | 🩸 ${esc(p.blood||'-')}<br>${p.note?'⚠️ '+esc(p.note):''}</span>`}
+function onSaleProductChange(){let s=db.stock.find(x=>x.name===$('saleName').value);if(!s)return;$('salePrice').value=s.price;$('prodAutoBox').classList.remove('hidden');$('prodAutoBox').innerHTML=`<b>${iconFor(s)} ${esc(s.name)}</b> - ${s.qty} ${esc(s.unit)}`}
+function fillDates(){if(!selectedDate){selectedDate=labelDate(new Date());$('apDate').value=selectedDate;$('apDateBtn').textContent='📅 '+selectedDate+' ▾'}renderCalendar()}
+function toggleCalendar(){$('calendar').classList.toggle('hidden');renderCalendar()}
+function renderCalendar(){let y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),td=new Date();let html=`<div style="display:flex;justify-content:space-between"><button class="mini" onclick="calDate.setMonth(calDate.getMonth()-1);renderCalendar()">‹</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="mini" onclick="calDate.setMonth(calDate.getMonth()+1);renderCalendar()">›</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">`;for(let i=0;i<start;i++)html+='<div></div>';for(let d=1;d<=days;d++){let label=labelDate(new Date(y,m,d));let isToday=d===td.getDate()&&m===td.getMonth()&&y===td.getFullYear(),isSel=selectedDate===label;html+=`<button onclick="selectDate('${label}')" style="padding:10px 0;border-radius:50%;background:${isSel?'#0b6bcb':isToday?'#e74c3c':'#fff'};color:${isSel||isToday?'#fff':'#17324f'};border:0">${d}</button>`}$('calendar').innerHTML=html+'</div>'}
+function selectDate(label){selectedDate=label;$('apDate').value=label;$('apDateBtn').textContent='📅 '+label+' ▾';$('calendar').classList.add('hidden')}
+function tomorrowLabel(){let d=new Date();d.setDate(d.getDate()+1);return labelDate(d)}
+function enableReminder(){if('Notification' in window)Notification.requestPermission();alert('8PM reminder enabled ✅')}
+function checkTomorrowReminder(manual){let tmr=tomorrowLabel(),list=db.appt.filter(x=>x.date.startsWith(tmr)&&x.status!=='Done');if(!list.length){if(manual)alert('No appointments tomorrow: '+tmr);return}let msg='Tomorrow: '+tmr+'\n'+list.map((x,i)=>(i+1)+'. '+x.name).join('\n');if(manual)window.open('https://wa.me/9607820784?text='+encodeURIComponent(msg),'_blank')}
+function fillSaleItems(){let c=$('saleCat').value,groups=c==='All'?CATS:[c],old=$('saleName').value;$('saleName').innerHTML=groups.map(g=>{let it=db.stock.filter(x=>x.type===g);return it.length?`<optgroup label="${g}">`+it.map(x=>`<option value="${esc(x.name)}">${iconFor(x)} ${esc(x.name)} - ${M(x.price)}</option>`).join('')+'</optgroup>':''}).join('')||'<option value="">No stock</option>';if(old)$('saleName').value=old;onSaleProductChange()}
+function addToCart(){let st=db.stock.find(x=>x.name===$('saleName').value);if(!st)return alert('Select item');let qty=+$('saleQty').value;let old=cart.find(i=>i.name===st.name);if(old)old.qty+=qty;else cart.push({name:st.name,type:st.type,qty,price:+$('salePrice').value});renderCart()}
+function renderCart(){let sub=cart.reduce((a,i)=>a+i.qty*i.price,0),total=sub+ +$('saleDel').value- +$('saleDiscount').value;$('cartBox').innerHTML=cart.length?cart.map((i,n)=>`<div class="item"><div><b>${esc(i.name)}</b> ${i.qty} x ${M(i.price)}</div><div><b>${M(i.qty*i.price)}</b> <button class="red" onclick="cart.splice(${n},1);renderCart()">Remove</button></div></div>`).join(''):'<p class="small">Add items.</p>';$('saleTotal').textContent=M(total)}
+function addSale(){if(!cart.length)addToCart();if(!cart.length)return;let s={id:Date.now(),inv:(db.sales[0]?.inv||0)+1,cust:$('saleCust').value,phone:$('salePhone').value,island:$('saleIsland').value,items:[...cart],name:cart.map(i=>i.name).join(', '),type:'',del:+$('saleDel').value,discount:+$('saleDiscount').value,note:$('saleNote').value,paid:$('salePaid').value,method:$('saleMethod').value,date:today(),month:thisMonth()};cart.forEach(i=>{let st=db.stock.find(x=>x.name===i.name);if(st)st.qty-=i.qty});cart=[];$('saleNote').value='';db.sales.unshift(s);save();show('billing');showInvoice(s.id)}
+function markPaid(id){let s=db.sales.find(x=>x.id===id);s.paid='Paid';save();showInvoice(id)}
+function invoiceHTML(x){let p=db.patients.find(p=>p.name===x.cust);return `<div id="invoice"><div class="invHead"><div><h2 style="margin:0;color:#0b6bcb">🌿 Green Layer Clinic</h2><p class="small">R. Kinolhas | Musthafa | 7820784</p></div><div style="text-align:right"><div class="stamp" style="color:#1d9d4e;border-color:#1d9d4e">✅ ${esc(x.paid)}</div><br><span class="small">Invoice ${invNo(x)}</span></div></div><p><b>Date:</b> ${esc(x.date)}<br><b>Patient:</b> ${esc(x.cust)}<br>${p?`📞 ${esc(p.phone||'')} | 📍 ${esc(p.island||'')} | 🩸 ${esc(p.blood||'')}`:''}</p><table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>${(x.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${M(i.price)}</td><td>${M(i.qty*i.price)}</td></tr>`).join('')}<tr><td colspan="3"><b>Grand Total</b></td><td><b>${M(totalSale(x))}</b></td></tr></table><p>${esc(x.note||'')}</p><p style="text-align:center" class="small">Thank you! - Green Layer Clinic</p></div>`}
+function showInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;$('invoiceBox').innerHTML=invoiceHTML(x)+`<button onclick="printInvoice(${id})">🖨 Print</button><button class="green" onclick="whatsappBill(${id})">📲 WhatsApp</button>${x.paid==='Unpaid'?`<button class="green" onclick="markPaid(${id})">✅ Mark Paid</button>`:''}`}
+function whatsappBill(id){let x=db.sales.find(s=>s.id===id),phone=(x.phone||'').replace(/\D/g,'');if(phone.length===7)phone='960'+phone;if(!phone)return alert('No phone');window.open('https://wa.me/'+phone+'?text='+encodeURIComponent('Green Layer Clinic Invoice '+invNo(x)+' Total '+M(totalSale(x))),'_blank')}
+function doRealPrint(){try{window.print()}catch(e){}}
+// ===== FIXED PRINT V4017 - HOME APP TO SAFARI =====
+function doPrint(html){window._lastPrintHtml=html;try{sessionStorage.setItem('clinicPrint',html)}catch(e){}$('printContent').innerHTML=html;$('mainWrap').style.display='none';$('nav').style.display='none';$('fab').style.display='none';$('printArea').classList.add('show');window.scrollTo(0,0)}
+function closePrint(){$('printArea').classList.remove('show');$('mainWrap').style.display='';$('nav').style.display='';$('fab').style.display='';window.scrollTo(0,0)}
+function openPrint(html,title){doPrint('<div><h2>Green Layer Clinic</h2><p>'+esc(title)+' | '+esc(today())+'</p>'+html+'</div>')}
+function printInvoice(id){let x=db.sales.find(s=>s.id===id);if(!x)return;doPrint(invoiceHTML(x))}
+function printReport(){renderReports();let label=repPeriod==='Yearly'?('Year: '+($('repYear').value||new Date().getFullYear())):('Month: '+($('repMonth').value||thisMonth()));openPrint($('report').innerHTML,'Report: '+rTab+' | '+label)}
+function printPatients(){openPrint($('listPatients').innerHTML,'Patients')}
+function printAppt(){openPrint($('listAppt').innerHTML,'Appointments')}
+function printStock(){openPrint(db.stock.map(stockRow).join(''),'Stock')}
+function printExpenses(){openPrint($('listExp').innerHTML,'Expenses')}
+function printBuys(){let html=db.exp.filter(x=>x.type==='Stock Purchase').map(x=>buyInvoiceHTML(x)+'<hr>').join('');openPrint(html||'No buys','Buy Invoices - All')}
+function printSells(){openPrint($('listSells').innerHTML,'Sell History')}
+async function openInSafari(){let html=$('printContent').innerHTML||window._lastPrintHtml||'';if(!html)return alert('Tap Print first, then Open in Safari');let encoded='';try{encoded=btoa(unescape(encodeURIComponent(html)))}catch(e){encoded=btoa(html)}let url=location.href.split('?')[0].split('#')[0]+'?print=1&v=4017#P='+encoded;try{if(navigator.share){await navigator.share({title:'Clinic Print - Green Layer Clinic',text:'Tap to open Print',url:url});return}}catch(e){}try{await navigator.clipboard.writeText(url);alert('Link copied ✅\nNow open Safari and Paste - Print will open')}catch(e){prompt('Copy this link and paste in Safari:',url)}}
+async function sharePrint(){let html=$('printContent').innerHTML||window._lastPrintHtml||'';if(!html)return alert('Tap Print first');let blob=new Blob(['<html><head><meta charset="utf-8"></head><body>'+html+'</body></html>'],{type:'text/html'});let file=new File([blob],'Clinic-Print.html',{type:'text/html'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'Clinic Print',files:[file]});return}}catch(e){}let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Clinic-Print.html';a.click()}
+function editStock(id){let x=db.stock.find(s=>s.id===id);if(!x)return;editingStockId=id;$('stType').value=x.type;$('stName').value=x.name;$('stQty').value=x.qty;$('stUnit').value=x.unit;$('stPrice').value=x.price;$('stCost').value=x.cost||'';$('stExpiry').value=x.expiry||'';$('stSupplier').value=x.supplier||'';$('stockFormTitle').textContent='Edit: '+x.name;$('stockSaveBtn').textContent='✅ Update';$('stockCancelBtn').classList.remove('hidden');show('stock')}
+function cancelEditStock(){editingStockId=null;['stName','stQty','stPrice','stCost','stExpiry','stSupplier'].forEach(id=>$(id).value='');$('stockFormTitle').textContent='Add Stock';$('stockSaveBtn').textContent='+ Save Stock';$('stockCancelBtn').classList.add('hidden')}
+function addStock(){if(!$('stName').value.trim())return alert('Enter name');let data={name:$('stName').value.trim(),type:$('stType').value,qty:+$('stQty').value,unit:$('stUnit').value,price:+$('stPrice').value,cost:+$('stCost').value,expiry:$('stExpiry').value,supplier:$('stSupplier').value};if(editingStockId){Object.assign(db.stock.find(s=>s.id===editingStockId),data)}else db.stock.unshift({id:Date.now(),...data});cat=data.type;cancelEditStock();save()}
+function addPatient(){let name=$('cuName').value.trim();if(!name)return alert('Enter name');let data={name,phone:$('cuPhone').value,age:$('cuAge').value,gender:$('cuGender').value,island:$('cuIsland').value,blood:$('cuBlood').value,note:$('cuNote').value};if(editingPatientId){Object.assign(db.patients.find(p=>p.id===editingPatientId),data);alert('Patient Updated ✅')}else{if(db.patients.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Patient exists - Tap Edit');db.patients.unshift({id:Date.now(),...data});alert('Patient Saved ✅')}cancelEditPatient();save()}
+function addAppt(){if(!$('apPatient').value)return alert('Add patient first');db.appt.unshift({id:Date.now(),name:$('apPatient').value,doctor:$('apDoctor').value,service:$('apService').value,date:$('apDate').value+' | '+$('apTime').value,reason:$('apReason').value,vitals:'',status:'Waiting'});save();alert('Booked ✅')}
+function addExp(){if(!$('exName').value.trim()||!+$('exAmt').value)return alert('Enter expense');db.exp.unshift({id:Date.now(),name:$('exName').value,type:$('exType').value,amt:+$('exAmt').value,date:today(),month:thisMonth()});$('exName').value='';$('exAmt').value='';save()}
+function addStaff(){db.staff.unshift({id:Date.now(),name:$('emName').value,role:$('emRole').value,phone:$('emPhone').value,amt:+$('emAmt').value,status:'Present'});save()}
+function del(t,id){if(confirm('Delete?')){db[t]=db[t].filter(x=>x.id!==id);save()}}
+function nextAppt(id){let o=db.appt.find(x=>x.id===id),s=['Waiting','In Consultation','Done'];o.status=s[Math.min(2,s.indexOf(o.status)+1)];save()}
+function billFromAppt(id){let a=db.appt.find(x=>x.id===id);show('sales');$('saleCust').value=a.name;onPatientChange()}
+function patientHistory(name){$('patientHistory').innerHTML=`<div class="card"><h3>History: ${esc(name)}</h3>${db.sales.filter(x=>x.cust===name).map(billRow).join('')||'None'}</div>`}
+function saleFilter(f,b){sFilter=f;document.querySelectorAll('.sf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderSales()}
+function billFilter(f,b){bFilter=f;document.querySelectorAll('.bf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderBills()}
+function apptFilter(f,b){aFilter=f;document.querySelectorAll('.af').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderAppt()}
+function repTab(t,b){rTab=t;document.querySelectorAll('.rf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
+function repStatusFilter(f,b){repStatus=f;document.querySelectorAll('.pf').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderReports()}
+function repPeriodChange(){repPeriod=$('repPeriod').value;$('repMonthWrap').classList.toggle('hidden',repPeriod!=='Monthly');$('repYearWrap').classList.toggle('hidden',repPeriod!=='Yearly');renderReports()}
+function billRow(x){return `<div class="item"><div><b>${invNo(x)} ${esc(x.cust)}</b><br><span class="small">${esc(x.name)} | ${esc(x.date)}</span></div><div><b>${M(totalSale(x))}</b><br><span class="badge">${x.paid}</span><br><button class="mini" onclick="showInvoice(${x.id});show('billing')">Invoice</button><button class="red" onclick="del('sales',${x.id})">Delete</button></div></div>`}
+function apptRow(x){let p=db.patients.find(p=>p.name===x.name);return `<div class="item"><div><b>📅 ${esc(x.name)}</b><br><span class="small">${esc(x.doctor)} | ${esc(x.service)} | ${esc(x.date)}<br>${p?`📞 ${esc(p.phone||'')} | ${esc(p.island||'')}`:''}</span></div><div><span class="badge">${esc(x.status)}</span><br><button class="mini" onclick="nextAppt(${x.id})">Next</button><button class="mini green" onclick="billFromAppt(${x.id})">💰 Bill</button><br><button class="red" onclick="del('appt',${x.id})">Delete</button></div></div>`}
+function stockRow(x){return `<div class="item"><div><b>${iconFor(x)} ${esc(x.name)}</b><br><span class="small">${esc(x.type)} | Sell ${M(x.price)} | Cost ${M(x.cost||0)}</span></div><div><span class="badge">${x.qty} ${esc(x.unit)}</span><br><button class="mini" onclick="editStock(${x.id})">Edit</button><button class="mini green" onclick="show('sellProd');document.getElementById('sellCat').value='${esc(x.type)}';fillSellProdItems();document.getElementById('sellName').value='${esc(x.name)}';onSellProdChange()">Sell</button><button class="mini" onclick="show('buyProd');document.getElementById('buyPCat').value='${esc(x.type)}';fillBuyProdItems();document.getElementById('buyPName').value='${esc(x.name)}';onBuyProdChange()">Buy</button><br><button class="red" onclick="del('stock',${x.id})">Delete</button></div></div>`}
+function renderSales(q=''){$('listSales').innerHTML=db.sales.filter(x=>(sFilter==='All'||x.paid===sFilter)).map(billRow).join('')||'No sales'}
+function renderBills(){$('listBills').innerHTML=db.sales.filter(x=>bFilter==='All'||x.paid===bFilter).map(billRow).join('')||'No bills'}
+function renderPatients(q=''){$('listPatients').innerHTML=db.patients.filter(x=>(x.name+x.phone).toLowerCase().includes((q||'').toLowerCase())).map(x=>{let bal=db.sales.filter(s=>s.cust===x.name&&s.paid==='Unpaid').reduce((a,s)=>a+totalSale(s),0);return `<div class="item"><div><span class="icon">🧑‍⚕️</span><b>${esc(x.name)}</b><br><span class="small">📞 ${esc(x.phone)} | ${esc(x.age||'')} ${esc(x.gender||'')} | 🩸 ${esc(x.blood||'')}<br>📍 ${esc(x.island||'')} ${x.note?'| ⚠️ '+esc(x.note):''}</span></div><div style="text-align:right"><span class="badge ${bal?'low':''}">Balance ${M(bal)}</span><br><button class="mini" onclick="editPatient(${x.id})">✏️ Edit</button><button class="mini" onclick="patientHistory('${esc(x.name)}')">History</button><br><button class="mini" onclick="show('appt');document.getElementById('apPatient').value='${esc(x.name)}';onApptPatientChange()">📅 Appt</button><button class="mini green" onclick="show('sellProd');document.getElementById('sellCust').value='${esc(x.name)}';onSellPatientChange()">💰 Sell</button><br><button class="red" onclick="del('patients',${x.id})">Delete</button></div></div>`}).join('')||'No patients'}
+function renderAppt(){$('listAppt').innerHTML=db.appt.filter(x=>aFilter==='All'||x.status===aFilter).map(apptRow).join('')||'No appointments'}
+function renderStock(q=''){$('stockChips').innerHTML=['All',...CATS].map(c=>`<button class="${cat===c?'active':''}" onclick="cat='${c}';renderStock()">${c}</button>`).join('');$('listStock').innerHTML=db.stock.filter(x=>cat==='All'||x.type===cat).map(stockRow).join('')||'No stock'}
+function row(t,x,sub,right){return `<div class="item"><div><b>${esc(x.name)}</b><br><span class="small">${sub}</span></div><div>${right} <button class="red" onclick="del('${t}',${x.id})">Delete</button></div></div>`}
+function getRepPeriod(){if(!$('repMonth').value)$('repMonth').value=thisMonth();if(!$('repYear').value)$('repYear').value=new Date().getFullYear();let isYear=repPeriod==='Yearly',label=isYear?String($('repYear').value):$('repMonth').value;let inPeriod=x=>isYear?(x.month||'').startsWith(label):(x.month||'')===label;return{isYear,label,inPeriod}}
+function renderReports(){let {isYear,label,inPeriod}=getRepPeriod();let allSales=db.sales.filter(inPeriod);let allBuys=db.exp.filter(x=>x.type==='Stock Purchase'&&inPeriod(x));let otherExp=db.exp.filter(x=>x.type!=='Stock Purchase'&&inPeriod(x));let allExp=db.exp.filter(inPeriod);let paidSales=allSales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0);let unpaidSales=allSales.filter(x=>x.paid==='Unpaid').reduce((a,x)=>a+totalSale(x),0);let totalBuy=allBuys.reduce((a,x)=>a+ +x.amt,0);let totalExp=allExp.reduce((a,x)=>a+ +x.amt,0);let otherExpTotal=otherExp.reduce((a,x)=>a+ +x.amt,0);let ms=allSales.filter(x=>repStatus==='All'||x.paid===repStatus);let msTotal=ms.reduce((a,x)=>a+totalSale(x),0);let sellCost=ms.reduce((a,x)=>a+(x.items||[]).reduce((aa,i)=>{let st=db.stock.find(s=>s.name===i.name);return aa+i.qty*(st?st.cost||0:0)},0),0);let sellProfit=msTotal-sellCost;let head=`<h3>📊 ${isYear?'Yearly':'Monthly'} Report: ${label} | Tab: ${rTab} | Bill Status: ${repStatus}</h3>`;
+if(rTab==='Profit'){$('report').innerHTML=head+`<div class="grid"><div class="stat">💰 Sell Total<div class="num">${M(allSales.reduce((a,x)=>a+totalSale(x),0))}</div></div><div class="stat">✅ Paid<div class="num">${M(paidSales)}</div></div><div class="stat">⏳ Unpaid<div class="num">${M(unpaidSales)}</div></div><div class="stat">🛒 Buy Cost<div class="num">${M(totalBuy)}</div></div><div class="stat">🧾 Other<div class="num">${M(otherExpTotal)}</div></div><div class="stat">📈 Net Profit<div class="num">${M(paidSales-totalExp)}</div></div></div>`}
+else if(rTab==='Buy'){let byProd={},bySup={};allBuys.forEach(x=>{byProd[x.buyItem||x.name]=(byProd[x.buyItem||x.name]||0)+ +x.amt;bySup[x.supplier||'No Supplier']=(bySup[x.supplier||'No Supplier']||0)+ +x.amt});$('report').innerHTML=head+`<div class="grid"><div class="stat">🛒 Total Bought<div class="num">${M(totalBuy)}</div></div><div class="stat">📦 Entries<div class="num">${allBuys.length}</div></div></div><h3>🛒 By Product</h3>`+(Object.entries(byProd).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'No buys')+`<h3>🏭 By Supplier</h3>`+(Object.entries(bySup).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+`<h3>🛒 Buy Invoices - ${label}</h3>`+(allBuys.map(x=>`<div class="item"><div><b>${buyInvNo(x)} ${esc(x.buyItem||x.name)}</b><br><span class="small">${esc(x.date)} | ${esc(x.supplier||'')} | Qty ${x.buyQty||''} @ ${M(x.buyCost||0)}</span></div><div><b>${M(x.amt)}</b><br><button class="mini" onclick="showBuyInvoice(${x.id});show('buyProd')">🧾 Invoice</button><button class="mini green" onclick="printBuyInvoice(${x.id})">🖨 Print</button></div></div>`).join('')||'No buys')}
+else if(rTab==='Sell'){let byProd={},byCust={},byMethod={};ms.forEach(x=>{(x.items||[]).forEach(i=>{byProd[i.name]=(byProd[i.name]||{qty:0,total:0});byProd[i.name].qty+=i.qty;byProd[i.name].total+=i.qty*i.price});byCust[x.cust]=(byCust[x.cust]||0)+totalSale(x);byMethod[x.method||'Cash']=(byMethod[x.method||'Cash']||0)+totalSale(x)});$('report').innerHTML=head+`<div class="grid"><div class="stat">💰 Sell Total<div class="num">${M(msTotal)}</div></div><div class="stat">📈 Profit<div class="num">${M(sellProfit)}</div></div><div class="stat">🛒 Cost<div class="num">${M(sellCost)}</div></div><div class="stat">🧾 Bills<div class="num">${ms.length}</div></div></div><h3>💰 By Product</h3>`+(Object.entries(byProd).map(([n,v])=>`<div class="item"><span>${esc(n)} - Qty ${v.qty}</span><b>${M(v.total)}</b></div>`).join('')||'No sells')+`<h3>🧑‍⚕️ By Patient</h3>`+(Object.entries(byCust).map(([n,v])=>`<div class="item"><span>${esc(n)}</span><b>${M(v)}</b></div>`).join('')||'None')+`<h3>💰 Sell List</h3>`+(ms.map(x=>billRow(x)).join('')||'No sells')}
+else if(rTab==='Expenses'){$('report').innerHTML=head+`<div class="grid"><div class="stat">🧾 Total<div class="num">${M(totalExp)}</div></div><div class="stat">🛒 Buy<div class="num">${M(totalBuy)}</div></div><div class="stat">🧾 Other<div class="num">${M(otherExpTotal)}</div></div></div>`+(allExp.map(x=>row('exp',x,esc(x.type)+' | '+esc(x.date),'<b>'+M(x.amt)+'</b>')).join('')||'None')}
+else{$('report').innerHTML=head+`<div class="grid"><div class="stat">📦 Sell Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*x.price,0))}</div></div><div class="stat">🛒 Cost Value<div class="num">${M(db.stock.reduce((a,x)=>a+x.qty*(x.cost||0),0))}</div></div><div class="stat">📋 Items<div class="num">${db.stock.length}</div></div></div>`+CATS.map(c=>{let it=db.stock.filter(x=>x.type===c);return `<h3>${icons[c]} ${c}</h3>`+(it.map(stockRow).join('')||'None')}).join('')}}
+function renderAll(){try{fillDates();renderSales();renderBills();renderStock();renderPatients();renderAppt();renderReports();renderBuyHistory();renderSellHistory();let pOpts=db.patients.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} - ${esc(x.phone||'')}</option>`).join(''),oldCust=$('saleCust').value,oldPat=$('apPatient').value,oldSell=$('sellCust').value;$('saleCust').innerHTML=pOpts+'<option value="Walk-in">Walk-in</option>';if(oldCust&&db.patients.some(p=>p.name===oldCust))$('saleCust').value=oldCust;$('apPatient').innerHTML=pOpts||'<option value="">Add patient first</option>';if(oldPat&&db.patients.some(p=>p.name===oldPat))$('apPatient').value=oldPat;$('sellCust').innerHTML=pOpts+'<option value="Walk-in">Walk-in</option>';if(oldSell&&db.patients.some(p=>p.name===oldSell))$('sellCust').value=oldSell;$('apDoctor').innerHTML=db.staff.map(x=>`<option>${esc(x.name)}</option>`).join('')||'<option>Doctor</option>';$('apService').innerHTML=CATS.map(g=>`<optgroup label="${g}">`+db.stock.filter(x=>x.type===g).map(x=>`<option>${esc(x.name)}</option>`).join('')+'</optgroup>').join('');fillSaleItems();fillBuyProdItems();fillSellProdItems();renderCart();let sales=db.sales.reduce((a,x)=>a+totalSale(x),0),paid=db.sales.filter(x=>x.paid==='Paid').reduce((a,x)=>a+totalSale(x),0),exp=db.exp.reduce((a,x)=>a+ +x.amt,0);$('dSales').textContent=M(sales);$('dProfit').textContent=M(paid-exp);$('dPatients').textContent=db.patients.length;$('dUnpaid').textContent=M(sales-paid);$('bPaid').textContent=M(paid);$('bUnpaid').textContent=M(sales-paid);let td=today();$('dBought').textContent=M(db.exp.filter(x=>x.type==='Stock Purchase'&&x.date===td).reduce((a,x)=>a+ +x.amt,0));$('dSold').textContent=M(db.sales.filter(x=>x.date===td).reduce((a,x)=>a+totalSale(x),0));$('todayQueue').innerHTML=db.appt.filter(x=>x.date.startsWith(labelDate(new Date()))).map(apptRow).join('')||'No queue';$('recent').innerHTML=db.sales.slice(0,5).map(billRow).join('')||'No bills';$('listExp').innerHTML=db.exp.map(x=>row('exp',x,x.type+' | '+x.date,'<b>'+M(x.amt)+'</b>')).join('')||'No expenses';$('listStaff').innerHTML=db.staff.map(x=>row('staff',x,x.role+' | '+x.phone,'<span class="badge">'+x.status+'</span>')).join('')||'No staff';if(!$('buyPDate').value)$('buyPDate').value=new Date().toISOString().slice(0,10);if(!$('sellDate').value)$('sellDate').value=new Date().toISOString().slice(0,10)}catch(e){console.log(e)}}
+function download(n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t]));a.download=n;a.click()}
+function exportCSV(){let rows=['Invoice,Patient,Total,Paid'];db.sales.forEach(x=>rows.push([invNo(x),x.cust,totalSale(x),x.paid].join(',')));download('clinic-sales.csv',rows.join('\n'))}
+function exportBuyCSV(){let {inPeriod}=getRepPeriod();let rows=['BuyInvoice,Date,Item,Qty,UnitCost,Total,Supplier,Payment'];db.exp.filter(x=>x.type==='Stock Purchase'&&inPeriod(x)).forEach(x=>rows.push([buyInvNo(x),x.date,x.buyItem||x.name,x.buyQty||'',x.buyCost||'',x.amt,x.supplier||'',x.buyPay||''].join(',')));download('clinic-buy-report.csv',rows.join('\n'))}
+function exportSellCSV(){let {inPeriod}=getRepPeriod();let rows=['Invoice,Patient,Item,Qty,Price,Total,Paid,Method'];db.sales.filter(x=>inPeriod(x)&&(repStatus==='All'||x.paid===repStatus)).forEach(x=>(x.items||[]).forEach(i=>rows.push([invNo(x),x.cust,i.name,i.qty,i.price,i.qty*i.price,x.paid,x.method||''].join(','))));download('clinic-sell-report.csv',rows.join('\n'))}
+function backup(){download('clinic-backup.json',JSON.stringify(db,null,2))}
+if(SB_ON)sbSetStatus("☁️ Auto-Save ON - Ready");
+try{renderAll();}catch(e){}
+// FIXED V4017 - READ PRINT FROM URL HASH, NOT LOCALSTORAGE
+try{
+  let params=new URLSearchParams(location.search);
+  let hash=location.hash||'';
+  if(params.get('print')==='1'){
+    let html='';
+    if(hash.startsWith('#P=')){
+      try{ html=decodeURIComponent(escape(atob(hash.slice(3)))); }catch(e){ html=''; }
+    } else {
+      try{ html=sessionStorage.getItem('clinicPrint')||localStorage.getItem('clinicPrint')||''; }catch(e){}
+    }
+    if(html){
+      $('printContent').innerHTML=html;
+      $('mainWrap').style.display='none';
+      $('nav').style.display='none';
+      $('fab').style.display='none';
+      $('printArea').classList.add('show');
+    } else {
+      setTimeout(()=>alert('Print data not found - Go back to Home App, Tap Print again, then Share -> Safari'),500);
+    }
+  }
+}catch(e){}
 </script></body></html>
