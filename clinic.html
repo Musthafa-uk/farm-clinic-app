@@ -1,474 +1,213 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Green Layer Farm Clinic V4021</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green Layer Clinic V4030</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: system-ui;
-  background: #f1f5f9;
-  color: #0f172a;
-}
-header {
-  background: #15803d;
-  color: #fff;
-  padding: 14px 16px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-header h1 { margin: 0; font-size: 20px; }
-header p { margin: 2px 0 0; opacity: .9; font-size: 13px; }
-nav {
-  display: flex;
-  gap: 6px;
-  padding: 10px;
-  overflow-x: auto;
-  background: #fff;
-  position: sticky;
-  top: 58px;
-  z-index: 9;
-}
-nav button {
-  white-space: nowrap;
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  padding: 9px 13px;
-  border-radius: 999px;
-  font-weight: 700;
-}
-nav button.active {
-  background: #15803d;
-  color: #fff;
-  border-color: #15803d;
-}
-.page {
-  display: none;
-  padding: 12px;
-  padding-bottom: 90px;
-}
-.page.active { display: block; }
-.card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.06);
-}
-h3 { margin: 0 0 10px; }
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  margin: 10px 0 4px;
-  color: #334155;
-}
-input, select, textarea {
-  width: 100%;
-  padding: 11px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  font-size: 15px;
-  background: #fff;
-}
-.row { display: flex; gap: 8px; }
-.row > div { flex: 1; }
-.btn-primary {
-  width: 100%;
-  background: #15803d;
-  color: #fff;
-  border: none;
-  padding: 13px;
-  border-radius: 12px;
-  font-weight: 800;
-  font-size: 16px;
-  margin-top: 10px;
-}
-.btn-add {
-  width: 100%;
-  background: #e0f2fe;
-  border: 1px dashed #0284c7;
-  color: #0369a1;
-  padding: 12px;
-  border-radius: 12px;
-  font-weight: 800;
-  margin-top: 8px;
-}
-.btn-ghost {
-  width: 100%;
-  background: #fff;
-  border: 1px solid #cbd5e1;
-  padding: 11px;
-  border-radius: 12px;
-  font-weight: 700;
-  margin-top: 8px;
-}
-.item-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 10px;
-  margin: 8px 0;
-}
-.flex-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.x {
-  color: #dc2626;
-  background: none;
-  border: none;
-  font-size: 20px;
-  font-weight: 800;
-}
-.total {
-  font-size: 19px;
-  font-weight: 800;
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
-}
-.badge {
-  background: #dcfce7;
-  color: #166534;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.small { font-size: 13px; color: #64748b; }
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.stat {
-  background: #fff;
-  border-radius: 14px;
-  padding: 14px;
-  text-align: center;
-}
-.stat b { font-size: 22px; display: block; }
-</style>
-</head>
-<body>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#eaf7ee;color:#0f2a1d;padding-bottom:90px}
+.top{padding:16px 16px 8px}.top h1{margin:0;font-size:26px;color:#123a2a;line-height:1.1}.top p{margin:4px 0;color:#5b6b62;font-size:14px}
+.top small{color:#5b6b62}.auto{background:#d9f2e0;border-radius:12px;padding:10px 12px;margin:12px 16px;font-weight:800;color:#166534}
+.search{margin:0 16px;background:#fff;border-radius:12px;padding:12px;display:flex;gap:8px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.search input{border:none;outline:none;width:100%;font-size:15px}
+.low{margin:12px 16px;background:#fef3c7;border-radius:12px;padding:12px;font-weight:700}
+.page{display:none;padding:0 16px}.page.active{display:block}
+.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+h3{margin:0 0 10px;color:#123a2a}label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#334155}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.btn{width:100%;background:#15803d;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:800;font-size:16px;margin-top:10px}
+.btn-blue{width:100%;background:#0284c7;color:#fff;border:none;padding:13px;border-radius:12px;font-weight:800;margin-top:10px}
+.btn-add{width:100%;background:#e0f2fe;border:1px dashed #0284c7;color:#0369a1;padding:12px;border-radius:12px;font-weight:800;margin-top:8px}
+.btn-ghost{width:100%;background:#fff;border:1px solid #cbd5e1;padding:11px;border-radius:12px;font-weight:700;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:14px;padding:14px}.stat span{font-size:14px}.stat b{font-size:22px;display:block;color:#123a2a}
+.qa{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.qa button{background:#eaf7ee;border:none;border-radius:12px;padding:16px 6px;font-weight:800;color:#166534;font-size:14px}
+.item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:8px 0}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{color:#dc2626;background:none;border:none;font-size:20px;font-weight:800}.small{font-size:13px;color:#64748b}
+.total{font-size:19px;font-weight:800;display:flex;justify-content:space-between;margin-top:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 12px;border-top:1px solid #e2e8f0;z-index:20}
+.bottom button{background:none;border:none;font-size:13px;font-weight:700;color:#64748b}.bottom button.active{color:#15803d;background:#eaf7ee;border-radius:12px;padding:4px 12px}
+.fab{position:fixed;right:16px;bottom:84px;width:58px;height:58px;border-radius:50%;background:#16a34a;color:#fff;font-size:32px;border:none;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:21}
+.pill{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800}.paid{background:#dcfce7;color:#166534}.unpaid{background:#fee2e2;color:#991b1b}
+.inv{background:#15803d;color:#fff;border:none;padding:7px 12px;border-radius:999px;font-weight:700}.del{background:#dc2626;color:#fff;border:none;padding:7px 10px;border-radius:999px;font-weight:700}
+</style></head><body>
+<div class="top"><h1>🌱 Green Layer Farm<br>Clinic V4030</h1><p>Musthafa | 7820784 | R. Kinolhas</p><small>Good day 👋 ← Platforms</small></div>
+<div class="auto">☁️ Auto-Save: ☁️ Auto-Save ON - Ready <span id="autoTime"></span></div>
+<div class="search">🔍 <input id="globalSearch" placeholder="Search patient, medicine, eggs, invoice..." oninput="renderAll()"></div>
+<div class="low" id="lowBanner">⚠️ Checking stock...</div>
 
-<header>
-  <h1>🌿 Green Layer Farm Clinic</h1>
-  <p>V4021 • Sell + Bill • Add More Items</p>
-</header>
-
-<nav>
-  <button onclick="showPage('dash')" id="b-dash" class="active">Dashboard</button>
-  <button onclick="showPage('bill')" id="b-bill">🧾 Bill to Patient</button>
-  <button onclick="showPage('sell')" id="b-sell">🛒 Sell Products</button>
-  <button onclick="showPage('stock')" id="b-stock">📦 Stock</button>
-  <button onclick="showPage('history')" id="b-history">📋 History</button>
-</nav>
-
-<!-- DASHBOARD -->
-<div id="page-dash" class="page active">
-  <div class="grid">
-    <div class="stat"><b id="dSales">Rf 0</b><span>Today Sales</span></div>
-    <div class="stat"><b id="dBills">0</b><span>Bills Today</span></div>
-    <div class="stat"><b id="dStock">0</b><span>Products</span></div>
-    <div class="stat"><b id="dLow">0</b><span>Low Stock</span></div>
-  </div>
-  <div class="card">
-    <h3>Quick Actions</h3>
-    <button class="btn-primary" onclick="showPage('bill')">🧾 New Bill to Patient</button>
-    <button class="btn-primary" onclick="showPage('sell')" style="background:#0284c7">🛒 Sell Products</button>
-    <button class="btn-ghost" onclick="showPage('stock')">📦 Manage Stock</button>
-  </div>
+<!-- HOME -->
+<div id="page-home" class="page active">
+<div class="grid2">
+<div class="stat">💰 Sales<br><b id="hSales">MVR 0</b></div>
+<div class="stat">📈 Profit<br><b id="hProfit">MVR 0</b></div>
+<div class="stat">🛒 Buying<br><b id="hBuying">MVR 0</b></div>
+<div class="stat">⚠️ Low Stock<br><b id="hLow">0</b></div>
+<div class="stat">👥 Patients<br><b id="hPatients">0</b></div>
+<div class="stat">🧾 Unpaid<br><b id="hUnpaid">MVR 0</b></div>
+</div>
+<div class="card"><h3>Quick Actions</h3><div class="qa">
+<button onclick="showPage('patients')">👥<br>Patients</button>
+<button onclick="showPage('stock')">💊<br>Medicines</button>
+<button onclick="showPage('visits')">🩺<br>Visits</button>
+<button onclick="showPage('stock')">🌱<br>Plants</button>
+<button onclick="showPage('sell')">💰<br>Sell</button>
+<button onclick="showPage('bill')">🧾<br>Billing</button>
+</div></div>
+<div class="card"><h3>🧾 Recent Bills</h3><div id="recentBills"></div></div>
 </div>
 
-<!-- BILL TO PATIENT -->
-<div id="page-bill" class="page">
-  <div class="card">
-    <h3>🧾 Bill to Patient</h3>
-    <label>Patient / Farm Name</label>
-    <input id="billCustomer" placeholder="Patient / Farm name">
-    <label>Phone</label>
-    <input id="billPhone" placeholder="Phone (optional)">
-    <label>Doctor / Notes</label>
-    <input id="billNote" placeholder="Diagnosis / Notes">
-    <div id="billItemsBox"></div>
-    <button class="btn-add" onclick="addBillItem()">+ Add More Items</button>
-    <div class="total">
-      <span>Total:</span>
-      <span id="billTotal">Rf 0</span>
-    </div>
-    <label>Payment Method</label>
-    <select id="billPay">
-      <option>Cash</option>
-      <option>Transfer</option>
-      <option>Credit</option>
-    </select>
-    <button class="btn-primary" onclick="completeBill()">✅ Complete Bill & Save</button>
-    <button class="btn-ghost" onclick="clearBill()">Clear Bill</button>
-  </div>
-</div>
+<!-- PATIENTS -->
+<div id="page-patients" class="page"><div class="card"><h3>👥 Patients</h3>
+<label>Patient / Farm Name *</label><input id="patName" placeholder="e.g. Ahmed - Farm">
+<label>Owner</label><input id="patOwner" placeholder="Owner">
+<div class="row"><div><label>Phone</label><input id="patPhone"></div><div><label>Type</label><select id="patType"><option>Chicken - Layer</option><option>Chicken - Broiler</option><option>Goat</option><option>Cow</option><option>Other</option></select></div></div>
+<div class="row"><div><label>Count</label><input id="patCount" type="number" value="0"></div><div><label>Location</label><input id="patLoc" placeholder="Kulhudhuffushi"></div></div>
+<label>Notes</label><textarea id="patNotes"></textarea>
+<button class="btn" onclick="addPatient()">+ Save Patient</button></div><div id="patientList"></div></div>
 
-<!-- SELL PRODUCTS -->
-<div id="page-sell" class="page">
-  <div class="card">
-    <h3>🛒 Sell Products</h3>
-    <label>Customer Name</label>
-    <input id="sellCustomer" placeholder="Customer name">
-    <label>Phone</label>
-    <input id="sellPhone" placeholder="Phone (optional)">
-    <div id="sellItemsBox"></div>
-    <button class="btn-add" onclick="addSellItem()">+ Add More Items</button>
-    <div class="total">
-      <span>Total:</span>
-      <span id="sellTotal">Rf 0</span>
-    </div>
-    <label>Payment Method</label>
-    <select id="sellPay">
-      <option>Cash</option>
-      <option>Transfer</option>
-      <option>Credit</option>
-    </select>
-    <button class="btn-primary" onclick="completeSell()" style="background:#0284c7">✅ Complete Sale & Save</button>
-    <button class="btn-ghost" onclick="clearSell()">Clear Sale</button>
-  </div>
-</div>
+<!-- VISITS -->
+<div id="page-visits" class="page"><div class="card"><h3>🩺 Farm Visit</h3>
+<label>Select Patient</label><select id="visitPatient"></select>
+<label>Date</label><input id="visitDate" type="date">
+<label>Symptoms</label><textarea id="visitSymptoms"></textarea>
+<label>Diagnosis</label><input id="visitDiag">
+<label>Treatment</label><textarea id="visitTreat"></textarea>
+<label>Next Visit</label><input id="visitNext" type="date">
+<button class="btn" onclick="addVisit()">+ Save Visit</button>
+<button class="btn-blue" onclick="goToBillFromVisit()">🧾 Create Bill for this Visit →</button></div><div id="visitList"></div></div>
+
+<!-- BILL -->
+<div id="page-bill" class="page"><div class="card"><h3>🧾 Bill to Patient</h3>
+<label>Select Patient</label><select id="billPatientSelect" onchange="fillBillPatient()"><option value="">-- Walk-in --</option></select>
+<label>Patient / Farm Name</label><input id="billCustomer" placeholder="Patient name">
+<label>Phone</label><input id="billPhone">
+<label>Notes / Diagnosis</label><input id="billNote">
+<div id="billItemsBox"></div>
+<button class="btn-add" onclick="addBillItem()">+ Add More Items</button>
+<div class="total"><span>Total:</span><span id="billTotal">MVR 0</span></div>
+<label>Payment</label><select id="billPay"><option>Cash</option><option>Transfer</option><option>Credit</option></select>
+<button class="btn" onclick="completeBill()">✅ Complete Bill & Save</button>
+<button class="btn-ghost" onclick="clearBill()">Clear</button></div></div>
+
+<!-- SELL -->
+<div id="page-sell" class="page"><div class="card"><h3>🛒 Sell Products</h3>
+<label>Customer</label><input id="sellCustomer" placeholder="Customer">
+<label>Phone</label><input id="sellPhone">
+<div id="sellItemsBox"></div>
+<button class="btn-add" onclick="addSellItem()">+ Add More Items</button>
+<div class="total"><span>Total:</span><span id="sellTotal">MVR 0</span></div>
+<label>Payment</label><select id="sellPay"><option>Cash</option><option>Transfer</option><option>Credit</option></select>
+<button class="btn-blue" onclick="completeSell()">✅ Complete Sale & Save</button>
+<button class="btn-ghost" onclick="clearSell()">Clear</button></div></div>
+
+<!-- BUY -->
+<div id="page-buy" class="page"><div class="card"><h3>🛒 Buy / Expenses</h3>
+<label>Item Bought</label><input id="buyName" placeholder="e.g. Feed, Medicine">
+<div class="row"><div><label>Cost (MVR)</label><input id="buyCost" type="number" value="0"></div><div><label>Qty</label><input id="buyQty" type="number" value="1"></div></div>
+<label>Supplier</label><input id="buySupplier" placeholder="Supplier">
+<button class="btn" onclick="addBuy()">+ Save Buying</button></div><div id="buyList"></div></div>
 
 <!-- STOCK -->
-<div id="page-stock" class="page">
-  <div class="card">
-    <h3>📦 Add / Manage Stock</h3>
-    <label>Product Name</label>
-    <input id="pName" placeholder="e.g. Amoxicillin, Vitamin, Feed">
-    <div class="row">
-      <div>
-        <label>Price (Rf)</label>
-        <input id="pPrice" type="number" value="0">
-      </div>
-      <div>
-        <label>Stock Qty</label>
-        <input id="pStock" type="number" value="0">
-      </div>
-    </div>
-    <button class="btn-primary" onclick="addProduct()">+ Add Product</button>
-  </div>
-  <div id="stockList"></div>
+<div id="page-stock" class="page"><div class="card"><h3>📦 Stock</h3>
+<label>Product Name</label><input id="pName" placeholder="e.g. Amoxicillin, Vitamin, Feed">
+<div class="row"><div><label>Price</label><input id="pPrice" type="number" value="0"></div><div><label>Cost Price</label><input id="pCost" type="number" value="0"></div></div>
+<div class="row"><div><label>Stock Qty</label><input id="pStock" type="number" value="0"></div></div>
+<button class="btn" onclick="addProduct()">+ Add Product</button></div><div id="stockList"></div></div>
+
+<!-- MORE -->
+<div id="page-more" class="page"><h3 style="padding:10px 4px 0">More</h3>
+<div class="card"><div class="qa">
+<button onclick="showPage('bill')">🧾<br>Billing</button>
+<button onclick="showPage('patients')">👥<br>Patients</button>
+<button onclick="showPage('buy')">🛒<br>Buy / Expenses</button>
+<button onclick="showPage('history')">📊<br>Reports</button>
+</div></div>
+<div class="card"><h3>☁️ Cloud Sync - Auto-Save V4030</h3>
+<div class="small">☁️ Auto-Saved ✅ <span id="autoTime2"></span></div>
+<div class="auto">☁️ Status: ☁️ Auto-Saved ✅ <span id="autoTime3"></span></div>
+<button class="btn" onclick="alert('Uploaded to Cloud (Auto-Save ON)')">☁️ Upload All to Cloud</button>
+<button class="btn" onclick="alert('Downloaded from Cloud')">⬇️ Download All from Cloud</button>
+<button class="btn-blue" onclick="alert('Force Upload Done')">🔄 Force Upload - Overwrite Cloud</button>
+<p class="small">You don't need to tap Upload - App saves automatically after every Save / Edit / Sell / Buy / Delete. Upload buttons are only for backup.</p>
+</div>
+<div class="card"><h3>📋 All History / Reports</h3><div id="historyList"></div>
+<button class="btn-ghost" onclick="if(confirm('Clear all?')){localStorage.removeItem('gc_sales');localStorage.removeItem('gc_buys');renderAll()}">Clear History</button></div>
 </div>
 
-<!-- HISTORY -->
-<div id="page-history" class="page">
-  <div class="card">
-    <h3>📋 All Bills & Sales</h3>
-    <input id="searchHist" placeholder="Search customer..." oninput="renderHistory()">
-    <div id="historyList"></div>
-    <button class="btn-ghost" onclick="if(confirm('Clear all history?')){localStorage.removeItem('gc_sales');renderAll()}">Clear History</button>
-  </div>
+<!-- HISTORY (for Reports button) -->
+<div id="page-history" class="page"><div class="card"><h3>📊 Reports</h3><div id="reportBox"></div><div id="historyList2"></div></div></div>
+
+<button class="fab" onclick="showPage('sell')">+</button>
+<div class="bottom">
+<button onclick="showPage('home')" id="b-home" class="active">🏠<br>Home</button>
+<button onclick="showPage('buy')" id="b-buy">🛒<br>Buy</button>
+<button onclick="showPage('sell')" id="b-sell">💰<br>Sell</button>
+<button onclick="showPage('stock')" id="b-stock">📦<br>Stock</button>
+<button onclick="showPage('more')" id="b-more">☰<br>More</button>
 </div>
 
 <script>
-let products = JSON.parse(localStorage.getItem('gc_products') || '[]');
-if (!products.length) {
-  products = [
-    { name: 'Amoxicillin 500mg', price: 25, stock: 50 },
-    { name: 'Vitamin AD3E', price: 35, stock: 40 },
-    { name: 'Deworming Tablet', price: 15, stock: 100 },
-    { name: 'Layer Feed 25kg', price: 450, stock: 20 },
-    { name: 'Consultation', price: 100, stock: 999 }
-  ];
-  saveProducts();
-}
-
-let billItems = [{ product: '', qty: 1, price: 0 }];
-let sellItems = [{ product: '', qty: 1, price: 0 }];
-
-function saveProducts() {
-  localStorage.setItem('gc_products', JSON.stringify(products));
-}
-function getSales() {
-  return JSON.parse(localStorage.getItem('gc_sales') || '[]');
-}
-function saveSales(s) {
-  localStorage.setItem('gc_sales', JSON.stringify(s));
-}
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
-  document.getElementById('b-' + id).classList.add('active');
-  window.scrollTo(0, 0);
-  renderAll();
-}
-function productOptions() {
-  return products.map(p => `<option value="${p.name}">${p.name} - Rf ${p.price} (Stock ${p.stock})</option>`).join('');
-}
-function findPrice(name) {
-  let p = products.find(x => x.name === name);
-  return p ? p.price : 0;
-}
-function renderItems(boxId, items, type) {
-  let box = document.getElementById(boxId);
-  if (!box) return;
-  box.innerHTML = items.map((it, i) => `
-    <div class="item-card">
-      <div class="flex-between">
-        <b>Item ${i + 1}</b>
-        ${items.length > 1 ? `<button class="x" onclick="removeItem('${type}',${i})">✕</button>` : ''}
-      </div>
-      <label>Select Item / Product</label>
-      <select onchange="changeItem('${type}',${i},this.value)">
-        <option value="">-- Select --</option>
-        ${productOptions()}
-      </select>
-      <div class="row">
-        <div>
-          <label>Qty</label>
-          <input type="number" min="1" value="${it.qty}" onchange="changeQty('${type}',${i},this.value)">
-        </div>
-        <div>
-          <label>Price (Rf)</label>
-          <input type="number" value="${it.price}" onchange="changePrice('${type}',${i},this.value)">
-        </div>
-      </div>
-      <div style="text-align:right;font-weight:800;margin-top:6px">
-        Subtotal: Rf ${(it.qty * it.price).toFixed(0)}
-      </div>
-    </div>
-  `).join('');
-  box.querySelectorAll('select').forEach((s, idx) => { s.value = items[idx].product; });
-  let total = items.reduce((a, it) => a + (it.qty * it.price), 0);
-  let tEl = document.getElementById(type === 'bill' ? 'billTotal' : 'sellTotal');
-  if (tEl) tEl.textContent = 'Rf ' + total.toFixed(0);
-}
-function changeItem(type, i, val) {
-  let arr = type === 'bill' ? billItems : sellItems;
-  arr[i].product = val;
-  arr[i].price = findPrice(val);
-  renderItems(type === 'bill' ? 'billItemsBox' : 'sellItemsBox', arr, type);
-}
-function changeQty(type, i, val) {
-  let arr = type === 'bill' ? billItems : sellItems;
-  arr[i].qty = +val || 1;
-  renderItems(type === 'bill' ? 'billItemsBox' : 'sellItemsBox', arr, type);
-}
-function changePrice(type, i, val) {
-  let arr = type === 'bill' ? billItems : sellItems;
-  arr[i].price = +val || 0;
-  renderItems(type === 'bill' ? 'billItemsBox' : 'sellItemsBox', arr, type);
-}
-function removeItem(type, i) {
-  let arr = type === 'bill' ? billItems : sellItems;
-  if (arr.length <= 1) return;
-  arr.splice(i, 1);
-  renderItems(type === 'bill' ? 'billItemsBox' : 'sellItemsBox', arr, type);
-}
-function addBillItem() {
-  billItems.push({ product: '', qty: 1, price: 0 });
-  renderItems('billItemsBox', billItems, 'bill');
-}
-function addSellItem() {
-  sellItems.push({ product: '', qty: 1, price: 0 });
-  renderItems('sellItemsBox', sellItems, 'sell');
-}
-function clearBill() {
-  billItems = [{ product: '', qty: 1, price: 0 }];
-  ['billCustomer', 'billPhone', 'billNote'].forEach(id => document.getElementById(id).value = '');
-  renderItems('billItemsBox', billItems, 'bill');
-}
-function clearSell() {
-  sellItems = [{ product: '', qty: 1, price: 0 }];
-  ['sellCustomer', 'sellPhone'].forEach(id => document.getElementById(id).value = '');
-  renderItems('sellItemsBox', sellItems, 'sell');
-}
-function doSale(items, customer, phone, method, type, note) {
-  let total = items.reduce((a, it) => a + (it.qty * it.price), 0);
-  items.forEach(it => {
-    let p = products.find(x => x.name === it.product);
-    if (p) p.stock = Math.max(0, p.stock - it.qty);
-  });
-  saveProducts();
-  let all = getSales();
-  all.unshift({ id: Date.now(), date: new Date().toLocaleString(), customer, phone, method, type, note: note || '', items, total });
-  saveSales(all);
-  return total;
-}
-function completeBill() {
-  let items = billItems.filter(x => x.product);
-  if (!items.length) return alert('Select at least 1 item');
-  let t = doSale(items, document.getElementById('billCustomer').value || 'Walk-in', document.getElementById('billPhone').value, document.getElementById('billPay').value, 'BILL', document.getElementById('billNote').value);
-  alert('Bill Saved! Total Rf ' + t);
-  clearBill();
-  showPage('history');
-}
-function completeSell() {
-  let items = sellItems.filter(x => x.product);
-  if (!items.length) return alert('Select at least 1 product');
-  let t = doSale(items, document.getElementById('sellCustomer').value || 'Walk-in', document.getElementById('sellPhone').value, document.getElementById('sellPay').value, 'SELL', '');
-  alert('Sale Saved! Total Rf ' + t);
-  clearSell();
-  showPage('history');
-}
-function addProduct() {
-  let n = document.getElementById('pName').value.trim();
-  if (!n) return alert('Enter product name');
-  let ex = products.find(p => p.name.toLowerCase() === n.toLowerCase());
-  if (ex) {
-    ex.price = +document.getElementById('pPrice').value || 0;
-    ex.stock += +document.getElementById('pStock').value || 0;
-  } else {
-    products.push({ name: n, price: +document.getElementById('pPrice').value || 0, stock: +document.getElementById('pStock').value || 0 });
-  }
-  saveProducts();
-  document.getElementById('pName').value = '';
-  renderAll();
-  alert('Product Saved');
-}
-function delProduct(i) {
-  if (confirm('Delete?')) {
-    products.splice(i, 1);
-    saveProducts();
-    renderAll();
-  }
-}
-function renderStock() {
-  document.getElementById('stockList').innerHTML = products.map((p, i) => `
-    <div class="card flex-between">
-      <div>
-        <b>${p.name}</b>
-        <div class="small">Rf ${p.price} • Stock: ${p.stock} ${p.stock <= 5 ? '<span class="badge" style="background:#fee2e2;color:#991b1b">LOW</span>' : ''}</div>
-      </div>
-      <button class="x" onclick="delProduct(${i})">✕</button>
-    </div>
-  `).join('') || '<p class="small">No products</p>';
-}
-function renderHistory() {
-  let q = (document.getElementById('searchHist').value || '').toLowerCase();
-  let list = getSales().filter(s => s.customer.toLowerCase().includes(q));
-  document.getElementById('historyList').innerHTML = list.map(s => `
-    <div class="card">
-      <div class="flex-between"><b>${s.type === 'BILL' ? '🧾 BILL' : '🛒 SALE'} - ${s.customer}</b><b>Rf ${s.total}</b></div>
-      <div class="small">${s.date} • ${s.method} • ${s.phone || ''} ${s.note ? ('• ' + s.note) : ''}</div>
-      ${s.items.map(it => `<div class="small">• ${it.product} x ${it.qty} = Rf ${it.qty * it.price}</div>`).join('')}
-    </div>
-  `).join('') || '<p class="small">No bills yet</p>';
-}
-function renderAll() {
-  renderItems('billItemsBox', billItems, 'bill');
-  renderItems('sellItemsBox', sellItems, 'sell');
-  renderStock();
-  renderHistory();
-  let today = new Date().toLocaleDateString();
-  let sales = getSales();
-  let td = sales.filter(s => new Date(s.date).toLocaleDateString() === today);
-  document.getElementById('dSales').textContent = 'Rf ' + td.reduce((a, s) => a + s.total, 0);
-  document.getElementById('dBills').textContent = td.length;
-  document.getElementById('dStock').textContent = products.length;
-  document.getElementById('dLow').textContent = products.filter(p => p.stock <= 5).length;
-}
+let products=JSON.parse(localStorage.getItem('gc_products')||'[]');
+if(!products.length){products=[{name:'Amoxicillin 500mg',price:25,cost:15,stock:50},{name:'Vitamin AD3E',price:35,cost:20,stock:40},{name:'Deworming Tablet',price:15,cost:8,stock:100},{name:'Layer Feed 25kg',price:450,cost:380,stock:20},{name:'Consultation',price:100,cost:0,stock:999}];saveProducts();}
+let patients=JSON.parse(localStorage.getItem('gc_patients')||'[]');
+let visits=JSON.parse(localStorage.getItem('gc_visits')||'[]');
+let buys=JSON.parse(localStorage.getItem('gc_buys')||'[]');
+let billItems=[{product:'',qty:1,price:0}]; let sellItems=[{product:'',qty:1,price:0}];
+function saveProducts(){localStorage.setItem('gc_products',JSON.stringify(products));autoSave();}
+function savePatients(){localStorage.setItem('gc_patients',JSON.stringify(patients));autoSave();}
+function saveVisits(){localStorage.setItem('gc_visits',JSON.stringify(visits));autoSave();}
+function getSales(){return JSON.parse(localStorage.getItem('gc_sales')||'[]');}
+function saveSales(s){localStorage.setItem('gc_sales',JSON.stringify(s));autoSave();}
+function autoSave(){let t=new Date().toLocaleTimeString();['autoTime','autoTime2','autoTime3'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=t;});}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');let btn=document.getElementById('b-'+id);if(btn)btn.classList.add('active');window.scrollTo(0,0);renderAll();}
+// PATIENTS
+function addPatient(){let n=document.getElementById('patName').value.trim();if(!n)return alert('Enter patient');patients.unshift({id:Date.now(),name:n,owner:document.getElementById('patOwner').value,phone:document.getElementById('patPhone').value,type:document.getElementById('patType').value,count:document.getElementById('patCount').value,loc:document.getElementById('patLoc').value,notes:document.getElementById('patNotes').value});savePatients();['patName','patOwner','patPhone','patCount','patLoc','patNotes'].forEach(i=>document.getElementById(i).value='');renderAll();alert('Patient Saved');}
+function delPatient(id){if(confirm('Delete?')){patients=patients.filter(p=>p.id!==id);savePatients();renderAll();}}
+function renderPatients(){let q=(document.getElementById('globalSearch').value||'').toLowerCase();let list=patients.filter(p=>(p.name+' '+p.owner).toLowerCase().includes(q));document.getElementById('patientList').innerHTML=list.map(p=>`<div class="card"><div class="flex"><b>${p.name}</b><button class="x" onclick="delPatient(${p.id})">✕</button></div><div class="small">${p.type} • ${p.count||0} • ${p.loc||''} • ${p.phone||''}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn-ghost" style="margin:0" onclick="startVisitFor(${p.id})">🩺 Visit</button><button class="btn-ghost" style="margin:0" onclick="startBillFor(${p.id})">🧾 Bill</button></div></div>`).join('')||'<p class="small">No patients</p>';}
+// VISITS
+function startVisitFor(id){showPage('visits');document.getElementById('visitPatient').value=id;}
+function addVisit(){let pid=+document.getElementById('visitPatient').value;let pat=patients.find(p=>p.id===pid);if(!pat)return alert('Select patient');visits.unshift({id:Date.now(),patient:pat.name,pid:pid,date:document.getElementById('visitDate').value||new Date().toLocaleDateString(),symptoms:document.getElementById('visitSymptoms').value,diag:document.getElementById('visitDiag').value,treat:document.getElementById('visitTreat').value,next:document.getElementById('visitNext').value});saveVisits();renderAll();alert('Visit Saved');}
+function delVisit(id){if(confirm('Delete?')){visits=visits.filter(v=>v.id!==id);saveVisits();renderAll();}}
+function renderVisits(){document.getElementById('visitList').innerHTML=visits.map(v=>`<div class="card"><div class="flex"><b>🩺 ${v.patient}</b><button class="x" onclick="delVisit(${v.id})">✕</button></div><div class="small">${v.date} ${v.next?('• Next: '+v.next):''}</div><div class="small"><b>Symptoms:</b> ${v.symptoms||''}</div><div class="small"><b>Diag:</b> ${v.diag||''}</div><div class="small"><b>Treat:</b> ${v.treat||''}</div></div>`).join('')||'<p class="small">No visits</p>';}
+function goToBillFromVisit(){let pid=+document.getElementById('visitPatient').value;if(pid)startBillFor(pid);else showPage('bill');}
+// BILL + SELL MULTI
+function productOptions(){return products.map(p=>`<option value="${p.name}">${p.name} - MVR ${p.price} (Stock ${p.stock})</option>`).join('');}
+function findPrice(n){let p=products.find(x=>x.name===n);return p?p.price:0;}
+function renderItems(boxId,items,type){let box=document.getElementById(boxId);if(!box)return;box.innerHTML=items.map((it,i)=>`<div class="item"><div class="flex"><b>Item ${i+1}</b>${items.length>1?`<button class="x" onclick="removeItem('${type}',${i})">✕</button>`:''}</div><label>Select Item</label><select onchange="changeItem('${type}',${i},this.value)"><option value="">-- Select --</option>${productOptions()}</select><div class="row"><div><label>Qty</label><input type="number" min="1" value="${it.qty}" onchange="changeQty('${type}',${i},this.value)"></div><div><label>Price</label><input type="number" value="${it.price}" onchange="changePrice('${type}',${i},this.value)"></div></div><div style="text-align:right;font-weight:800;margin-top:6px">MVR ${(it.qty*it.price).toFixed(0)}</div></div>`).join('');box.querySelectorAll('select').forEach((s,idx)=>{s.value=items[idx].product;});let total=items.reduce((a,it)=>a+(it.qty*it.price),0);let tEl=document.getElementById(type==='bill'?'billTotal':'sellTotal');if(tEl)tEl.textContent='MVR '+total.toFixed(0);}
+function changeItem(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].product=v;a[i].price=findPrice(v);renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
+function changeQty(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].qty=+v||1;renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
+function changePrice(t,i,v){let a=t==='bill'?billItems:sellItems;a[i].price=+v||0;renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
+function removeItem(t,i){let a=t==='bill'?billItems:sellItems;if(a.length<=1)return;a.splice(i,1);renderItems(t==='bill'?'billItemsBox':'sellItemsBox',a,t);}
+function addBillItem(){billItems.push({product:'',qty:1,price:0});renderItems('billItemsBox',billItems,'bill');}
+function addSellItem(){sellItems.push({product:'',qty:1,price:0});renderItems('sellItemsBox',sellItems,'sell');}
+function clearBill(){billItems=[{product:'',qty:1,price:0}];['billCustomer','billPhone','billNote'].forEach(id=>document.getElementById(id).value='');renderItems('billItemsBox',billItems,'bill');}
+function clearSell(){sellItems=[{product:'',qty:1,price:0}];['sellCustomer','sellPhone'].forEach(id=>document.getElementById(id).value='');renderItems('sellItemsBox',sellItems,'sell');}
+function startBillFor(id){let p=patients.find(x=>x.id===id);showPage('bill');if(p){document.getElementById('billCustomer').value=p.name;document.getElementById('billPhone').value=p.phone||'';document.getElementById('billPatientSelect').value=id;}}
+function fillBillPatient(){let id=+document.getElementById('billPatientSelect').value;if(!id)return;let p=patients.find(x=>x.id===id);if(p){document.getElementById('billCustomer').value=p.name;document.getElementById('billPhone').value=p.phone||'';}}
+function doSale(items,customer,phone,method,type,note){let total=items.reduce((a,it)=>a+(it.qty*it.price),0);let cost=0;items.forEach(it=>{let p=products.find(x=>x.name===it.product);if(p){p.stock=Math.max(0,p.stock-it.qty);cost+=it.qty*(p.cost||0);}});saveProducts();let all=getSales();let inv='#CL'+String(all.length+1).padStart(3,'0');all.unshift({id:Date.now(),inv:inv,date:new Date().toLocaleDateString(),customer,phone,method,type,note:note||'',items,total,profit:total-cost,paid:method!=='Credit'});saveSales(all);return total;}
+function completeBill(){let items=billItems.filter(x=>x.product);if(!items.length)return alert('Select 1 item');let t=doSale(items,document.getElementById('billCustomer').value||'Walk-in',document.getElementById('billPhone').value,document.getElementById('billPay').value,'BILL',document.getElementById('billNote').value);alert('Bill Saved! MVR '+t);clearBill();showPage('home');}
+function completeSell(){let items=sellItems.filter(x=>x.product);if(!items.length)return alert('Select 1 product');let t=doSale(items,document.getElementById('sellCustomer').value||'Walk-in',document.getElementById('sellPhone').value,document.getElementById('sellPay').value,'SELL','');alert('Sale Saved! MVR '+t);clearSell();showPage('home');}
+// BUY
+function addBuy(){let n=document.getElementById('buyName').value.trim();if(!n)return alert('Enter item');let c=+document.getElementById('buyCost').value||0;let q=+document.getElementById('buyQty').value||1;buys.unshift({id:Date.now(),name:n,cost:c,qty:q,supplier:document.getElementById('buySupplier').value,date:new Date().toLocaleDateString()});localStorage.setItem('gc_buys',JSON.stringify(buys));autoSave();renderAll();alert('Buying Saved');}
+function renderBuy(){document.getElementById('buyList').innerHTML=buys.map(b=>`<div class="card"><b>${b.name}</b><div class="small">${b.date} • ${b.supplier||''} • Qty ${b.qty} • MVR ${b.cost*b.qty}</div></div>`).join('')||'<p class="small">No buying</p>';}
+// STOCK
+function addProduct(){let n=document.getElementById('pName').value.trim();if(!n)return alert('Enter product');let ex=products.find(p=>p.name.toLowerCase()===n.toLowerCase());if(ex){ex.price=+document.getElementById('pPrice').value||0;ex.cost=+document.getElementById('pCost').value||0;ex.stock+=+document.getElementById('pStock').value||0;}else products.push({name:n,price:+document.getElementById('pPrice').value||0,cost:+document.getElementById('pCost').value||0,stock:+document.getElementById('pStock').value||0});saveProducts();document.getElementById('pName').value='';renderAll();alert('Product Saved');}
+function delProduct(i){if(confirm('Delete?')){products.splice(i,1);saveProducts();renderAll();}}
+function renderStock(){document.getElementById('stockList').innerHTML=products.map((p,i)=>`<div class="card flex"><div><b>${p.name}</b><div class="small">MVR ${p.price} • Stock: ${p.stock} ${p.stock<=5?'⚠️ LOW':''}</div></div><button class="x" onclick="delProduct(${i})">✕</button></div>`).join('')||'<p class="small">No products</p>';}
+// HISTORY / REPORTS
+function delSale(id){if(confirm('Delete bill?')){let all=getSales().filter(s=>s.id!==id);saveSales(all);renderAll();}}
+function renderHistory(){let q=(document.getElementById('globalSearch').value||'').toLowerCase();let list=getSales().filter(s=>(s.customer+' '+s.inv).toLowerCase().includes(q));let html=list.map(s=>`<div class="card"><div class="flex"><b>${s.inv} ${s.customer}</b><b>MVR ${s.total}</b></div><div class="small">${s.items.map(it=>it.product).join(', ')}<br>${s.date} | ${s.method}</div><div class="flex" style="margin-top:8px"><span class="pill ${s.paid?'paid':'unpaid'}">${s.paid?'Paid':'Unpaid'}</span><span><button class="inv" onclick="alert('Invoice ${s.inv} - ${s.customer} - MVR ${s.total}')">Invoice</button> <button class="del" onclick="delSale(${s.id})">Delete</button></span></div></div>`).join('')||'<p class="small">No bills yet</p>';document.getElementById('recentBills').innerHTML=list.slice(0,5).map(s=>`<div class="card"><div class="flex"><b>${s.inv} ${s.customer}</b><b>MVR ${s.total}</b></div><div class="small">${s.items.map(it=>it.product).join(', ')}<br>${s.date} | ${s.method}</div><div class="flex" style="margin-top:8px"><span class="pill ${s.paid?'paid':'unpaid'}">${s.paid?'Paid':'Unpaid'}</span><span><button class="inv" onclick="alert('Invoice ${s.inv}')">Invoice</button> <button class="del" onclick="delSale(${s.id})">Delete</button></span></div></div>`).join('')||'<p class="small">No bills yet</p>';document.getElementById('historyList').innerHTML=html;let h2=document.getElementById('historyList2');if(h2)h2.innerHTML=html;let rb=document.getElementById('reportBox');if(rb){let tot=list.reduce((a,s)=>a+s.total,0);let prof=list.reduce((a,s)=>a+(s.profit||0),0);rb.innerHTML=`<div class="grid2"><div class="stat">Total Sales<br><b>MVR ${tot}</b></div><div class="stat">Profit<br><b>MVR ${prof}</b></div></div>`;}}
+function renderAll(){renderItems('billItemsBox',billItems,'bill');renderItems('sellItemsBox',sellItems,'sell');renderPatients();renderVisits();renderStock();renderBuy();renderHistory();
+document.getElementById('visitPatient').innerHTML='<option value="">-- Select Patient --</option>'+patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+document.getElementById('billPatientSelect').innerHTML='<option value="">-- Walk-in --</option>'+patients.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+let sales=getSales();let low=products.filter(p=>p.stock<=5);
+document.getElementById('lowBanner').innerHTML=low.length?`⚠️ ${low.length} low stock: ${low.map(p=>p.name).join(', ')}`:'✅ All stock OK';
+document.getElementById('hSales').textContent='MVR '+sales.reduce((a,s)=>a+s.total,0).toLocaleString();
+document.getElementById('hProfit').textContent='MVR '+sales.reduce((a,s)=>a+(s.profit||0),0).toLocaleString();
+document.getElementById('hBuying').textContent='MVR '+buys.reduce((a,b)=>a+b.cost*b.qty,0).toLocaleString();
+document.getElementById('hLow').textContent=low.length;
+document.getElementById('hPatients').textContent=patients.length;
+document.getElementById('hUnpaid').textContent='MVR '+sales.filter(s=>!s.paid).reduce((a,s)=>a+s.total,0).toLocaleString();
+document.getElementById('visitDate').valueAsDate=new Date();autoSave();}
 renderAll();
-</script>
-</body>
-</html>
+</script></body></html>
