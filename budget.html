@@ -384,6 +384,14 @@ $('printContent').innerHTML=localStorage.budgetPrint;
 $('mainWrap').style.display='none';$('printArea').classList.add('show');
 setTimeout(function(){window.print()},800)}}catch(e){}
 // ===== SYNC - Clinic + Farm -> Budget =====
+function normDate(d){
+  if(!d) return todayISO();
+  d=String(d).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0,10);
+  let m=d.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return todayISO();
+}
 async function syncFromSupabase(manual){
   if(!SB_ON) return alert('No Supabase');
   try{
@@ -407,7 +415,7 @@ async function syncFromSupabase(manual){
         if(hasTag(existingInc,tag)) continue;
         let amt = calcAmt(s);
         if(amt<=0) continue;
-        await sbReq('budget_income','POST',[{type:'Clinic Income', name:'Clinic - '+(s.cust||'Walk-in')+' - '+(s.name||'')+' '+tag, amt:amt, date:s.date||todayISO(), month:s.month||thisMonth()}]);
+        await sbReq('budget_income','POST',[{type:'Clinic Income', name:'Clinic - '+(s.cust||'Walk-in')+' - '+(s.name||'')+' '+tag, amt:amt, date:normDate(s.date), month:normDate(s.date).slice(0,7)
         addedInc++;
       }
     }catch(e){ console.log('clinic_sales err', e.message); }
