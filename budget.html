@@ -449,5 +449,6 @@ async function syncFromSupabase(manual){
     sbSetStatus('☁️ Supabase Synced ✅ '+new Date().toLocaleTimeString());
     if(manual) alert('✅ Synced!\n+'+addedInc+' Income\n+'+addedExp+' Expenses');
     await cloudPull();
-  }catch(e){ alert('Sync error: '+e.message); }
-</script></body></html>
+    }catch(e){ alert('Sync error: '+e.message); }
+}
+</script>
