@@ -382,4 +382,71 @@ try{if(new URLSearchParams(location.search).get('print')==='1'&&localStorage.bud
 $('printContent').innerHTML=localStorage.budgetPrint;
 $('mainWrap').style.display='none';$('printArea').classList.add('show');
 setTimeout(function(){window.print()},800)}}catch(e){}
+// ===== SYNC - Clinic + Farm -> Budget =====
+async function syncFromSupabase(manual){
+  if(!SB_ON) return alert('No Supabase');
+  try{
+    sbSetStatus('☁️ Syncing Clinic + Farm from Supabase...');
+    let addedInc=0, addedExp=0;
+    let existingInc = await sbReq('budget_income','GET');
+    let existingExp = await sbReq('budget_expenses','GET');
+    let hasTag = (list,tag)=> list.some(x=>String(x.name||'').includes(tag));
+    let calcAmt = (s)=>{
+      let items = s.items || [];
+      if(typeof items === 'string'){ try{items=JSON.parse(items)}catch(e){items=[]} }
+      let sum = items.reduce((a,i)=>a+(+i.qty||0)*(+i.price||0),0);
+      return Math.round(sum + (+s.del||0) - (+s.discount||0));
+    };
+    // 1. Clinic Sales Paid -> Clinic Income
+    try{
+      let sales = await sbReq('clinic_sales','GET');
+      for(let s of (sales||[])){
+        if(s.paid!=='Paid') continue;
+        let tag='[clinic-sale-'+s.id+']';
+        if(hasTag(existingInc,tag)) continue;
+        let amt = calcAmt(s);
+        if(amt<=0) continue;
+        await sbReq('budget_income','POST',[{type:'Clinic Income', name:'Clinic - '+(s.cust||'Walk-in')+' - '+(s.name||'')+' '+tag, amt:amt, date:s.date||todayISO(), month:s.month||thisMonth()}]);
+        addedInc++;
+      }
+    }catch(e){ console.log('clinic_sales err', e.message); }
+    // 2. Clinic Expenses
+    try{
+      let exps = await sbReq('clinic_expenses','GET');
+      for(let e of (exps||[])){
+        let tag='[clinic-exp-'+e.id+']';
+        if(hasTag(existingExp,tag)) continue;
+        if(!+e.amt) continue;
+        await sbReq('budget_expenses','POST',[{type:'Clinic Expenses', name:'Clinic - '+(e.name||e.type||'Expense')+' '+tag, amt:Math.round(+e.amt), date:e.date||todayISO(), month:e.month||thisMonth()}]);
+        addedExp++;
+      }
+    }catch(e){ console.log('clinic_exp err', e.message); }
+    // 3. Farm Sales Paid -> Farm Income
+    try{
+      let fs = await sbReq('farm_sales','GET');
+      for(let s of (fs||[])){
+        if(s.paid!=='Paid') continue;
+        let tag='[farm-sale-'+s.id+']';
+        if(hasTag(existingInc,tag)) continue;
+        let amt = calcAmt(s);
+        if(amt<=0) continue;
+        await sbReq('budget_income','POST',[{type:'Farm Income', name:'Farm - '+(s.cust||'Walk-in')+' - '+(s.name||'')+' '+tag, amt:amt, date:s.date||todayISO(), month:s.month||thisMonth()}]);
+        addedInc++;
+      }
+    }catch(e){ console.log('farm_sales err', e.message); alert('Farm Sales error: '+e.message); }
+    // 4. Farm Expenses
+    try{
+      let fe = await sbReq('farm_expenses','GET');
+      for(let e of (fe||[])){
+        let tag='[farm-exp-'+e.id+']';
+        if(hasTag(existingExp,tag)) continue;
+        if(!+e.amt) continue;
+        await sbReq('budget_expenses','POST',[{type:'Farm Expenses', name:'Farm - '+(e.name||e.type||'Expense')+' '+tag, amt:Math.round(+e.amt), date:e.date||todayISO(), month:e.month||thisMonth()}]);
+        addedExp++;
+      }
+    }catch(e){ console.log('farm_expenses err', e.message); alert('Farm Expenses error: '+e.message); }
+    sbSetStatus('☁️ Supabase Synced ✅ '+new Date().toLocaleTimeString());
+    if(manual) alert('✅ Synced!\n+'+addedInc+' Income\n+'+addedExp+' Expenses');
+    await cloudPull();
+  }catch(e){ alert('Sync error: '+e.message); }
 </script></body></html>
