@@ -232,7 +232,7 @@ let cat='All',sFilter='All',bFilter='All',aFilter='All',rTab='Profit',repStatus=
 let sellCart=[], buyCart=[];
 const invNo=x=>'#CL'+String(x.inv||1).padStart(3,'0');
 const buyInvNo=x=>'#BUY-'+String(x.buyInv||x.id).replace('BUY-','').slice(-5).padStart(3,'0');
-const originalSale=x=>{try{return (x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):0)+( +x.del||0)-( +x.discount||0)}catch(e){return 0}};
+const originalSale=x=>{try{return (x.items?x.items.reduce((a,i)=>a+i.qty*i.price,0):0)+( +x.treat||0)+( +x.del||0)-( +x.discount||0)}catch(e){return 0}};
 const totalSale=x=>x.paid==='Free-Donation'?0:originalSale(x);
 function save(){try{localStorage.clinicPro2=JSON.stringify(db)}catch(e){}try{renderAll()}catch(e){}queueCloudPush()}
 function show(id){closePrint();['home','sales','stock','patients','appt','more','exp','staff','reports','billing','buyProd','sellProd'].forEach(x=>{let e=$(x);if(e)e.classList.toggle('hidden',x!==id)});['home','appt','sales','stock','more','sellProd'].forEach(x=>{let b=$('t-'+x);if(b)b.classList.toggle('active',x===id||(x==='more'&&['patients','exp','staff','reports','billing','buyProd'].includes(id)))});try{renderAll()}catch(e){}}
