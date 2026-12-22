@@ -113,7 +113,8 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <select id="saleName" onchange="onSaleProductChange()"></select><div id="prodAutoBox" class="autoBox hidden"></div>
 <div class="grid"><input id="saleQty" type="number" value="1"><input id="salePrice" type="number" placeholder="Price"></div>
 <button class="dark" onclick="addToCart()">➕ Add Item</button><div id="cartBox"></div>
-<div class="grid"><input id="saleDel" type="number" value="0" placeholder="Other charge" oninput="renderCart()"><input id="saleDiscount" type="number" value="0" placeholder="Discount" oninput="renderCart()"></div>
+<div class="grid"><input id="saleTreat" type="number" value="0" placeholder="Treatment Charge (MVR)" oninput="renderCart()"><input id="saleDel" type="number" value="0" placeholder="Other charge" oninput="renderCart()"></div>
+<div class="grid"><input id="saleDiscount" type="number" value="0" placeholder="Discount" oninput="renderCart()"></div>
 <textarea id="saleNote" placeholder="Prescription"></textarea>
 <div class="grid"><select id="salePaid"><option>Paid</option><option>Unpaid</option><option>Free-Donation</option></select><select id="saleMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select></div>
 <h3>Total: <span id="saleTotal">MVR 0</span></h3><button onclick="addSale()">✅ Save Full Bill</button></div>
