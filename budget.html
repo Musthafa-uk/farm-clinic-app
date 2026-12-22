@@ -180,7 +180,7 @@ function queueCloudPush(){if(!SB_ON)return;clearTimeout(cloudTimer);cloudTimer=s
 async function cloudPush(silent){
 if(!SB_ON){if(!silent)alert("Paste Supabase URL + Key first");return}
 try{sbSetStatus("☁️ Uploading...");
-for(let t in MAP){let rows=db[MAP[t]].map(x=>toCloud(t,x)); if(rows.length) await sbReq(t,"POST",rows);}
+for(let t in MAP){let rows=db[MAP[t]].filter(x=>!String(x.name||'').includes('[')).map(x=>toCloud(t,x)); if(rows.length) await sbReq(t,"POST",rows);}
 // also push categories
 let cats=[]; db.incomeTypes.forEach(n=>cats.push({kind:"income",name:n})); db.expenseTypes.forEach(n=>cats.push({kind:"expense",name:n})); db.savingTypes.forEach(n=>cats.push({kind:"saving",name:n}));
 if(cats.length) await sbReq("budget_categories","POST",cats);
