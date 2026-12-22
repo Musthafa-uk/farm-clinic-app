@@ -165,9 +165,9 @@ return r.json();
 const clean=x=>{let o={};for(let k in x){let v=x[k];if(v===""||v===undefined)v=null;o[k]=v}return o};
 const num=v=>{let n=Number(v||0);return isNaN(n)?0:n};
 function toCloud(table,x){
-if(table==="budget_income")return clean({id:x.id,type:x.type,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
-if(table==="budget_expenses")return clean({id:x.id,type:x.type,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
-if(table==="budget_savings")return clean({id:x.id,type:x.type,kid:x.kid||null,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
+if(table==="budget_income")return clean({type:x.type,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
+if(table==="budget_expenses")return clean({type:x.type,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
+if(table==="budget_savings")return clean({type:x.type,kid:x.kid||null,name:x.name,amt:num(x.amt),date:x.date,month:x.month});
 if(table==="budget_categories")return clean({kind:x.kind,name:x.name});
 return x}
 function fromCloud(table,x){
