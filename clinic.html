@@ -98,7 +98,6 @@ table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:11px;borde
 <div class="grid"><select id="sellMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select><input id="sellDate" type="date"></div>
 <textarea id="sellNote" placeholder="Note / Prescription"></textarea>
 <h3>Grand Total: <span id="sellTotal">MVR 0</span> | Profit: <span id="sellProfit">MVR 0</span></h3>
-function sellProdCalc(){let s=db.stock.find(x=>x.name===$('sellName').value);let q=+$('sellQty').value||0,p=+$('sellPrice').value||0,d=+$('sellDiscount').value||0,t=+$('sellTreat').value||0,o=+$('sellDel').value||0;let base=sellCart.length?sellCart.reduce((a,i)=>a+i.qty*i.price-i.disc,0):q*p-d;$('sellTotal').textContent=M(base+t+o);$('sellProfit').textContent=M((s&&!sellCart.length?q*(p-(s.cost||0))-d:base)+t+o)}
 <div class="grid"><select id="sellMethod"><option>Cash</option><option>Bank Transfer</option><option>Card</option><option>Mobile Pay</option></select><input id="sellDate" type="date"></div>
 <textarea id="sellNote" placeholder="Note / Prescription"></textarea>
 <h3>Grand Total: <span id="sellTotal">MVR 0</span> | Profit: <span id="sellProfit">MVR 0</span></h3>
